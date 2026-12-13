@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>우리 아이 영어 · 문해력 뉴스</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-en {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 24px;
+        background: white;
+      }
+      .no-print { display: none !important; }
+    }
+
+    .handwriting-line {
+      border-bottom: 1.5px dashed #cbd5e1;
+      height: 36px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl shadow-sm">
+          📰
+        </div>
+        <h1 class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight">우리 아이 영어 · 문해력 뉴스</h1>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <select id="week-selector" onchange="changeWeek(this.value)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm rounded-lg px-3 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </select>
+
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold">
+          <span>🏅 도장</span>
+          <span id="stamp-total">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 요일 없는 5단계 학습 내비게이션 -->
+    <nav class="max-w-4xl mx-auto px-2 sm:px-4 pt-1 flex overflow-x-auto no-scrollbar gap-1 border-t border-slate-100">
+      <button onclick="switchStep('read')" id="tab-read" class="step-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-extrabold border-b-2 border-indigo-600 text-indigo-600">
+        1. 원문 & 문해력
+      </button>
+      <button onclick="switchStep('recite')" id="tab-recite" class="step-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+        2. 낭독
+      </button>
+      <button onclick="switchStep('vocab')" id="tab-vocab" class="step-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+        3. 단어 · 통역
+      </button>
+      <button onclick="switchStep('summary')" id="tab-summary" class="step-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+        4. 빈칸 요약
+      </button>
+      <button onclick="switchStep('debate')" id="tab-debate" class="step-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+        5. 디베이트
+      </button>
+      <button onclick="switchStep('admin')" id="tab-admin" class="step-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-emerald-700 hover:text-emerald-900 ml-auto">
+        ✨ AI 자동 등록
+      </button>
+    </nav>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- 학습 완주 도장 트래커 바 (요일 강박 제거) -->
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+      <div class="text-xs sm:text-sm font-extrabold text-slate-700">🏅 이번 주제 학습 도장판</div>
+      <div id="weekly-stamp-bar" class="flex flex-wrap items-center gap-2"></div>
+    </section>
+
+    <!-- ==================== 1단계: 영어원문 / 한글지문 / 문해력점프 ==================== -->
+    <section id="view-read" class="space-y-5">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span id="article-badge" class="px-2.5 py-1 bg-indigo-100 text-indigo-800 text-xs font-extrabold rounded-full"></span>
+          <button onclick="window.print()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200">
+            🖨️ A4 활동지 인쇄
+          </button>
+        </div>
+
+        <h2 id="article-title-en" class="font-en text-2xl sm:text-3xl font-extrabold text-slate-900 mb-1"></h2>
+        <p id="article-title-ko" class="text-sm sm:text-base text-slate-500 font-bold mb-5"></p>
+
+        <!-- 원어민 MP3 오디오 플레이어 영역 -->
+        <div class="p-4 bg-indigo-50 border border-indigo-200 rounded-2xl space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-indigo-950 text-xs sm:text-sm">🎧 원어민 음성 듣기</span>
+            <label class="cursor-pointer bg-white hover:bg-indigo-100 text-indigo-700 font-bold text-xs px-3 py-1.5 rounded-lg border border-indigo-200 transition">
+              📂 MP3 파일 교체/연결
+              <input type="file" accept="audio/*" onchange="attachAudioToCurrentWeek(event)" class="hidden" />
+            </label>
+          </div>
+
+          <div id="mp3-player-wrapper" class="hidden">
+            <audio id="week-audio-player" controls class="w-full h-10"></audio>
+          </div>
+
+          <div id="fallback-tts-wrapper" class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-xs text-indigo-700">폴더에 연결된 MP3 또는 기본 음성을 들을 수 있습니다.</span>
+            <div class="flex gap-1.5">
+              <button onclick="playFallbackArticle()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg">
+                🔊 기본 음성 듣기
+              </button>
+              <button onclick="stopAllAudio()" class="bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs px-3 py-2 rounded-lg border border-slate-200">
+                ⏹️ 정지
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 요청하신 3가지 보기 전환 버튼: 영어원문 / 한글지문 / 문해력점프 -->
+        <div class="flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-slate-100">
+          <button onclick="setArticleViewMode('en')" id="btn-view-en" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow-xs">
+            📄 영어원문
+          </button>
+          <button onclick="setArticleViewMode('ko')" id="btn-view-ko" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            🇰🇷 한글지문
+          </button>
+          <button onclick="setArticleViewMode('literacy')" id="btn-view-literacy" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            📚 문해력점프 (한자어)
+          </button>
+        </div>
+      </div>
+
+      <!-- 선택된 모드 콘텐츠 영역 -->
+      <div id="article-content-area" class="space-y-4"></div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
+        <span class="text-xs sm:text-sm font-bold text-slate-700">원문과 문해력 학습을 마쳤나요?</span>
+        <button onclick="completeStep('read')" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm">
+          🏅 학습 도장 받기
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2단계: 10회 낭독 & 녹음 전송 ==================== -->
+    <section id="view-recite" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">🗣️ 10회 반복 읽기 & 녹음 전송</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">큰 소리로 10번 읽고 도장을 채운 뒤, 낭독을 녹음해 엄마에게 보내세요.</p>
+          </div>
+          <div class="text-right">
+            <span id="read-count-num" class="text-2xl font-black text-indigo-600">0</span>
+            <span class="text-sm font-bold text-slate-500"> / 10회</span>
+          </div>
+        </div>
+
+        <div id="read-stamps-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="incrementReadCount()" id="btn-add-read" class="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-sm">
+            📖 1회 읽기 완료 체크
+          </button>
+          <button onclick="resetReadCount()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs px-3.5 py-3 rounded-xl">
+            ↺ 초기화
+          </button>
+        </div>
+
+        <div id="recite-reading-script" class="p-4 bg-slate-50 rounded-xl border border-slate-200 font-en text-sm sm:text-base leading-relaxed text-slate-800"></div>
+
+        <div class="p-4 bg-rose-50/50 rounded-xl border border-rose-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-slate-900 text-sm">🎙️ 낭독 인증 녹음기</span>
+            <span id="rec-status" class="text-xs font-bold text-slate-500">대기 중</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="startRecording()" id="btn-rec-start" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl">
+              ⏺️ 녹음 시작
+            </button>
+            <button onclick="stopRecording()" id="btn-rec-stop" disabled class="bg-slate-200 text-slate-400 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-not-allowed">
+              ⏹️ 녹음 완료
+            </button>
+          </div>
+
+          <div id="recorded-result-box" class="hidden pt-3 border-t border-rose-200 space-y-3">
+            <audio id="recorded-audio-player" controls class="w-full h-10"></audio>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="sendRecordingToMom()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm px-4 py-3 rounded-xl shadow-sm">
+                📤 엄마에게 녹음 전송하기
+              </button>
+              <a id="download-rec-link" download="reading_record.webm" class="bg-white border border-slate-300 text-slate-700 font-bold text-xs sm:text-sm px-4 py-3 rounded-xl">
+                💾 파일 저장
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
+        <span class="text-xs sm:text-sm font-bold text-slate-700">낭독 연습을 완료했나요?</span>
+        <button onclick="completeStep('recite')" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm">
+          🏅 낭독 도장 받기
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3단계: 단어 · 통역 (영단어장 + 해석 달린 영어원문) ==================== -->
+    <section id="view-vocab" class="hidden space-y-6">
+      <!-- 상단: 핵심 영단어장 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">🔤 핵심 영단어 & 발음</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">단어를 누르면 원어민 발음을 들을 수 있습니다.</p>
+          </div>
+          <button onclick="toggleHideMeanings()" id="btn-hide-meaning" class="bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+            🙈 뜻 가리기
+          </button>
+        </div>
+
+        <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- 하단: 영어 원문 + 한국어 해석 대조 지문 (통역 연습) -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">🎙️ 한영 대조 지문 & 통역 연습</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">영어 원문과 해석을 함께 보며 문장별 의미를 정확히 익히고 통역해 보세요.</p>
+          </div>
+          <button onclick="toggleHideTranslations()" id="btn-hide-trans" class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-indigo-100">
+            🙈 해석 가리기 (통역 테스트)
+          </button>
+        </div>
+
+        <div id="bilingual-sentences-list" class="space-y-3"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
+        <span class="text-xs sm:text-sm font-bold text-slate-700">단어와 통역 학습을 완료했나요?</span>
+        <button onclick="completeStep('vocab')" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm">
+          🏅 단어·통역 도장 받기
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4단계: 빈칸 요약 (영어 요약 + 한글 요약 2가지 버전) ==================== -->
+    <section id="view-summary" class="hidden space-y-6">
+      <!-- 버전 1: 영어 요약 빈칸 채우기 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-2.5 py-0.5 bg-indigo-100 text-indigo-800 text-xs font-extrabold rounded-full">버전 1 · 영어 요약</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">✍️ 영어 핵심 요약문 빈칸 채우기</h2>
+          </div>
+          <button onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-300">
+            🖨️ A4 필사 활동지 인쇄
+          </button>
+        </div>
+
+        <div id="summary-en-bank" class="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200"></div>
+        <div id="summary-en-box" class="font-en text-base sm:text-lg leading-loose text-slate-800 bg-indigo-50/40 p-4 rounded-xl border border-indigo-100"></div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="checkSummaryEn()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl">
+            ✅ 영어 요약 정답 확인
+          </button>
+          <span id="summary-en-feedback" class="text-xs sm:text-sm font-bold"></span>
+        </div>
+      </div>
+
+      <!-- 버전 2: 한글 요약 빈칸 채우기 (문해력 강화) -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div>
+          <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 text-xs font-extrabold rounded-full">버전 2 · 한글 문해력 요약</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">🇰🇷 한글 핵심 요약문 빈칸 채우기</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">핵심 한자어와 개념어를 넣어 한글 요약문을 완성해 보세요.</p>
+        </div>
+
+        <div id="summary-ko-bank" class="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200"></div>
+        <div id="summary-ko-box" class="text-base sm:text-lg leading-loose text-slate-800 bg-emerald-50/40 p-4 rounded-xl border border-emerald-100"></div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="checkSummaryKo()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl">
+            ✅ 한글 요약 정답 확인
+          </button>
+          <span id="summary-ko-feedback" class="text-xs sm:text-sm font-bold"></span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
+        <span class="text-xs sm:text-sm font-bold text-slate-700">영어 · 한글 빈칸 요약을 완료했나요?</span>
+        <button onclick="completeStep('summary')" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm">
+          🏅 요약 도장 받기
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 5단계: 디베이트 & 생각 쓰기 ==================== -->
+    <section id="view-debate" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <span class="px-2.5 py-1 bg-rose-100 text-rose-800 text-xs font-extrabold rounded-full">💬 생각 키우기 디베이트</span>
+        <h2 id="debate-topic" class="text-lg sm:text-xl font-extrabold text-slate-900"></h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div onclick="selectStance('agree')" id="card-agree" class="cursor-pointer rounded-xl p-4 border-2 border-slate-200 hover:border-blue-400 bg-blue-50/30 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-extrabold text-blue-700 text-sm">👍 찬성 의견</span>
+              <span id="check-agree" class="hidden text-blue-600 font-black">✔ 선택됨</span>
+            </div>
+            <p id="debate-agree-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <div onclick="selectStance('disagree')" id="card-disagree" class="cursor-pointer rounded-xl p-4 border-2 border-slate-200 hover:border-rose-400 bg-rose-50/30 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-extrabold text-rose-700 text-sm">👎 반대 의견</span>
+              <span id="check-disagree" class="hidden text-rose-600 font-black">✔ 선택됨</span>
+            </div>
+            <p id="debate-disagree-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-extrabold text-slate-800 mb-2">📝 나의 생각과 그 이유 적기:</label>
+          <textarea id="debate-my-thought" rows="3" placeholder="찬성 또는 반대를 고른 이유를 적어보세요." class="w-full rounded-xl border border-slate-300 p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
+        <span class="text-xs sm:text-sm font-bold text-slate-700">디베이트와 글쓰기를 완료했나요?</span>
+        <button onclick="saveDebateAndComplete()" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm">
+          🏅 저장하고 디베이트 도장 받기
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== ✨ 음성 MP3 원클릭 자동 등록기 ==================== -->
+    <section id="view-admin" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
+        <div>
+          <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-extrabold rounded-full">⚡ 원클릭 AI 자동화</span>
+          <h2 class="text-xl font-extrabold text-slate-900 mt-2">✨ 음성 파일(MP3)만 올리면 자동 생성</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            원어민 MP3 파일만 선택하면 AI가 음성을 듣고 <strong>영어원문 · 한글지문 · 한자어 문해력점프 · 영단어장 · 한영대조 · 영/한 빈칸요약 · 디베이트</strong>까지 자동으로 완성합니다.
+          </p>
+        </div>
+
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs sm:text-sm font-extrabold text-slate-800">🔑 Gemini 무료 API 키 (최초 1회 입력 후 자동 저장)</label>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-xs font-bold text-indigo-600 underline">
+              무료 키 발급받기 ↗
+            </a>
+          </div>
+          <div class="flex gap-2">
+            <input id="gemini-api-key" type="password" placeholder="AIzaSy... 형태의 무료 키를 붙여넣으세요" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm" />
+            <button onclick="saveApiKey()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs px-4 py-2 rounded-xl">
+              키 저장
+            </button>
+          </div>
+          <p id="api-key-status" class="text-[11px] text-slate-500">구글 무료 등급으로 주 1~2회 영어뉴스 생성 시 비용이 발생하지 않습니다.</p>
+        </div>
+
+        <div class="p-5 bg-indigo-50/70 border-2 border-dashed border-indigo-300 rounded-2xl text-center space-y-3">
+          <div class="text-3xl">🎙️</div>
+          <p class="font-extrabold text-indigo-950 text-sm sm:text-base">원어민 MP3 / M4A 파일을 선택하세요</p>
+          <input id="auto-mp3-input" type="file" accept="audio/*" class="block mx-auto text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer" />
+
+          <div class="pt-2">
+            <button onclick="autoGenerateFromAudio()" id="btn-auto-generate" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm px-8 py-3.5 rounded-xl shadow-md transition">
+              🚀 MP3 분석해서 새 주제 자동 생성하기
+            </button>
+          </div>
+          <p id="auto-gen-status" class="text-xs font-bold text-indigo-700 hidden"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- A4 인쇄 전용 영역 -->
+  <div id="print-area" class="hidden">
+    <h1 style="font-size: 20px; font-weight: 900; margin-bottom: 4px;" id="print-title"></h1>
+    <p style="font-size: 12px; color: #64748b; margin-bottom: 16px;">이름: ___________________ &nbsp;&nbsp; 날짜: 2026년 ____월 ____일</p>
+    <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">1. 영어 원문 & 한글 지문</h3>
+    <p id="print-article-en" style="font-size: 13px; line-height: 1.7; margin-bottom: 8px;"></p>
+    <p id="print-article-ko" style="font-size: 12px; line-height: 1.7; color: #334155; margin-bottom: 14px;"></p>
+    <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">2. 핵심 요약문 손글씨 필사 (영어 & 한글)</h3>
+    <p id="print-summary-en" style="font-size: 13px; line-height: 1.7; background: #f8fafc; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px;"></p>
+    <p id="print-summary-ko" style="font-size: 13px; line-height: 1.7; background: #f8fafc; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 12px;"></p>
+    <div class="handwriting-line"></div>
+    <div class="handwriting-line"></div>
+    <h3 style="font-size: 14px; font-weight: 800; margin-top: 16px; margin-bottom: 6px;">3. 디베이트: 나의 생각 적기</h3>
+    <p id="print-debate-q" style="font-size: 13px; font-weight: 700; margin-bottom: 8px;"></p>
+    <p id="print-debate-a" style="font-size: 13px; min-height: 70px; border: 1px solid #cbd5e1; padding: 10px; border-radius: 8px;"></p>
+  </div>
+
+  <script>
+    // 기본 내장 1호 주제 데이터 (AI in Space + 한글 지문 + 문해력점프 한자어 + 영/한 2종 요약)
+    const defaultArticles = [
+      {
+        id: 'topic1',
+        badge: '주제 01 · 우주/기술',
+        titleEn: 'AI in Space: A Battle for the Future',
+        titleKo: '우주 속의 인공지능: 미래를 향한 경쟁',
+        audioUrl: './week1.mp3',
+        sentences: [
+          {
+            en: 'An American startup called Starcloud has successfully trained an AI, artificial intelligence, model in space.',
+            ko: '스타클라우드라는 미국의 한 신생 기업이 우주 공간에서 인공지능(AI) 모델을 성공적으로 학습시켰다.'
+          },
+          {
+            en: 'SpaceX and Google are also developing computers for AI use in space.',
+            ko: '스페이스X와 구글 역시 우주에서 인공지능을 활용하기 위한 전용 컴퓨터를 개발하고 있다.'
+          },
+          {
+            en: 'China plans to launch 2,800 AI satellites that can process data directly in space.',
+            ko: '중국은 우주에서 직접 데이터를 처리할 수 있는 인공지능 인공위성 2,800기를 발사할 계획이다.'
+          },
+          {
+            en: 'The space AI race between the United States and China is heating up.',
+            ko: '미국과 중국 사이의 우주 인공지능 주도권 경쟁이 점점 치열해지고 있다.'
+          }
+        ],
+        // 한글 지문 (문해력 학습용 풍부한 한국어 기사)
+        koreanArticle: [
+          '최근 세계적인 기술 기업과 강대국들이 지구를 넘어 광활한 우주 공간에서 인공지능(AI) 기술을 선점하기 위한 치열한 경쟁에 돌입했습니다. 미국의 신생 혁신 기업(스타트업)인 스타클라우드는 우주 궤도 위에서 인공지능 모델을 성공적으로 학습시키는 데 세계 최초로 성공했습니다.',
+          '일론 머스크의 스페이스X와 거대 기술 기업 구글 또한 우주 환경에서도 안정적으로 작동하는 인공지능 전용 컴퓨터 개발에 박차를 가하고 있습니다. 한편 중국은 관측한 방대한 정보를 지구로 보내지 않고 우주에서 직접 연산하고 처리할 수 있는 인공지능 인공위성 2,800기를 쏘아 올릴 계획을 발표했습니다.',
+          '이처럼 우주에서 데이터를 즉시 처리하면 통신 지연을 획기적으로 줄일 수 있어, 미래 우주 산업과 첨단 과학의 주도권을 둘러싼 미국과 중국의 우주 인공지능 경쟁은 더욱 뜨거워질 전망입니다.'
+        ],
+        // 문해력점프: 한글 지문 속 핵심 한자어 단어장
+        hanjaVocab: [
+          {
+            word: '인공지능',
+            hanja: '人工知能 (사람 인 · 만들 공 · 알 지 · 능할 능)',
+            meaning: '사람이 만든 지능이라는 뜻으로, 컴퓨터가 인간처럼 생각하고 학습하며 판단하도록 만든 기술',
+            example: '인공지능 로봇이 바둑 기사와 대결을 펼쳤다.'
+          },
+          {
+            word: '광활한',
+            hanja: '廣闊 (넓을 광 · 트일 활)',
+            meaning: '끝이 보이지 않을 정도로 매우 넓고 탁 트인 모습',
+            example: '끝없이 펼쳐진 광활한 우주에는 수많은 별이 있다.'
+          },
+          {
+            word: '선점',
+            hanja: '先占 (먼저 선 · 차지할 점)',
+            meaning: '남보다 앞서서 먼저 자리나 유리한 위치를 차지함',
+            example: '미래 시장을 선점하기 위해 기업들이 새로운 기술을 개발한다.'
+          },
+          {
+            word: '궤도',
+            hanja: '軌道 (바퀴 궤 · 길 도)',
+            meaning: '인공위성이나 행성이 중력의 영향을 받아 규칙적으로 도는 정해진 길',
+            example: '인공위성이 지구 주변의 궤도를 따라 일정한 속도로 돌고 있다.'
+          },
+          {
+            word: '방대한',
+            hanja: '尨大 (클 방 · 큰 대)',
+            meaning: '양이나 규모가 엄청나게 크고 넓음',
+            example: '도서관에는 방대한 양의 역사와 과학 자료가 보관되어 있다.'
+          },
+          {
+            word: '연산',
+            hanja: '演算 (펼 연 · 셈 산)',
+            meaning: '일정한 규칙에 따라 수나 데이터를 계산하여 결과를 얻어냄',
+            example: '최신 컴퓨터는 복잡한 수학 문제를 순식간에 연산한다.'
+          },
+          {
+            word: '획기적',
+            hanja: '劃期的 (그을 획 · 기약할 기)',
+            meaning: '이전과는 완전히 다르게 새로운 시대를 열 만큼 놀랍고 뚜렷한 변화',
+            example: '전기의 발명은 인류의 생활을 획기적으로 바꾸어 놓았다.'
+          },
+          {
+            word: '주도권',
+            hanja: '主導權 (주인 주 · 이끌 도 · 권리 권)',
+            meaning: '어떤 일이나 경쟁에서 앞장서서 전체 흐름을 이끌어 가는 힘이나 권리',
+            example: '두 팀은 경기 초반부터 주도권을 잡기 위해 치열하게 맞붙었다.'
+          }
+        ],
+        vocab: [
+          { word: 'artificial intelligence', ipa: '/ˌɑːrtɪˈfɪʃl ɪnˈtelɪdʒəns/', meaning: '인공지능 (AI)' },
+          { word: 'startup', ipa: '/ˈstɑːrtʌp/', meaning: '스타트업 (신생 혁신 기업)' },
+          { word: 'successfully', ipa: '/səkˈsesfəli/', meaning: '성공적으로' },
+          { word: 'train', ipa: '/treɪn/', meaning: '훈련시키다, 학습시키다' },
+          { word: 'develop', ipa: '/dɪˈveləp/', meaning: '개발하다, 발전시키다' },
+          { word: 'launch', ipa: '/lɔːntʃ/', meaning: '발사하다, 출시하다' },
+          { word: 'satellite', ipa: '/ˈsætəlaɪt/', meaning: '인공위성' },
+          { word: 'process', ipa: '/ˈprɑːses/', meaning: '처리하다, 가공하다' },
+          { word: 'directly', ipa: '/dəˈrektli/', meaning: '직접, 곧바로' },
+          { word: 'race', ipa: '/reɪs/', meaning: '경쟁, 경주' },
+          { word: 'heat up', ipa: '/hiːt ʌp/', meaning: '뜨거워지다, 치열해지다' }
+        ],
+        // 버전 1: 영어 요약
+        summaryEnTemplate: 'An American [startup] trained an AI [model] in space, and big companies like Google are developing space [computers]. Meanwhile, China plans to [launch] 2,800 AI [satellites]. The space AI [race] between the U.S. and China is [heating] up.',
+        summaryEnAnswers: ['startup', 'model', 'computers', 'launch', 'satellites', 'race', 'heating'],
+        // 버전 2: 한글 요약
+        summaryKoTemplate: '미국의 신생 기업 스타클라우드는 우주 [궤도]에서 [인공지능] 모델을 학습시키는 데 성공했습니다. 중국은 우주에서 직접 데이터를 [연산]하고 처리할 수 있는 [인공위성] 2,800기를 발사할 계획이며, 미래 우주 산업의 [주도권]을 잡기 위한 경쟁이 치열해지고 있습니다.',
+        summaryKoAnswers: ['궤도', '인공지능', '연산', '인공위성', '주도권'],
+        debate: {
+          topic: '지구가 아닌 우주 공간에 수많은 AI 인공위성을 띄워 개발하는 것에 찬성하나요?',
+          agree: '찬성합니다. 우주에서 데이터를 바로 처리하면 지구로 보내는 시간을 줄일 수 있고, 더 빠르고 똑똑한 인공지능 기술을 발전시킬 수 있습니다.',
+          disagree: '반대합니다. 인공위성이 너무 많아지면 우주 쓰레기가 늘어나고, 위성끼리 충돌하거나 밤하늘 관측을 방해할 위험이 커집니다.'
+        }
+      }
+    ];
+
+    let articles = JSON.parse(localStorage.getItem('news_lit_articles_v1')) || defaultArticles;
+    let currentWeekIdx = 0;
+    let articleViewMode = 'en'; // 'en' | 'ko' | 'literacy'
+    let hideMeanings = false;
+    let hideTranslations = false;
+    let stepStamps = JSON.parse(localStorage.getItem('news_lit_stamps_v1')) || {};
+    let readCounts = JSON.parse(localStorage.getItem('news_lit_reads_v1')) || {};
+    let selectedStance = '';
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordedBlob = null;
+
+    function init() {
+      const savedKey = localStorage.getItem('gemini_api_key_saved') || '';
+      if (savedKey) {
+        document.getElementById('gemini-api-key').value = savedKey;
+        document.getElementById('api-key-status').textContent = '✅ API 키가 저장되어 있습니다. 바로 MP3 파일을 올려 자동 생성할 수 있습니다.';
+      }
+      renderWeekSelector();
+      renderCurrentWeek();
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById('gemini-api-key').value.trim();
+      if (!key) {
+        alert('API 키를 입력해 주세요.');
+        return;
+      }
+      localStorage.setItem('gemini_api_key_saved', key);
+      document.getElementById('api-key-status').textContent = '✅ API 키가 안전하게 이 기기에 저장되었습니다!';
+      alert('API 키가 저장되었습니다!');
+    }
+
+    function renderWeekSelector() {
+      const sel = document.getElementById('week-selector');
+      sel.innerHTML = articles.map((a, idx) =>
+        `<option value="${idx}">${a.badge.split('·')[0].trim()} - ${a.titleKo}</option>`
+      ).join('');
+      sel.value = currentWeekIdx;
+    }
+
+    function changeWeek(idx) {
+      stopAllAudio();
+      currentWeekIdx = parseInt(idx, 10);
+      renderCurrentWeek();
+    }
+
+    function switchStep(stepKey) {
+      stopAllAudio();
+      ['read', 'recite', 'vocab', 'summary', 'debate', 'admin'].forEach(k => {
+        document.getElementById('view-' + k).classList.add('hidden');
+        const tab = document.getElementById('tab-' + k);
+        tab.classList.remove('border-indigo-600', 'text-indigo-600', 'font-extrabold');
+        tab.classList.add('border-transparent', 'text-slate-500', 'font-bold');
+      });
+      document.getElementById('view-' + stepKey).classList.remove('hidden');
+      const activeTab = document.getElementById('tab-' + stepKey);
+      activeTab.classList.remove('border-transparent', 'text-slate-500', 'font-bold');
+      activeTab.classList.add('border-indigo-600', 'text-indigo-600', 'font-extrabold');
+    }
+
+    function renderWeeklyStampBar() {
+      const art = articles[currentWeekIdx];
+      const wStamps = stepStamps[art.id] || {};
+      const steps = [
+        { key: 'read', label: '1.원문·문해력' },
+        { key: 'recite', label: '2.낭독' },
+        { key: 'vocab', label: '3.단어·통역' },
+        { key: 'summary', label: '4.빈칸요약' },
+        { key: 'debate', label: '5.디베이트' }
+      ];
+
+      document.getElementById('weekly-stamp-bar').innerHTML = steps.map(s => {
+        const done = !!wStamps[s.key];
+        return `
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold border ${
+            done ? 'bg-amber-400 border-amber-500 text-slate-900' : 'bg-slate-50 border-slate-200 text-slate-400'
+          }">
+            ${done ? '🏅' : '○'} ${s.label}
+          </span>
+        `;
+      }).join('');
+
+      let total = 0;
+      Object.values(stepStamps).forEach(obj => {
+        total += Object.values(obj).filter(Boolean).length;
+      });
+      document.getElementById('stamp-total').textContent = total;
+    }
+
+    function completeStep(stepKey) {
+      const art = articles[currentWeekIdx];
+      if (!stepStamps[art.id]) stepStamps[art.id] = {};
+      stepStamps[art.id][stepKey] = true;
+      localStorage.setItem('news_lit_stamps_v1', JSON.stringify(stepStamps));
+      renderWeeklyStampBar();
+      alert('도장을 획득했습니다! 참 잘했어요 👏');
+    }
+
+    function renderCurrentWeek() {
+      const art = articles[currentWeekIdx];
+      document.getElementById('article-badge').textContent = art.badge;
+      document.getElementById('article-title-en').textContent = art.titleEn;
+      document.getElementById('article-title-ko').textContent = art.titleKo;
+
+      const mp3Wrap = document.getElementById('mp3-player-wrapper');
+      const player = document.getElementById('week-audio-player');
+      if (art.audioUrl) {
+        mp3Wrap.classList.remove('hidden');
+        player.src = art.audioUrl;
+      } else {
+        mp3Wrap.classList.add('hidden');
+        player.src = '';
+      }
+
+      renderWeeklyStampBar();
+      renderArticleBody();
+      renderReadStamps();
+      renderVocabAndBilingual();
+      renderSummary();
+      renderDebate();
+      updatePrintArea();
+    }
+
+    function attachAudioToCurrentWeek(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      articles[currentWeekIdx].audioUrl = url;
+      const mp3Wrap = document.getElementById('mp3-player-wrapper');
+      const player = document.getElementById('week-audio-player');
+      mp3Wrap.classList.remove('hidden');
+      player.src = url;
+      player.play();
+    }
+
+    // ==================== 1단계: 영어원문 / 한글지문 / 문해력점프 ====================
+    function setArticleViewMode(mode) {
+      articleViewMode = mode;
+      ['en', 'ko', 'literacy'].forEach(m => {
+        const btn = document.getElementById('btn-view-' + m);
+        btn.className = m === mode
+          ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow-xs'
+          : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      renderArticleBody();
+    }
+
+    function renderArticleBody() {
+      const art = articles[currentWeekIdx];
+      const area = document.getElementById('article-content-area');
+
+      // 1) 영어 원문 (한글 해석 없이 깔끔한 영어 원문만 표시)
+      if (articleViewMode === 'en') {
+        area.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <span class="text-xs font-extrabold text-indigo-700 uppercase tracking-wider">English Original Text</span>
+              <span class="text-xs text-slate-400">문장을 누르면 해당 문장 발음이 재생됩니다</span>
+            </div>
+            <div class="space-y-4 font-en text-lg sm:text-xl font-semibold text-slate-900 leading-relaxed">
+              ${art.sentences.map(s => `
+                <p onclick="speakFallback('${s.en.replace(/'/g, "\'")}')" class="cursor-pointer hover:bg-indigo-50/70 p-2 rounded-xl transition">
+                  ${s.en}
+                </p>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 2) 한글 지문
+      if (articleViewMode === 'ko') {
+        const paragraphs = art.koreanArticle && art.koreanArticle.length > 0
+          ? art.koreanArticle
+          : [art.sentences.map(s => s.ko).join(' ')];
+
+        area.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <span class="text-xs font-extrabold text-emerald-700">🇰🇷 한글 배경지식 지문</span>
+              <h3 class="text-lg font-extrabold text-slate-900 mt-1">${art.titleKo}</h3>
+            </div>
+            <div class="space-y-4 text-base sm:text-lg text-slate-800 leading-loose">
+              ${paragraphs.map(p => `<p>${p}</p>`).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 3) 문해력점프 (한글 지문 속 한자어 단어장)
+      if (articleViewMode === 'literacy') {
+        const hanjaList = art.hanjaVocab || [];
+        area.innerHTML = `
+          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <span class="px-2.5 py-1 bg-amber-100 text-amber-900 text-xs font-extrabold rounded-full">📚 문해력 점프 · 한자어 어휘장</span>
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">한글 지문 속 핵심 한자어 익히기</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">한자의 뜻(음·훈)을 알면 처음 보는 어려운 국어 단어도 스스로 뜻을 추론할 수 있어요.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${hanjaList.map(item => `
+                <div class="bg-amber-50/40 border border-amber-200/80 rounded-2xl p-4 space-y-2">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <span class="text-lg font-black text-slate-900">${item.word}</span>
+                    <span class="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md">${item.hanja}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">${item.meaning}</p>
+                  ${item.example ? `
+                    <p class="text-xs text-slate-500 bg-white px-3 py-2 rounded-lg border border-slate-100">
+                      <strong class="text-indigo-600">예문:</strong> ${item.example}
+                    </p>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function speakFallback(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    }
+
+    function playFallbackArticle() {
+      const art = articles[currentWeekIdx];
+      speakFallback(art.titleEn + '. ' + art.sentences.map(s => s.en).join(' '));
+    }
+
+    function stopAllAudio() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const p = document.getElementById('week-audio-player');
+      if (p) p.pause();
+    }
+
+    // ==================== 2단계: 10회 낭독 & 녹음 ====================
+    function renderReadStamps() {
+      const art = articles[currentWeekIdx];
+      const count = readCounts[art.id] || 0;
+      document.getElementById('read-count-num').textContent = count;
+      document.getElementById('recite-reading-script').textContent = art.sentences.map(s => s.en).join(' ');
+
+      let html = '';
+      for (let i = 1; i <= 10; i++) {
+        const done = i <= count;
+        html += `
+          <div class="h-11 rounded-xl flex flex-col items-center justify-center font-extrabold text-xs border ${
+            done ? 'bg-amber-400 border-amber-500 text-slate-900' : 'bg-white border-slate-200 text-slate-400'
+          }">
+            <span>${done ? '⭐' : i}</span>
+            <span class="text-[10px]">${done ? i + '회' : ''}</span>
+          </div>
+        `;
+      }
+      document.getElementById('read-stamps-grid').innerHTML = html;
+    }
+
+    function incrementReadCount() {
+      const art = articles[currentWeekIdx];
+      const cur = readCounts[art.id] || 0;
+      if (cur < 10) {
+        readCounts[art.id] = cur + 1;
+        localStorage.setItem('news_lit_reads_v1', JSON.stringify(readCounts));
+        renderReadStamps();
+        if (readCounts[art.id] === 10) {
+          alert('10회 읽기 완료! 이제 아래 녹음 시작 버튼을 눌러 엄마에게 낭독을 보내보세요.');
+        }
+      }
+    }
+
+    function resetReadCount() {
+      const art = articles[currentWeekIdx];
+      readCounts[art.id] = 0;
+      localStorage.setItem('news_lit_reads_v1', JSON.stringify(readCounts));
+      renderReadStamps();
+    }
+
+    async function startRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('이 브라우저에서는 마이크 녹음을 지원하지 않습니다.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const mime = mediaRecorder.mimeType || 'audio/webm';
+          recordedBlob = new Blob(audioChunks, { type: mime });
+          const url = URL.createObjectURL(recordedBlob);
+          document.getElementById('recorded-audio-player').src = url;
+          const dl = document.getElementById('download-rec-link');
+          dl.href = url;
+          dl.download = `${articles[currentWeekIdx].titleEn.replace(/\s+/g, '_')}_낭독.${mime.includes('mp4') ? 'm4a' : 'webm'}`;
+          document.getElementById('recorded-result-box').classList.remove('hidden');
+          document.getElementById('rec-status').textContent = '녹음 완료!';
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        document.getElementById('rec-status').textContent = '🔴 녹음 중...';
+        document.getElementById('btn-rec-start').disabled = true;
+        document.getElementById('btn-rec-stop').disabled = false;
+        document.getElementById('btn-rec-stop').className = 'bg-slate-800 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl';
+      } catch (e) {
+        alert('마이크 권한을 허용해 주세요.');
+      }
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      document.getElementById('btn-rec-start').disabled = false;
+      document.getElementById('btn-rec-stop').disabled = true;
+      document.getElementById('btn-rec-stop').className = 'bg-slate-200 text-slate-400 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-not-allowed';
+    }
+
+    async function sendRecordingToMom() {
+      if (!recordedBlob) return;
+      const art = articles[currentWeekIdx];
+      const ext = recordedBlob.type.includes('mp4') ? 'm4a' : 'webm';
+      const file = new File([recordedBlob], `${art.titleEn.replace(/\s+/g, '_')}_낭독.${ext}`, { type: recordedBlob.type || 'audio/webm' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: `[영어뉴스 낭독] ${art.titleKo}`,
+            text: `엄마! "${art.titleEn}" 10번 읽고 녹음했어요!`,
+            files: [file]
+          });
+        } catch (e) {}
+      } else {
+        document.getElementById('download-rec-link').click();
+        alert('녹음 파일이 저장되었습니다! 저장된 파일을 카카오톡으로 엄마에게 보내주세요.');
+      }
+    }
+
+    // ==================== 3단계: 단어 · 통역 (단어장 + 해석 달린 영어원문) ====================
+    function renderVocabAndBilingual() {
+      const art = articles[currentWeekIdx];
+
+      // 1) 영단어장
+      document.getElementById('vocab-grid').innerHTML = art.vocab.map(v => `
+        <div onclick="speakFallback('${v.word}')" class="cursor-pointer bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between transition">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-en font-extrabold text-base text-slate-900">${v.word}</span>
+              <span class="font-en text-xs text-indigo-600 font-semibold">${v.ipa}</span>
+            </div>
+            <p class="vocab-meaning text-xs sm:text-sm text-slate-700 font-bold mt-1 ${hideMeanings ? 'blur-sm select-none' : ''}">${v.meaning}</p>
+          </div>
+          <span class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-sm">🔊</span>
+        </div>
+      `).join('');
+
+      // 2) 단어 정리 아래: 영어 원문에 해석이 달린 지문
+      document.getElementById('bilingual-sentences-list').innerHTML = art.sentences.map((s, idx) => `
+        <div class="bg-slate-50/80 rounded-2xl p-4 sm:p-5 border border-slate-200">
+          <div class="flex items-start justify-between gap-3">
+            <p class="font-en text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+              <span class="text-xs font-extrabold text-indigo-500 mr-1.5">${idx + 1}.</span>${s.en}
+            </p>
+            <button onclick="speakFallback('${s.en.replace(/'/g, "\'")}')" class="shrink-0 w-9 h-9 rounded-full bg-white hover:bg-indigo-600 text-indigo-600 hover:text-white border border-slate-200 flex items-center justify-center transition">
+              🔊
+            </button>
+          </div>
+          <p class="bilingual-trans text-xs sm:text-sm text-slate-700 font-medium mt-2.5 pt-2.5 border-t border-slate-200/70 ${hideTranslations ? 'blur-sm select-none' : ''}">
+            ${s.ko}
+          </p>
+        </div>
+      `).join('');
+    }
+
+    function toggleHideMeanings() {
+      hideMeanings = !hideMeanings;
+      document.getElementById('btn-hide-meaning').textContent = hideMeanings ? '👀 뜻 보이기' : '🙈 뜻 가리기';
+      document.querySelectorAll('.vocab-meaning').forEach(el => {
+        el.classList.toggle('blur-sm', hideMeanings);
+        el.classList.toggle('select-none', hideMeanings);
+      });
+    }
+
+    function toggleHideTranslations() {
+      hideTranslations = !hideTranslations;
+      document.getElementById('btn-hide-trans').textContent = hideTranslations ? '👀 해석 다시 보이기' : '🙈 해석 가리기 (통역 테스트)';
+      document.querySelectorAll('.bilingual-trans').forEach(el => {
+        el.classList.toggle('blur-sm', hideTranslations);
+        el.classList.toggle('select-none', hideTranslations);
+      });
+    }
+
+    // ==================== 4단계: 빈칸 요약 (영어 요약 + 한글 요약 2종) ====================
+    function renderSummary() {
+      const art = articles[currentWeekIdx];
+
+      // 1) 영어 요약 세팅
+      const shuffledEn = [...art.summaryEnAnswers].sort(() => Math.random() - 0.5);
+      document.getElementById('summary-en-bank').innerHTML =
+        `<span class="text-xs font-extrabold text-slate-500 mr-1">영어 보기:</span>` +
+        shuffledEn.map(w => `<span class="font-en text-xs font-bold bg-white px-2.5 py-1 rounded border border-slate-300 text-indigo-700">${w}</span>`).join('');
+
+      let idxEn = 0;
+      document.getElementById('summary-en-box').innerHTML = art.summaryEnTemplate.replace(/\[([^\]]+)\]/g, () => {
+        const i = idxEn++;
+        return `<input type="text" id="blank-en-${i}" class="font-en font-bold text-center text-indigo-700 bg-white border-b-2 border-indigo-400 rounded px-1.5 py-0.5 mx-1 w-28" placeholder="(${i + 1})" />`;
+      });
+      document.getElementById('summary-en-feedback').textContent = '';
+
+      // 2) 한글 요약 세팅
+      const koAnswers = art.summaryKoAnswers || [];
+      const koTemplate = art.summaryKoTemplate || '';
+      const shuffledKo = [...koAnswers].sort(() => Math.random() - 0.5);
+      document.getElementById('summary-ko-bank').innerHTML =
+        `<span class="text-xs font-extrabold text-slate-500 mr-1">한글 보기:</span>` +
+        shuffledKo.map(w => `<span class="text-xs font-bold bg-white px-2.5 py-1 rounded border border-slate-300 text-emerald-700">${w}</span>`).join('');
+
+      let idxKo = 0;
+      document.getElementById('summary-ko-box').innerHTML = koTemplate.replace(/\[([^\]]+)\]/g, () => {
+        const i = idxKo++;
+        return `<input type="text" id="blank-ko-${i}" class="font-bold text-center text-emerald-800 bg-white border-b-2 border-emerald-500 rounded px-1.5 py-0.5 mx-1 w-24" placeholder="(${i + 1})" />`;
+      });
+      document.getElementById('summary-ko-feedback').textContent = '';
+    }
+
+    function checkSummaryEn() {
+      const art = articles[currentWeekIdx];
+      let ok = 0;
+      art.summaryEnAnswers.forEach((ans, i) => {
+        const inp = document.getElementById(`blank-en-${i}`);
+        if (inp && inp.value.trim().toLowerCase() === ans.toLowerCase()) {
+          inp.classList.remove('border-rose-500', 'bg-rose-50');
+          inp.classList.add('border-emerald-500', 'bg-emerald-50');
+          ok++;
+        } else if (inp) {
+          inp.classList.add('border-rose-500', 'bg-rose-50');
+        }
+      });
+      const fb = document.getElementById('summary-en-feedback');
+      fb.textContent = ok === art.summaryEnAnswers.length ? '🎉 영어 요약 모두 정답입니다!' : `${art.summaryEnAnswers.length}개 중 ${ok}개 맞혔어요.`;
+    }
+
+    function checkSummaryKo() {
+      const art = articles[currentWeekIdx];
+      const answers = art.summaryKoAnswers || [];
+      let ok = 0;
+      answers.forEach((ans, i) => {
+        const inp = document.getElementById(`blank-ko-${i}`);
+        if (inp && inp.value.trim() === ans.trim()) {
+          inp.classList.remove('border-rose-500', 'bg-rose-50');
+          inp.classList.add('border-emerald-500', 'bg-emerald-50');
+          ok++;
+        } else if (inp) {
+          inp.classList.add('border-rose-500', 'bg-rose-50');
+        }
+      });
+      const fb = document.getElementById('summary-ko-feedback');
+      fb.textContent = ok === answers.length ? '🎉 한글 요약 모두 정답입니다!' : `${answers.length}개 중 ${ok}개 맞혔어요.`;
+    }
+
+    // ==================== 5단계: 디베이트 ====================
+    function renderDebate() {
+      const art = articles[currentWeekIdx];
+      document.getElementById('debate-topic').textContent = art.debate.topic;
+      document.getElementById('debate-agree-text').textContent = art.debate.agree;
+      document.getElementById('debate-disagree-text').textContent = art.debate.disagree;
+    }
+
+    function selectStance(s) {
+      selectedStance = s;
+      document.getElementById('card-agree').classList.toggle('border-blue-600', s === 'agree');
+      document.getElementById('check-agree').classList.toggle('hidden', s !== 'agree');
+      document.getElementById('card-disagree').classList.toggle('border-rose-600', s === 'disagree');
+      document.getElementById('check-disagree').classList.toggle('hidden', s !== 'disagree');
+    }
+
+    function saveDebateAndComplete() {
+      updatePrintArea();
+      completeStep('debate');
+    }
+
+    function updatePrintArea() {
+      const art = articles[currentWeekIdx];
+      document.getElementById('print-title').textContent = `${art.badge} - ${art.titleEn} (${art.titleKo})`;
+      document.getElementById('print-article-en').textContent = art.sentences.map(s => s.en).join(' ');
+      document.getElementById('print-article-ko').textContent = (art.koreanArticle || []).join(' ');
+      document.getElementById('print-summary-en').textContent = art.summaryEnTemplate.replace(/\[([^\]]+)\]/g, '$1');
+      document.getElementById('print-summary-ko').textContent = (art.summaryKoTemplate || '').replace(/\[([^\]]+)\]/g, '$1');
+      document.getElementById('print-debate-q').textContent = '쟁점: ' + art.debate.topic;
+      const thought = document.getElementById('debate-my-thought').value.trim();
+      const stance = selectedStance === 'agree' ? '[찬성] ' : selectedStance === 'disagree' ? '[반대] ' : '';
+      document.getElementById('print-debate-a').textContent = stance + (thought || '(나의 생각과 이유를 적어보세요)');
+    }
+
+    // ==================== ✨ MP3 파일 업로드 원클릭 AI 자동 생성 엔진 ====================
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function autoGenerateFromAudio() {
+      const apiKey = document.getElementById('gemini-api-key').value.trim() || localStorage.getItem('gemini_api_key_saved');
+      if (!apiKey) {
+        alert('먼저 위의 [Gemini 무료 API 키]를 입력해 주세요!');
+        return;
+      }
+
+      const fileInput = document.getElementById('auto-mp3-input');
+      if (!fileInput.files || !fileInput.files[0]) {
+        alert('원어민 음성(MP3/M4A) 파일을 먼저 선택해 주세요!');
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const statusEl = document.getElementById('auto-gen-status');
+      const btn = document.getElementById('btn-auto-generate');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ AI가 음성을 듣고 학습 자료를 생성하는 중...';
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = '1/2 단계: 음성 파일 분석 및 영어·한글 지문 생성 중...';
+
+      try {
+        const base64Audio = await fileToBase64(file);
+        const mimeType = file.type || 'audio/mp3';
+        const nextNum = String(articles.length + 1).padStart(2, '0');
+
+        const prompt = `
+너는 초등학교 5학년 학생의 영어 독해와 국어 문해력(한자어 어휘력)을 동시에 키워주는 선생님이야.
+첨부된 영어 뉴스 음성 파일을 정확히 듣고 받아쓴 다음, 아래 JSON 구조에 맞춰 완벽한 학습 데이터를 생성해줘.
+반드시 순수 JSON만 출력해. 끊어 읽기 기호(/, 괄호 등)는 절대 넣지 마.
+
+필드 규칙:
+1. badge: "주제 ${nextNum} · 분야" (예: "주제 ${nextNum} · 과학/환경")
+2. titleEn: 음성의 영어 제목
+3. titleKo: 자연스러운 한국어 제목
+4. sentences: 각 문장별 배열 [{ "en": "영어 원문 문장", "ko": "자연스러운 한국어 해석" }]
+5. koreanArticle: 초5 문해력 향상에 도움이 되는 풍부한 한국어 배경지식 기사 2~3문단 배열 (한자어 어휘를 자연스럽게 녹여서 작성)
+6. hanjaVocab: 위 koreanArticle에 쓰인 핵심 한자어 6~8개 배열 [{ "word": "한자어", "hanja": "漢字 (음·훈 풀이)", "meaning": "초5 눈높이의 쉬운 뜻풀이", "example": "일상생활 예문" }]
+7. vocab: 영어 기사 속 핵심 영단어 10~14개 배열 [{ "word": "영단어", "ipa": "미국식 발음기호", "meaning": "한국어 뜻" }]
+8. summaryEnTemplate: 영어 3문장 요약문. 빈칸 퀴즈로 뚫을 핵심 단어 5~6개는 [단어] 형태로 대괄호 표시.
+9. summaryEnAnswers: 대괄호 안에 들어간 영어 정답 단어 배열
+10. summaryKoTemplate: 한글 2~3문장 요약문. 빈칸 퀴즈로 뚫을 핵심 한자어·개념어 4~5개는 [단어] 형태로 대괄호 표시.
+11. summaryKoAnswers: 대괄호 안에 들어간 한글 정답 단어 배열
+12. debate: { "topic": "찬반 토론 질문", "agree": "찬성 근거 2문장", "disagree": "반대 근거 2문장" }
+`;
+
+        statusEl.textContent = '2/2 단계: 한자어 문해력 단어장 · 영단어 · 영/한 요약 · 디베이트 구성 중...';
+
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: mimeType, data: base64Audio } }
+              ]
+            }],
+            generationConfig: {
+              response_mime_type: 'application/json'
+            }
+          })
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.error?.message || 'API 호출 오류가 발생했습니다. API 키를 확인해 주세요.');
+        }
+
+        const data = await response.json();
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('AI 응답을 해석하지 못했습니다.');
+
+        const generated = JSON.parse(rawText);
+        const audioUrl = URL.createObjectURL(file);
+
+        const newTopicObj = {
+          id: 'topic_' + Date.now(),
+          badge: generated.badge || `주제 ${nextNum}`,
+          titleEn: generated.titleEn || 'New English News',
+          titleKo: generated.titleKo || '새로운 영어뉴스',
+          audioUrl,
+          sentences: generated.sentences || [],
+          koreanArticle: generated.koreanArticle || [],
+          hanjaVocab: generated.hanjaVocab || [],
+          vocab: generated.vocab || [],
+          summaryEnTemplate: generated.summaryEnTemplate || '',
+          summaryEnAnswers: generated.summaryEnAnswers || [],
+          summaryKoTemplate: generated.summaryKoTemplate || '',
+          summaryKoAnswers: generated.summaryKoAnswers || [],
+          debate: generated.debate || { topic: '', agree: '', disagree: '' }
+        };
+
+        articles.push(newTopicObj);
+        try {
+          localStorage.setItem('news_lit_articles_v1', JSON.stringify(articles.map((a, idx) => idx === 0 ? a : { ...a, audioUrl: '' })));
+        } catch (e) {}
+
+        currentWeekIdx = articles.length - 1;
+        renderWeekSelector();
+        renderCurrentWeek();
+        switchStep('read');
+        alert(`🎉 "${newTopicObj.titleKo}" 주제가 자동으로 생성되었습니다!`);
+      } catch (err) {
+        alert('자동 생성 중 오류가 발생했습니다: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 MP3 분석해서 새 주제 자동 생성하기';
+        statusEl.classList.add('hidden');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
