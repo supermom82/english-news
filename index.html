@@ -26,6 +26,7 @@
       body * { visibility: hidden; }
       #print-area, #print-area * { visibility: visible; }
       #print-area {
+        display: block !important;
         position: absolute;
         left: 0;
         top: 0;
@@ -99,9 +100,6 @@
       <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <span id="article-badge" class="px-2.5 py-1 bg-indigo-100 text-indigo-800 text-xs font-extrabold rounded-full"></span>
-          <button onclick="window.print()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200">
-            🖨️ A4 활동지 인쇄
-          </button>
         </div>
 
         <h2 id="article-title-en" class="font-en text-2xl sm:text-3xl font-extrabold text-slate-900 mb-1"></h2>
@@ -221,9 +219,14 @@
             <h2 class="text-xl font-extrabold text-slate-900">🔤 핵심 영단어 & 발음</h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">단어를 누르면 원어민 발음을 들을 수 있습니다.</p>
           </div>
-          <button onclick="toggleHideMeanings()" id="btn-hide-meaning" class="bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
-            🙈 뜻 가리기
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200">
+              🖨️ A4 활동지 인쇄
+            </button>
+            <button onclick="toggleHideMeanings()" id="btn-hide-meaning" class="bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+              🙈 뜻 가리기
+            </button>
+          </div>
         </div>
 
         <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
