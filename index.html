@@ -2016,8 +2016,9 @@
       if (!s.chunks || !s.chunks.length) return escapeHtml(s.en);
       return s.chunks.map((c, i) => {
         let inner = escapeHtml(c.t);
-        if (c.r) {
-          const badge = c.b === false ? '' : `<b class="sv-badge ${c.r}">${c.r.toUpperCase()}</b>`;
+        // 짧은 연결어(But 등, b:false)는 색/배지 없이 글자만 두어 문장이 깔끔하게 읽히도록 함
+        if (c.r && c.b !== false) {
+          const badge = `<b class="sv-badge ${c.r}">${c.r.toUpperCase()}</b>`;
           inner = `<span class="sv-chunk ${c.r}">${badge}${inner}</span>`;
         }
         const slash = i < s.chunks.length - 1 ? '<span class="sv-slash">/</span>' : '';
