@@ -358,7 +358,7 @@
     }
     .audio-el { display: block; width: 100%; height: 40px; margin: 0; color-scheme: light; }
 
-    /* ===== View mode pills (한글지문 / 영어지문 / 한자풀이) ===== */
+    /* ===== View mode pills (한글지문 / 영어지문) ===== */
     .view-mode-row {
       display: flex;
       flex-wrap: nowrap;
@@ -368,6 +368,8 @@
       border-top: 2px dashed var(--line);
     }
     .vbtn {
+      flex: 1 1 0;
+      text-align: center;
       border: none;
       background: var(--surface-muted);
       color: var(--ink-sub);
@@ -383,12 +385,12 @@
     @media (max-width: 480px) {
       .view-mode-row {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
       }
       .vbtn {
-        padding: 9px 4px;
-        font-size: 12px;
+        padding: 10px 6px;
+        font-size: 13px;
         text-align: center;
       }
     }
@@ -797,7 +799,7 @@
 
     <!-- 6단계 학습 내비게이션 (번호 없이 둥근 알약 버튼) -->
     <nav class="step-nav">
-      <button onclick="switchStep('read')" id="tab-read" class="step-tab active">원문 &amp; 문해력</button>
+      <button onclick="switchStep('read')" id="tab-read" class="step-tab active">뉴스</button>
       <button onclick="switchStep('recite')" id="tab-recite" class="step-tab">낭독</button>
       <button onclick="switchStep('vocab')" id="tab-vocab" class="step-tab">단어 · 독해</button>
       <button onclick="switchStep('summary')" id="tab-summary" class="step-tab">빈칸 요약</button>
@@ -808,7 +810,7 @@
 
   <main class="wrap">
 
-    <!-- ==================== 원문 & 문해력 ==================== -->
+    <!-- ==================== 뉴스 ==================== -->
     <section id="view-read" class="view">
       <div class="card">
         <span id="article-badge" class="badge badge-accent"></span>
@@ -823,11 +825,10 @@
           </div>
         </div>
 
-        <!-- 보기 전환: 한글지문 → 영어지문 → 한자풀이 -->
+        <!-- 보기 전환: 한글지문 ↔ 영어지문 (한자풀이는 '단어 · 독해' 탭으로 이동) -->
         <div class="view-mode-row">
           <button onclick="setArticleViewMode('ko')" id="btn-view-ko" class="vbtn active">🇰🇷 한글지문</button>
           <button onclick="setArticleViewMode('en')" id="btn-view-en" class="vbtn">📄 영어지문</button>
-          <button onclick="setArticleViewMode('literacy')" id="btn-view-literacy" class="vbtn">📚 한자풀이</button>
         </div>
       </div>
 
@@ -835,8 +836,8 @@
       <div id="article-content-area"></div>
 
       <div class="card finish-bar">
-        <span class="finish-text">원문과 문해력 학습을 마쳤나요?</span>
-        <button onclick="completeStep('read')" class="btn btn-primary">🏅 학습 도장 받기</button>
+        <span class="finish-text">뉴스 학습을 완료했나요?</span>
+        <button onclick="completeStep('read')" class="btn btn-primary">🏅 뉴스 도장 받기</button>
       </div>
     </section>
 
@@ -927,6 +928,15 @@
         </div>
 
         <div id="bilingual-sentences-list" class="sent-list" style="margin-top:16px;"></div>
+      </div>
+
+      <!-- 한자풀이: 한글 지문 속 핵심 한자어 (구 1단계 '한자풀이' 보기에서 이동) -->
+      <div class="card" id="hanja-card">
+        <div class="article-card-head">
+          <span class="article-card-label">📚 한자풀이 · 한글 지문 속 핵심 한자어</span>
+          <span class="article-card-hint">한자의 뜻을 알면 처음 보는 단어도 뜻을 짐작할 수 있어요</span>
+        </div>
+        <div id="hanja-grid" class="literacy-grid"></div>
       </div>
 
       <div class="card finish-bar">
@@ -1409,7 +1419,7 @@
 
     // ==================== 주간 학습 도장판 (요일 × 학습 메뉴) ====================
     const WEEKLY_STEP_ROWS = [
-      { key: 'read', label: '원문 & 문해력' },
+      { key: 'read', label: '뉴스' },
       { key: 'recite', label: '낭독 (10회)' },
       { key: 'vocab', label: '단어 · 독해' },
       { key: 'summary', label: '빈칸 요약' },
@@ -1472,7 +1482,7 @@
       const art = articles[currentWeekIdx];
       const wStamps = stepStamps[art.id] || {};
       const steps = [
-        { key: 'read', label: '원문·문해력' },
+        { key: 'read', label: '뉴스' },
         { key: 'recite', label: '낭독' },
         { key: 'vocab', label: '단어·독해' },
         { key: 'summary', label: '빈칸요약' },
@@ -1827,7 +1837,7 @@
       }
     }
 
-    // ==================== 단어 · 통역 ====================
+    // ==================== 단어 · 독해 ====================
     function renderVocabAndBilingual() {
       const art = articles[currentWeekIdx];
 
@@ -1855,6 +1865,24 @@
           <p class="sent-ko bilingual-trans ${hideTranslations ? 'blur-sm' : ''}">${escapeHtml(s.ko)}</p>
         </div>
       `).join('');
+
+      // 한자풀이 · 한글 지문 속 핵심 한자어 (단어 · 독해 탭 안에 함께 모아 둠)
+      const hanjaList = art.hanjaVocab || [];
+      const hanjaCard = document.getElementById('hanja-card');
+      const hanjaGrid = document.getElementById('hanja-grid');
+      if (hanjaGrid) {
+        hanjaGrid.innerHTML = hanjaList.map(item => `
+          <div class="hanja-card">
+            <div class="hanja-card-top">
+              <span class="hanja-word">${escapeHtml(item.word)}</span>
+              <span class="hanja-reading">${escapeHtml(item.hanja)}</span>
+            </div>
+            <p class="hanja-meaning">${escapeHtml(item.meaning)}</p>
+            ${item.example ? `<p class="hanja-example"><b>예문</b> ${escapeHtml(item.example)}</p>` : ''}
+          </div>
+        `).join('');
+      }
+      if (hanjaCard) hanjaCard.classList.toggle('hidden', hanjaList.length === 0);
     }
 
     // 끊어 읽기(/) + 주어(S)·동사(V) 포인팅 마크업
