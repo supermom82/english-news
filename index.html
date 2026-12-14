@@ -263,6 +263,21 @@
 
     .stamp-hint { margin: 12px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-faint); }
 
+    .stamp-week-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .stamp-week-pill b { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; }
+
     @media (max-width: 430px) {
       table.stamp-table { border-spacing: 3px 5px; }
       table.stamp-table thead th.stamp-col-menu { width: 31%; }
@@ -913,14 +928,10 @@
     <section id="view-stamp" class="view hidden">
       <div class="card">
         <div class="card-head">
-          <div>
-            <h2 class="card-title">🏅 주간 학습 도장판</h2>
-            <p class="card-desc">가로는 요일(월~일), 세로는 학습 메뉴로 이번 주 학습을 체크해 보세요.</p>
-          </div>
-          <div class="read-count">
-            <span class="num" id="stamp-week-count">0</span><span class="den"> / 35</span>
-          </div>
+          <h2 class="card-title">🏅 주간 학습 도장판</h2>
+          <span class="stamp-week-pill">이번 주 <b id="stamp-week-count">0</b> / 35</span>
         </div>
+        <p class="card-desc">가로는 요일(월~일), 세로는 학습 메뉴로 이번 주 학습을 체크해 보세요.</p>
 
         <div class="stamp-table-wrap">
           <table class="stamp-table">
@@ -929,7 +940,7 @@
           </table>
         </div>
 
-        <p class="stamp-hint">칸을 누르면 도장이 찍히고, 다시 누르면 취소됩니다. 학습 메뉴 이름을 누르면 그 단계로 바로 이동하고, 도장을 받으면 오늘 칸에 자동으로 찍힙니다.</p>
+        <p class="stamp-hint">칸을 누르면 도장이 찍히고, 다시 누르면 취소됩니다. 학습 메뉴 이름을 누르면 그 단계로 이동하고, 도장을 받으면 오늘 칸에 자동으로 찍힙니다.</p>
       </div>
     </section>
 
