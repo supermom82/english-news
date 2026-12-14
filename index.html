@@ -742,7 +742,7 @@
     <nav class="step-nav">
       <button onclick="switchStep('read')" id="tab-read" class="step-tab active">원문 &amp; 문해력</button>
       <button onclick="switchStep('recite')" id="tab-recite" class="step-tab">낭독</button>
-      <button onclick="switchStep('vocab')" id="tab-vocab" class="step-tab">단어 · 통역</button>
+      <button onclick="switchStep('vocab')" id="tab-vocab" class="step-tab">단어 · 독해</button>
       <button onclick="switchStep('summary')" id="tab-summary" class="step-tab">빈칸 요약</button>
       <button onclick="switchStep('debate')" id="tab-debate" class="step-tab">디베이트</button>
       <button onclick="switchStep('stamp')" id="tab-stamp" class="step-tab">학습 도장판</button>
@@ -852,18 +852,18 @@
       <div class="card">
         <div class="card-head">
           <div>
-            <h2 class="card-title">🎙️ 한영 대조 지문 &amp; 통역 연습</h2>
-            <p class="card-desc">영어 원문과 해석을 함께 보며 문장별 의미를 정확히 익히고 통역해 보세요.</p>
+            <h2 class="card-title">📖 한영 대조 지문 &amp; 독해 연습</h2>
+            <p class="card-desc">영어 원문과 해석을 함께 보며 문장별 의미를 정확히 익히고 독해해 보세요.</p>
           </div>
-          <button onclick="toggleHideTranslations()" id="btn-hide-trans" class="btn btn-quiet btn-sm">🙈 해석 가리기 (통역 테스트)</button>
+          <button onclick="toggleHideTranslations()" id="btn-hide-trans" class="btn btn-quiet btn-sm">🙈 해석 가리기 (독해 테스트)</button>
         </div>
 
         <div id="bilingual-sentences-list" class="sent-list" style="margin-top:16px;"></div>
       </div>
 
       <div class="card finish-bar">
-        <span class="finish-text">단어와 통역 학습을 완료했나요?</span>
-        <button onclick="completeStep('vocab')" class="btn btn-primary">🏅 단어·통역 도장 받기</button>
+        <span class="finish-text">단어와 독해 학습을 완료했나요?</span>
+        <button onclick="completeStep('vocab')" class="btn btn-primary">🏅 단어·독해 도장 받기</button>
       </div>
     </section>
 
@@ -1280,7 +1280,7 @@
     const WEEKLY_STEP_ROWS = [
       { key: 'read', label: '원문 & 문해력' },
       { key: 'recite', label: '낭독 (10회)' },
-      { key: 'vocab', label: '단어 · 통역' },
+      { key: 'vocab', label: '단어 · 독해' },
       { key: 'summary', label: '빈칸 요약' },
       { key: 'debate', label: '디베이트' }
     ];
@@ -1343,7 +1343,7 @@
       const steps = [
         { key: 'read', label: '원문·문해력' },
         { key: 'recite', label: '낭독' },
-        { key: 'vocab', label: '단어·통역' },
+        { key: 'vocab', label: '단어·독해' },
         { key: 'summary', label: '빈칸요약' },
         { key: 'debate', label: '디베이트' }
       ];
@@ -1736,7 +1736,7 @@
 
     function toggleHideTranslations() {
       hideTranslations = !hideTranslations;
-      document.getElementById('btn-hide-trans').textContent = hideTranslations ? '👀 해석 다시 보이기' : '🙈 해석 가리기 (통역 테스트)';
+      document.getElementById('btn-hide-trans').textContent = hideTranslations ? '👀 해석 다시 보이기' : '🙈 해석 가리기 (독해 테스트)';
       document.querySelectorAll('.bilingual-trans').forEach(el => {
         el.classList.toggle('blur-sm', hideTranslations);
       });
