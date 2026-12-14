@@ -13,7 +13,12 @@
 <body>
   <iframe id="phone" title="mobile preview"></iframe>
   <script>
-    // 캐시를 피해 항상 최신 index.html 을 불러옵니다 (스크린샷 촬영용 임시 페이지)
+    // 촬영용 임시 페이지: 이 브라우저(검증 세션)에 남은 도장 기록을 지우고 최신 index.html 을 불러옵니다.
+    try {
+      localStorage.removeItem('news_lit_stamps_v1');
+      localStorage.removeItem('weekly_table_stamps_v1');
+      localStorage.removeItem('news_lit_reads_v1');
+    } catch (e) {}
     document.getElementById('phone').src = './index.html?m=' + Date.now();
   </script>
 </body>
