@@ -629,6 +629,37 @@
     .sent-ko { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12.5px; line-height: 1.7; font-weight: 500; color: var(--ink-sub); }
     .sent-ko.blur-sm { filter: blur(5px); user-select: none; }
 
+    /* ===== 끊어 읽기(/) · 주어(S)/동사(V) 포인팅 ===== */
+    .sv-legend {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-top: 12px; padding: 8px 10px;
+      background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius-sm);
+      font-size: 11px; font-weight: 700; color: var(--ink-sub);
+      white-space: nowrap;
+    }
+    .sv-legend .sep { color: var(--line); font-weight: 900; }
+    .sv-legend .slash-key { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--ink-faint); }
+
+    .sv-badge {
+      display: inline-block; font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; font-weight: 700; line-height: 1;
+      padding: 1px 3px 2px; border-radius: 3px; color: #fff;
+      position: relative; top: -0.45em; margin-right: 3px;
+    }
+    .sv-badge.s { background: #2E7D9B; }
+    .sv-badge.v { background: #D95D39; }
+    .sv-legend .sv-badge { position: static; top: 0; margin-right: 0; }
+
+    .sv-chunk { border-radius: 4px; padding: 1px 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .sv-chunk.s { background: #E7F3F8; color: #2E7D9B; border-bottom: 2px solid rgba(46, 125, 155, 0.45); }
+    .sv-chunk.v { background: #FCECE7; color: #D95D39; border-bottom: 2px solid rgba(217, 93, 57, 0.45); }
+    .sv-slash { color: var(--ink-faint); font-weight: 500; margin: 0 1px; }
+
+    .sent-annot { line-height: 2.1; }
+    #reading-card.chunk-on .sent-plain,
+    #reading-card.chunk-off .sent-annot,
+    #reading-card.chunk-off #sv-legend { display: none; }
+
     /* ===== Summary ===== */
     .bank { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--surface-muted); border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 10px; }
     .bank-label { font-size: 11.5px; font-weight: 800; color: var(--ink-sub); margin-right: 2px; }
@@ -849,13 +880,24 @@
         <div id="vocab-grid" class="vocab-grid" style="margin-top:16px;"></div>
       </div>
 
-      <div class="card">
+      <div class="card chunk-on" id="reading-card">
         <div class="card-head">
           <div>
             <h2 class="card-title">📖 한영 대조 지문 &amp; 독해 연습</h2>
             <p class="card-desc">영어 원문과 해석을 함께 보며 문장별 의미를 정확히 익히고 독해해 보세요.</p>
           </div>
-          <button onclick="toggleHideTranslations()" id="btn-hide-trans" class="btn btn-quiet btn-sm">🙈 해석 가리기 (독해 테스트)</button>
+          <div class="rec-row" style="margin-top:0;">
+            <button onclick="toggleChunking()" id="btn-chunk" class="btn btn-ink btn-sm" aria-pressed="true">✂️ 끊어 읽기 · S/V</button>
+            <button onclick="toggleHideTranslations()" id="btn-hide-trans" class="btn btn-quiet btn-sm">🙈 해석 가리기 (독해 테스트)</button>
+          </div>
+        </div>
+
+        <div id="sv-legend" class="sv-legend">
+          <span class="sv-badge s">S</span><span>주어</span>
+          <span class="sep">·</span>
+          <span class="sv-badge v">V</span><span>동사</span>
+          <span class="sep">·</span>
+          <span class="slash-key">/</span><span>끊어 읽기</span>
         </div>
 
         <div id="bilingual-sentences-list" class="sent-list" style="margin-top:16px;"></div>
@@ -994,19 +1036,44 @@
         sentences: [
           {
             en: 'An American startup called Starcloud has successfully trained an AI, artificial intelligence, model in space.',
-            ko: '스타클라우드라는 미국의 한 신생 기업이 우주 공간에서 인공지능(AI) 모델을 성공적으로 학습시켰다.'
+            ko: '스타클라우드라는 미국의 한 신생 기업이 우주 공간에서 인공지능(AI) 모델을 성공적으로 학습시켰다.',
+            chunks: [
+              { t: 'An American startup called Starcloud', r: 's' },
+              { t: 'has successfully trained', r: 'v' },
+              { t: 'an AI, artificial intelligence, model' },
+              { t: 'in space.' }
+            ]
           },
           {
             en: 'SpaceX and Google are also developing computers for AI use in space.',
-            ko: '스페이스X와 구글 역시 우주에서 인공지능을 활용하기 위한 전용 컴퓨터를 개발하고 있다.'
+            ko: '스페이스X와 구글 역시 우주에서 인공지능을 활용하기 위한 전용 컴퓨터를 개발하고 있다.',
+            chunks: [
+              { t: 'SpaceX and Google', r: 's' },
+              { t: 'are also developing', r: 'v' },
+              { t: 'computers' },
+              { t: 'for AI use' },
+              { t: 'in space.' }
+            ]
           },
           {
             en: 'China plans to launch 2,800 AI satellites that can process data directly in space.',
-            ko: '중국은 우주에서 직접 데이터를 처리할 수 있는 인공지능 인공위성 2,800기를 발사할 계획이다.'
+            ko: '중국은 우주에서 직접 데이터를 처리할 수 있는 인공지능 인공위성 2,800기를 발사할 계획이다.',
+            chunks: [
+              { t: 'China', r: 's' },
+              { t: 'plans', r: 'v' },
+              { t: 'to launch 2,800 AI satellites' },
+              { t: 'that can process data' },
+              { t: 'directly in space.' }
+            ]
           },
           {
             en: 'The space AI race between the United States and China is heating up.',
-            ko: '미국과 중국 사이의 우주 인공지능 주도권 경쟁이 점점 치열해지고 있다.'
+            ko: '미국과 중국 사이의 우주 인공지능 주도권 경쟁이 점점 치열해지고 있다.',
+            chunks: [
+              { t: 'The space AI race', r: 's' },
+              { t: 'between the United States and China', r: 's', b: false },
+              { t: 'is heating up.', r: 'v' }
+            ]
           }
         ],
         // 한글 지문 (문해력 학습용 풍부한 한국어 기사)
@@ -1101,23 +1168,60 @@
         sentences: [
           {
             en: 'At a U.S. airport, a customer tried to buy sparkling water at a self-checkout machine.',
-            ko: '미국 한 공항에서 한 손님이 무인 계산대에서 탄산수를 사려고 했다.'
+            ko: '미국 한 공항에서 한 손님이 무인 계산대에서 탄산수를 사려고 했다.',
+            chunks: [
+              { t: 'At a U.S. airport,' },
+              { t: 'a customer', r: 's' },
+              { t: 'tried', r: 'v' },
+              { t: 'to buy sparkling water' },
+              { t: 'at a self-checkout machine.' }
+            ]
           },
           {
             en: 'But the screen prompted the customer to leave a tip!',
-            ko: '그런데 화면이 손님에게 팁을 남기라고 안내한 것이다!'
+            ko: '그런데 화면이 손님에게 팁을 남기라고 안내한 것이다!',
+            chunks: [
+              { t: 'But' },
+              { t: 'the screen', r: 's' },
+              { t: 'prompted', r: 'v' },
+              { t: 'the customer' },
+              { t: 'to leave a tip!' }
+            ]
           },
           {
             en: 'Tipping is common in the U.S. where customers often give extra money to workers for good service.',
-            ko: '미국에서는 좋은 서비스를 받으면 직원에게 돈을 더 주는 팁 문화가 흔하다.'
+            ko: '미국에서는 좋은 서비스를 받으면 직원에게 돈을 더 주는 팁 문화가 흔하다.',
+            chunks: [
+              { t: 'Tipping', r: 's' },
+              { t: 'is', r: 'v' },
+              { t: 'common in the U.S.' },
+              { t: 'where customers often give extra money' },
+              { t: 'to workers' },
+              { t: 'for good service.' }
+            ]
           },
           {
             en: 'But now, even stores without employees are asking customers for tips, leaving many frustrated.',
-            ko: '그런데 이제는 직원조차 없는 가게들이 손님에게 팁을 요구해 많은 사람들이 불만스러워하고 있다.'
+            ko: '그런데 이제는 직원조차 없는 가게들이 손님에게 팁을 요구해 많은 사람들이 불만스러워하고 있다.',
+            chunks: [
+              { t: 'But now,' },
+              { t: 'even stores without employees', r: 's' },
+              { t: 'are asking', r: 'v' },
+              { t: 'customers for tips,' },
+              { t: 'leaving many frustrated.' }
+            ]
           },
           {
             en: 'Experts say that tipping should be a choice, not an obligation, and that there is little reason to tip a robot or a machine.',
-            ko: '전문가들은 팁은 의무가 아니라 선택이어야 하며, 로봇이나 기계에 팁을 줄 이유는 거의 없다고 말한다.'
+            ko: '전문가들은 팁은 의무가 아니라 선택이어야 하며, 로봇이나 기계에 팁을 줄 이유는 거의 없다고 말한다.',
+            chunks: [
+              { t: 'Experts', r: 's' },
+              { t: 'say', r: 'v' },
+              { t: 'that tipping should be a choice,' },
+              { t: 'not an obligation,' },
+              { t: 'and that there is little reason' },
+              { t: 'to tip a robot or a machine.' }
+            ]
           }
         ],
         // 한글 지문 (문해력 학습용 풍부한 한국어 기사)
@@ -1209,6 +1313,7 @@
     let articleViewMode = 'ko'; // 'ko' | 'en' | 'literacy' — 기본은 한글지문
     let hideMeanings = false;
     let hideTranslations = false;
+    let chunkingOn = true; // 끊어 읽기 · S/V 포인팅 (기본 켜짐)
     let stepStamps = JSON.parse(localStorage.getItem('news_lit_stamps_v1')) || {};
     let weeklyTableStamps = JSON.parse(localStorage.getItem('weekly_table_stamps_v1')) || {};
     let readCounts = JSON.parse(localStorage.getItem('news_lit_reads_v1')) || {};
@@ -1717,13 +1822,38 @@
         <div class="sent-card">
           <div class="sent-top">
             <p class="sent-en font-en">
-              <span class="sent-num">${idx + 1}</span>${escapeHtml(s.en)}
+              <span class="sent-num">${idx + 1}</span><span class="sent-plain">${escapeHtml(s.en)}</span><span class="sent-annot">${renderChunkedEn(s)}</span>
             </p>
             <button onclick="speakFallback('${s.en.replace(/'/g, "\\'")}')" class="sent-sound" aria-label="발음 듣기">🔊</button>
           </div>
           <p class="sent-ko bilingual-trans ${hideTranslations ? 'blur-sm' : ''}">${escapeHtml(s.ko)}</p>
         </div>
       `).join('');
+    }
+
+    // 끊어 읽기(/) + 주어(S)·동사(V) 포인팅 마크업
+    function renderChunkedEn(s) {
+      if (!s.chunks || !s.chunks.length) return escapeHtml(s.en);
+      return s.chunks.map((c, i) => {
+        let inner = escapeHtml(c.t);
+        if (c.r === 's' || c.r === 'v') {
+          const badge = c.b === false ? '' : `<b class="sv-badge ${c.r}">${c.r.toUpperCase()}</b>`;
+          inner = `<span class="sv-chunk ${c.r}">${badge}${inner}</span>`;
+        }
+        const slash = i < s.chunks.length - 1 ? '<span class="sv-slash">/</span>' : '';
+        return inner + (slash ? ' ' + slash : '');
+      }).join(' ');
+    }
+
+    function toggleChunking() {
+      chunkingOn = !chunkingOn;
+      const card = document.getElementById('reading-card');
+      card.classList.toggle('chunk-on', chunkingOn);
+      card.classList.toggle('chunk-off', !chunkingOn);
+      const btn = document.getElementById('btn-chunk');
+      btn.classList.toggle('btn-ink', chunkingOn);
+      btn.classList.toggle('btn-quiet', !chunkingOn);
+      btn.setAttribute('aria-pressed', chunkingOn ? 'true' : 'false');
     }
 
     function toggleHideMeanings() {
