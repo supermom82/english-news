@@ -761,27 +761,77 @@
     }
     textarea.thought:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
-    /* ===== Print ===== */
-    .handwriting-line { border-bottom: 1.5px dashed #B9AFA2; height: 36px; margin-bottom: 10px; }
+    /* ===== 인쇄 (단어 · 독해 전용) ===== */
+    #vocab-print-area { color: #24211E; }
+    #vocab-print-area .vp-badge { font-size: 10.5px; font-weight: 800; color: #D95D39; margin: 0; }
+    #vocab-print-area .vp-title-en { font-size: 19px; font-weight: 800; line-height: 1.35; margin: 3px 0 0; }
+    #vocab-print-area .vp-title-ko { font-size: 13px; font-weight: 700; color: #4A453F; margin: 2px 0 0; }
+    #vocab-print-area .vp-meta { font-size: 11.5px; color: #6E665E; margin: 10px 0 0; }
+    #vocab-print-area .vp-head-rule { border: 0; border-top: 2px solid #24211E; margin: 9px 0 14px; }
+    #vocab-print-area .vp-section { margin: 0 0 16px; }
+    #vocab-print-area .vp-hanja-section { break-before: page; page-break-before: always; }
+    #vocab-print-area .vp-h2 {
+      font-size: 13px; font-weight: 900; margin: 0 0 7px; padding: 4px 9px;
+      background: #F2ECE3; border-left: 3px solid #D95D39;
+      break-after: avoid; page-break-after: avoid;
+    }
+    #vocab-print-area .vp-h2 small { font-size: 10.5px; font-weight: 700; color: #6E665E; margin-left: 6px; }
+    #vocab-print-area .vp-legend { font-size: 10.5px; font-weight: 700; color: #6E665E; margin: 0 0 6px; }
+    #vocab-print-area .vp-legend .sv-badge { position: static; top: 0; margin: 0 3px 0 0; vertical-align: 1px; }
+    #vocab-print-area .vp-legend .sep { color: #A39A90; font-weight: 900; margin: 0 5px; }
+    #vocab-print-area .vp-slash-key { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #6E665E; }
+
+    #vocab-print-area .vp-table { width: 100%; border-collapse: collapse; }
+    #vocab-print-area .vp-table th {
+      font-size: 10.5px; font-weight: 800; color: #3B352F; text-align: left;
+      padding: 4px 8px; background: #FAF7F2; border: 1px solid #DCD3C7;
+    }
+    #vocab-print-area .vp-table td { font-size: 11.5px; padding: 5px 8px; border: 1px solid #DCD3C7; vertical-align: middle; }
+    #vocab-print-area .vp-table tr { break-inside: avoid; page-break-inside: avoid; }
+    #vocab-print-area .vp-word { font-size: 12px; font-weight: 800; }
+    #vocab-print-area .vp-ipa { font-size: 10.5px; font-weight: 600; color: #B4472A; }
+    #vocab-print-area .vp-meaning { font-weight: 700; color: #3B352F; }
+
+    #vocab-print-area .vp-sent { padding: 7px 0; border-bottom: 1px dashed #DCD3C7; break-inside: avoid; page-break-inside: avoid; }
+    #vocab-print-area .vp-sent:last-child { border-bottom: 0; }
+    #vocab-print-area .vp-sent-en { font-size: 12.5px; font-weight: 700; line-height: 2; margin: 0; }
+    #vocab-print-area .vp-sent-en .sv-badge { position: static; top: 0; margin: 0 3px 0 0; }
+    #vocab-print-area .vp-sent-en .sv-slash { color: #A39A90; }
+    #vocab-print-area .vp-sent-ko { font-size: 11px; line-height: 1.65; color: #4A453F; font-weight: 500; margin: 3px 0 0; }
+    #vocab-print-area .vp-num { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; color: #D95D39; margin-right: 4px; }
+
+    #vocab-print-area .vp-hanja { padding: 6px 0; border-bottom: 1px dashed #DCD3C7; break-inside: avoid; page-break-inside: avoid; }
+    #vocab-print-area .vp-hanja:last-child { border-bottom: 0; }
+    #vocab-print-area .vp-hanja-top { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+    #vocab-print-area .vp-hanja-word { font-size: 13px; font-weight: 900; }
+    #vocab-print-area .vp-hanja-reading { font-size: 10px; font-weight: 700; color: #B4472A; background: #FCECE7; padding: 1px 5px; border-radius: 4px; }
+    #vocab-print-area .vp-hanja-meaning { font-size: 11px; line-height: 1.6; margin: 3px 0 0; font-weight: 500; }
+    #vocab-print-area .vp-hanja-example { font-size: 10.5px; line-height: 1.55; color: #4A453F; margin: 3px 0 0; }
+    #vocab-print-area .vp-hanja-example b { color: #3A7D5C; font-weight: 800; margin-right: 4px; }
 
     @media print {
       html, body { background: #ffffff !important; }
       body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
-      #print-area {
-        display: block !important;
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        padding: 24px;
-        background: white;
-      }
-      /* 화면용 본문은 인쇄에서 자리도 차지하지 않게 해 한 장으로 깔끔하게 */
+      #vocab-print-area, #vocab-print-area * { visibility: visible; }
+      /* 화면용 본문은 인쇄에서 자리도 차지하지 않게 해 A4 한 장부터 깔끔하게 */
       @page { size: A4; margin: 12mm; }
-      header.app-header, main.wrap { display: none !important; }
-      #print-area { position: static !important; padding: 0 !important; }
-      .no-print { display: none !important; }
+      header.app-header, main.wrap, .no-print { display: none !important; }
+      #vocab-print-area {
+        display: block !important;
+        position: static !important;
+        width: 100%;
+        padding: 0 !important;
+        background: #ffffff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      #vocab-print-area .sv-badge,
+      #vocab-print-area .sv-chunk,
+      #vocab-print-area .vp-hanja-reading,
+      #vocab-print-area .vp-h2 {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
     }
   </style>
 </head>
@@ -902,7 +952,7 @@
             <p class="card-desc">단어를 누르면 원어민 발음을 들을 수 있습니다.</p>
           </div>
           <div class="rec-row" style="margin-top:0;">
-            <button onclick="window.print()" class="btn btn-quiet btn-sm">🖨️ A4 활동지 인쇄</button>
+            <button onclick="printVocabSheet()" class="btn btn-quiet btn-sm">🖨️ 단어·독해 인쇄</button>
             <button onclick="toggleHideMeanings()" id="btn-hide-meaning" class="btn btn-ink btn-sm">🙈 뜻 가리기</button>
           </div>
         </div>
@@ -956,7 +1006,6 @@
             <span class="badge badge-accent">버전 1 · 영어 요약</span>
             <h2 class="card-title" style="margin-top:8px;">✍️ 영어 핵심 요약문 빈칸 채우기</h2>
           </div>
-          <button onclick="window.print()" class="btn btn-quiet btn-sm">🖨️ A4 필사 활동지 인쇄</button>
         </div>
 
         <div id="summary-en-bank" class="bank" style="margin-top:16px;"></div>
@@ -1046,22 +1095,8 @@
 
   </main>
 
-  <!-- A4 인쇄 전용 영역 -->
-  <div id="print-area" class="hidden">
-    <h1 style="font-size: 20px; font-weight: 900; margin-bottom: 4px;" id="print-title"></h1>
-    <p style="font-size: 12px; color: #6E665E; margin-bottom: 16px;">이름: ___________________ &nbsp;&nbsp; 날짜: 2026년 ____월 ____일</p>
-    <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">1. 영어 원문 &amp; 한글 지문</h3>
-    <p id="print-article-en" style="font-size: 13px; line-height: 1.7; margin-bottom: 8px;"></p>
-    <p id="print-article-ko" style="font-size: 12px; line-height: 1.7; color: #4A453F; margin-bottom: 14px;"></p>
-    <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">2. 핵심 요약문 손글씨 필사 (영어 &amp; 한글)</h3>
-    <p id="print-summary-en" style="font-size: 13px; line-height: 1.7; background: #FAF7F2; padding: 10px; border: 1px solid #E6DFD5; border-radius: 8px; margin-bottom: 8px;"></p>
-    <p id="print-summary-ko" style="font-size: 13px; line-height: 1.7; background: #FAF7F2; padding: 10px; border: 1px solid #E6DFD5; border-radius: 8px; margin-bottom: 12px;"></p>
-    <div class="handwriting-line"></div>
-    <div class="handwriting-line"></div>
-    <h3 style="font-size: 14px; font-weight: 800; margin-top: 16px; margin-bottom: 6px;">3. 디베이트: 나의 생각 적기</h3>
-    <p id="print-debate-q" style="font-size: 13px; font-weight: 700; margin-bottom: 8px;"></p>
-    <p id="print-debate-a" style="font-size: 13px; min-height: 70px; border: 1px solid #E6DFD5; padding: 10px; border-radius: 8px;"></p>
-  </div>
+  <!-- A4 인쇄 전용 영역: '단어 · 독해' 탭 내용만 (printVocabSheet / renderVocabPrintSheet 가 채움) -->
+  <div id="vocab-print-area" class="hidden"></div>
 
   <script>
     // 기본 내장 주제 데이터 (1주차 AI in Space · 2주차 무인 계산대 팁 + 한글 지문 + 문해력점프 한자어 + 영/한 2종 요약)
@@ -1376,6 +1411,8 @@
       });
       window.addEventListener('scroll', closeBubble, { passive: true });
       window.addEventListener('resize', closeBubble);
+      // 인쇄 버튼이 아닌 경로(브라우저 인쇄·공유)로 인쇄해도 현재 주제·토글 상태가 반영되도록
+      window.addEventListener('beforeprint', renderVocabPrintSheet);
     }
 
     function escapeHtml(str) {
@@ -1546,7 +1583,7 @@
       renderVocabAndBilingual();
       renderSummary();
       renderDebate();
-      updatePrintArea();
+      renderVocabPrintSheet();
     }
 
     function attachAudioToCurrentWeek(event) {
@@ -1593,7 +1630,7 @@
           <div class="card">
             <div class="article-card-head">
               <span class="article-card-label en">📄 ENGLISH ORIGINAL</span>
-              <span class="article-card-hint">한 덩어리로 이어진 원문이에요 · 쭉 읽어 보세요</span>
+              <span class="article-card-hint">음성을 듣고 눈으로 따라 읽어보세요.</span>
             </div>
             <div class="article-body-flow font-en">
               <p>${escapeHtml(art.sentences.map(s => s.en).join(' '))}</p>
@@ -1911,6 +1948,7 @@
       btn.classList.toggle('btn-ink', chunkingOn);
       btn.classList.toggle('btn-quiet', !chunkingOn);
       btn.setAttribute('aria-pressed', chunkingOn ? 'true' : 'false');
+      renderVocabPrintSheet();   // 인쇄본의 S/V·끊어 읽기 표시도 토글 상태를 따라가도록
     }
 
     function toggleHideMeanings() {
@@ -2013,21 +2051,76 @@
     }
 
     function saveDebateAndComplete() {
-      updatePrintArea();
       completeStep('debate');
     }
 
-    function updatePrintArea() {
+    // ==================== 인쇄 (단어 · 독해 전용) ====================
+    // 화면의 '뜻 가리기/해석 가리기' 블러·토글 상태와 무관하게,
+    // 주제 제목·핵심 영단어·한영 대조 독해(끊어 읽기·S/V는 현재 토글 상태대로)·한자풀이만 A4로 깔끔히 출력
+    function renderVocabPrintSheet() {
       const art = articles[currentWeekIdx];
-      document.getElementById('print-title').textContent = `${art.badge} - ${art.titleEn} (${art.titleKo})`;
-      document.getElementById('print-article-en').textContent = art.sentences.map(s => s.en).join(' ');
-      document.getElementById('print-article-ko').textContent = (art.koreanArticle || []).join(' ');
-      document.getElementById('print-summary-en').textContent = art.summaryEnTemplate.replace(/\[([^\]]+)\]/g, '$1');
-      document.getElementById('print-summary-ko').textContent = (art.summaryKoTemplate || '').replace(/\[([^\]]+)\]/g, '$1');
-      document.getElementById('print-debate-q').textContent = '쟁점: ' + art.debate.topic;
-      const thought = document.getElementById('debate-my-thought').value.trim();
-      const stance = selectedStance === 'agree' ? '[찬성] ' : selectedStance === 'disagree' ? '[반대] ' : '';
-      document.getElementById('print-debate-a').textContent = stance + (thought || '(나의 생각과 이유를 적어보세요)');
+      const area = document.getElementById('vocab-print-area');
+      if (!area) return;
+
+      const vocabRows = (art.vocab || []).map(v => `
+        <tr>
+          <td class="vp-word font-en">${escapeHtml(v.word)}</td>
+          <td class="vp-ipa font-en">${escapeHtml(v.ipa || '')}</td>
+          <td class="vp-meaning">${escapeHtml(v.meaning || '')}</td>
+        </tr>
+      `).join('');
+
+      const sentenceBlocks = (art.sentences || []).map((s, idx) => `
+        <div class="vp-sent">
+          <p class="vp-sent-en font-en"><span class="vp-num">${idx + 1}</span>${chunkingOn ? renderChunkedEn(s) : escapeHtml(s.en)}</p>
+          <p class="vp-sent-ko">${escapeHtml(s.ko || '')}</p>
+        </div>
+      `).join('');
+
+      const hanjaBlocks = (art.hanjaVocab || []).map(item => `
+        <div class="vp-hanja">
+          <p class="vp-hanja-top">
+            <span class="vp-hanja-word">${escapeHtml(item.word)}</span>
+            <span class="vp-hanja-reading">${escapeHtml(item.hanja || '')}</span>
+          </p>
+          <p class="vp-hanja-meaning">${escapeHtml(item.meaning || '')}</p>
+          ${item.example ? `<p class="vp-hanja-example"><b>예문</b>${escapeHtml(item.example)}</p>` : ''}
+        </div>
+      `).join('');
+
+      area.innerHTML = `
+        <p class="vp-badge">${escapeHtml(art.badge || '')}</p>
+        <h1 class="vp-title-en font-en">${escapeHtml(art.titleEn || '')}</h1>
+        <p class="vp-title-ko">${escapeHtml(art.titleKo || '')}</p>
+        <p class="vp-meta">이름: ________________________ &nbsp;&nbsp;&nbsp; 날짜: 2026년 ____월 ____일</p>
+        <hr class="vp-head-rule" />
+
+        <section class="vp-section">
+          <h2 class="vp-h2">1. 핵심 영단어<small>단어 · 발음기호 · 뜻</small></h2>
+          <table class="vp-table">
+            <thead>
+              <tr><th style="width:30%;">단어</th><th style="width:34%;">발음기호</th><th>뜻</th></tr>
+            </thead>
+            <tbody>${vocabRows}</tbody>
+          </table>
+        </section>
+
+        <section class="vp-section">
+          <h2 class="vp-h2">2. 한영 대조 독해 연습<small>${chunkingOn ? '끊어 읽기(/) · 주어(S) · 동사(V)' : '영어 문장과 한글 해석'}</small></h2>
+          ${chunkingOn ? `<p class="vp-legend"><span class="sv-badge s">S</span>주어<span class="sep">·</span><span class="sv-badge v">V</span>동사<span class="sep">·</span><span class="vp-slash-key">/</span> 끊어 읽기</p>` : ''}
+          ${sentenceBlocks}
+        </section>
+
+        <section class="vp-section${hanjaBlocks ? ' vp-hanja-section' : ''}">
+          <h2 class="vp-h2">3. 한자풀이<small>한글 지문 속 핵심 한자어</small></h2>
+          ${hanjaBlocks || `<p class="vp-hanja-meaning">이번 주제에는 한자풀이 단어가 없습니다.</p>`}
+        </section>
+      `;
+    }
+
+    function printVocabSheet() {
+      renderVocabPrintSheet();
+      window.print();
     }
 
     init();
