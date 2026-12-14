@@ -578,12 +578,14 @@
       margin: 0;
       padding: 8px 10px;
       border-radius: 8px;
+      border-bottom: 1px dashed var(--line);
       font-size: 15px;
       font-weight: 600;
       line-height: 1.7;
       cursor: pointer;
       transition: background 0.15s ease;
     }
+    .read-script p:last-child { border-bottom: none; }
     .read-script p:hover { background: var(--accent-soft); }
     .read-script p + p { margin-top: 4px; }
     @media (min-width: 640px) { .read-script p { font-size: 16px; } }
@@ -858,8 +860,8 @@
           <button onclick="resetReadCount()" class="btn btn-quiet btn-sm">↺ 초기화</button>
         </div>
 
-        <div id="recite-reading-script" class="read-script font-en" style="margin-top:16px;"></div>
-        <p class="stamp-hint" style="margin-top:8px;">문장을 톡 누르면 원어민 발음이 재생돼요. 한 문장씩 눈으로 짚으며 따라 읽어 보세요.</p>
+        <p class="stamp-hint" style="margin: 14px 0 6px;">문장을 톡 누르면 원어민 발음이 재생돼요. 한 문장씩 눈으로 짚으며 따라 읽어 보세요.</p>
+        <div id="recite-reading-script" class="read-script font-en"></div>
         <div class="rec-box" style="margin-top:16px;">
           <div class="rec-head">
             <span class="rec-title">🎙️ 낭독 인증 녹음기</span>
