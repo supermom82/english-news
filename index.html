@@ -593,6 +593,7 @@
     .handwriting-line { border-bottom: 1.5px dashed #B9AFA2; height: 36px; margin-bottom: 10px; }
 
     @media print {
+      html, body { background: #ffffff !important; }
       body * { visibility: hidden; }
       #print-area, #print-area * { visibility: visible; }
       #print-area {
@@ -604,6 +605,8 @@
         padding: 24px;
         background: white;
       }
+      /* 화면용 본문은 인쇄에서 자리도 차지하지 않게 해 한 장으로 깔끔하게 */
+      header.app-header, main.wrap { display: none !important; }
       .no-print { display: none !important; }
     }
   </style>
