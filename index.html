@@ -358,10 +358,10 @@
     }
     .audio-el { display: block; width: 100%; height: 40px; margin: 0; color-scheme: light; }
 
-    /* ===== View mode pills (한글지문 / 영어원문 / 문해력점프) ===== */
+    /* ===== View mode pills (한글지문 / 영어지문 / 한자풀이) ===== */
     .view-mode-row {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: 7px;
       margin-top: 18px;
       padding-top: 16px;
@@ -376,8 +376,21 @@
       font-weight: 700;
       padding: 9px 15px;
       border-radius: 999px;
+      white-space: nowrap;
       cursor: pointer;
       transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    @media (max-width: 480px) {
+      .view-mode-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .vbtn {
+        padding: 9px 4px;
+        font-size: 12px;
+        text-align: center;
+      }
     }
     .vbtn:hover { background: #EAE2D6; }
     .vbtn.active { background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(217, 93, 57, 0.22); }
@@ -753,11 +766,11 @@
           </div>
         </div>
 
-        <!-- 보기 전환: 한글지문 → 영어원문 → 문해력점프 -->
+        <!-- 보기 전환: 한글지문 → 영어지문 → 한자풀이 -->
         <div class="view-mode-row">
           <button onclick="setArticleViewMode('ko')" id="btn-view-ko" class="vbtn active">🇰🇷 한글지문</button>
-          <button onclick="setArticleViewMode('en')" id="btn-view-en" class="vbtn">📄 영어원문</button>
-          <button onclick="setArticleViewMode('literacy')" id="btn-view-literacy" class="vbtn">📚 문해력점프 (한자어)</button>
+          <button onclick="setArticleViewMode('en')" id="btn-view-en" class="vbtn">📄 영어지문</button>
+          <button onclick="setArticleViewMode('literacy')" id="btn-view-literacy" class="vbtn">📚 한자풀이</button>
         </div>
       </div>
 
@@ -1454,7 +1467,7 @@
         area.innerHTML = `
           <div class="card">
             <div class="article-card-head">
-              <span class="article-card-label">📚 문해력 점프 · 한자어 어휘장</span>
+              <span class="article-card-label">📚 한자풀이 · 한자어 어휘장</span>
               <span class="article-card-hint">한자의 뜻을 알면 처음 보는 단어도 뜻을 짐작할 수 있어요</span>
             </div>
             <h3 class="korean-title" style="margin-bottom:12px;">한글 지문 속 핵심 한자어 익히기</h3>
