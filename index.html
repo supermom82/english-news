@@ -153,8 +153,8 @@
 
     /* 좁은 화면에서는 다섯 단계가 모두 보이도록 두 줄로 접어 줍니다 */
     @media (max-width: 430px) {
-      nav.step-nav { flex-wrap: wrap; overflow-x: visible; row-gap: 6px; }
-      .step-tab { font-size: 12.5px; padding: 8px 13px; }
+      nav.step-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; overflow-x: visible; }
+      .step-tab { font-size: 12.5px; padding: 8px 6px; white-space: nowrap; }
     }
     .step-tab.active {
       background: var(--accent);
