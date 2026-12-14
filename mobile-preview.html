@@ -11,6 +11,10 @@
 </style>
 </head>
 <body>
-  <iframe src="./index.html?m=1" title="mobile preview"></iframe>
+  <iframe id="phone" title="mobile preview"></iframe>
+  <script>
+    // 캐시를 피해 항상 최신 index.html 을 불러옵니다 (스크린샷 촬영용 임시 페이지)
+    document.getElementById('phone').src = './index.html?m=' + Date.now();
+  </script>
 </body>
 </html>
