@@ -505,6 +505,17 @@
     @media (min-width: 640px) { .article-body-en p { font-size: 20px; } }
     .article-body-en p + p { margin-top: 6px; }
 
+    /* 영어 원문 한 덩어리 보기 */
+    .article-body-flow p {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.95;
+      color: var(--ink);
+      word-break: normal;
+    }
+    @media (min-width: 640px) { .article-body-flow p { font-size: 20px; } }
+
     /* ===== Literacy (한자어) grid ===== */
     .literacy-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 720px) { .literacy-grid { grid-template-columns: 1fr 1fr; } }
@@ -563,6 +574,19 @@
       line-height: 1.8;
       color: var(--ink);
     }
+    .read-script p {
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.7;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .read-script p:hover { background: var(--accent-soft); }
+    .read-script p + p { margin-top: 4px; }
+    @media (min-width: 640px) { .read-script p { font-size: 16px; } }
 
     .rec-box { background: var(--surface-muted); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px; }
     .rec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -835,7 +859,7 @@
         </div>
 
         <div id="recite-reading-script" class="read-script font-en" style="margin-top:16px;"></div>
-
+        <p class="stamp-hint" style="margin-top:8px;">문장을 톡 누르면 원어민 발음이 재생돼요. 한 문장씩 눈으로 짚으며 따라 읽어 보세요.</p>
         <div class="rec-box" style="margin-top:16px;">
           <div class="rec-head">
             <span class="rec-title">🎙️ 낭독 인증 녹음기</span>
@@ -1554,12 +1578,10 @@
           <div class="card">
             <div class="article-card-head">
               <span class="article-card-label en">📄 ENGLISH ORIGINAL</span>
-              <span class="article-card-hint">문장을 톡 누르면 발음이 재생돼요</span>
+              <span class="article-card-hint">한 덩어리로 이어진 원문이에요 · 쭉 읽어 보세요</span>
             </div>
-            <div class="article-body-en font-en">
-              ${art.sentences.map(s => `
-                <p onclick="speakFallback('${s.en.replace(/'/g, "\\'")}')">${escapeHtml(s.en)}</p>
-              `).join('')}
+            <div class="article-body-flow font-en">
+              <p>${escapeHtml(art.sentences.map(s => s.en).join(' '))}</p>
             </div>
           </div>
         `;
@@ -1711,7 +1733,9 @@
       const art = articles[currentWeekIdx];
       const count = readCounts[art.id] || 0;
       document.getElementById('read-count-num').textContent = count;
-      document.getElementById('recite-reading-script').textContent = art.sentences.map(s => s.en).join(' ');
+      document.getElementById('recite-reading-script').innerHTML = art.sentences.map(s =>
+        `<p onclick="speakFallback('${s.en.replace(/'/g, "\\'")}')">${escapeHtml(s.en)}</p>`
+      ).join('');
 
       let html = '';
       for (let i = 1; i <= 10; i++) {
