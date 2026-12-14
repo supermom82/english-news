@@ -36,7 +36,7 @@
       color: var(--ink);
       font-family: 'Noto Sans KR', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
       line-height: 1.6;
-      overflow-x: hidden;
+      overflow-x: clip; /* hidden 은 position: sticky 를 깨뜨리므로 clip 사용 */
     }
 
     .font-en { font-family: 'Plus Jakarta Sans', 'Noto Sans KR', sans-serif; }
