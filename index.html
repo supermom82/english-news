@@ -606,7 +606,9 @@
         background: white;
       }
       /* 화면용 본문은 인쇄에서 자리도 차지하지 않게 해 한 장으로 깔끔하게 */
+      @page { size: A4; margin: 12mm; }
       header.app-header, main.wrap { display: none !important; }
+      #print-area { position: static !important; padding: 0 !important; }
       .no-print { display: none !important; }
     }
   </style>
