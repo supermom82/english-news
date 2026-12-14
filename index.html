@@ -2,25 +2,595 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>우리 아이 영어 · 문해력 뉴스</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="영어·문해력 뉴스" />
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Jua&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
-    body {
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-muted: #F2ECE3;
+      --ink: #24211E;
+      --ink-sub: #6E665E;
+      --ink-faint: #A39A90;
+      --line: #E6DFD5;
+      --accent: #D95D39;
+      --accent-soft: #FCECE7;
+      --done: #3A7D5C;
+      --done-soft: #E8F3ED;
+      --shadow: 0 2px 10px rgba(36, 33, 30, 0.05);
+      --radius: 16px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Noto Sans KR', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .font-en { font-family: 'Plus Jakarta Sans', 'Noto Sans KR', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+
+    /* ===== Header ===== */
+    header.app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      border-bottom: 2px dashed var(--line);
+    }
+
+    .head-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-weight: 400;
+      font-size: 21px;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .head-tools { display: flex; align-items: center; gap: 8px; }
+
+    .week-select {
+      -webkit-appearance: none;
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 14px;
+      max-width: 62vw;
+      outline: none;
+      cursor: pointer;
+    }
+    .week-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .stamp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .stamp-pill span.num { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+
+    /* ===== Step nav (둥근 알약 버튼) ===== */
+    nav.step-nav {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2px 16px 12px;
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    nav.step-nav::-webkit-scrollbar { display: none; }
+
+    .step-tab {
+      flex: 0 0 auto;
+      border: none;
+      background: var(--surface-muted);
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .step-tab:hover { background: #EAE2D6; }
+    .step-tab.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(217, 93, 57, 0.24);
+    }
+
+    /* ===== Layout ===== */
+    main.wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 18px 16px calc(48px + env(safe-area-inset-bottom));
+    }
+    main.wrap > * + * { margin-top: 16px; }
+    .view > * + * { margin-top: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    @media (min-width: 640px) {
+      .card { padding: 24px; }
+    }
+
+    /* ===== Stamp board ===== */
+    .stamp-board { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 18px; }
+    .stamp-board-title { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+    #weekly-stamp-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .week-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-muted);
+      color: var(--ink-faint);
+    }
+    .week-stamp.done { background: var(--done-soft); border-color: rgba(58, 125, 92, 0.28); color: var(--done); }
+
+    /* ===== Badges & buttons ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--ink-sub);
+      letter-spacing: 0.01em;
+    }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-done { background: var(--done-soft); color: var(--done); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: none;
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #C74F2D; }
+    .btn-done { background: var(--done); color: #fff; }
+    .btn-done:hover { background: #2F6A4D; }
+    .btn-quiet { background: var(--surface); border: 1px solid var(--line); color: var(--ink-sub); }
+    .btn-quiet:hover { background: var(--surface-muted); }
+    .btn-ink { background: var(--ink); color: #fff; }
+    .btn-block { width: 100%; }
+
+    /* ===== Read: title + audio ===== */
+    .article-title-en {
+      margin: 12px 0 2px;
       font-family: 'Plus Jakarta Sans', 'Noto Sans KR', sans-serif;
-      background-color: #f8fafc;
-      color: #1e293b;
-      -webkit-tap-highlight-color: transparent;
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    @media (min-width: 640px) { .article-title-en { font-size: 27px; } }
+    .article-title-ko { margin: 0 0 18px; font-size: 14px; font-weight: 700; color: var(--ink-sub); }
+
+    .audio-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .audio-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .audio-title { font-size: 13px; font-weight: 800; color: var(--ink); }
+    .audio-el { width: 100%; height: 40px; margin-top: 10px; }
+
+    /* ===== View mode pills (한글지문 / 영어원문 / 문해력점프) ===== */
+    .view-mode-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 2px dashed var(--line);
+    }
+    .vbtn {
+      border: none;
+      background: var(--surface-muted);
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .vbtn:hover { background: #EAE2D6; }
+    .vbtn.active { background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(217, 93, 57, 0.22); }
+
+    /* ===== Article content ===== */
+    #article-content-area { position: relative; }
+
+    .article-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed var(--line);
+      margin-bottom: 16px;
+    }
+    .article-card-label { font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: 0.02em; }
+    .article-card-label.en { color: var(--ink-sub); }
+    .article-card-hint { font-size: 11.5px; color: var(--ink-faint); font-weight: 500; }
+
+    .article-body-ko p {
+      margin: 0 0 18px;
+      font-size: 17px;
+      line-height: 1.95;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+    }
+    .article-body-ko p:last-child { margin-bottom: 0; }
+    @media (min-width: 640px) { .article-body-ko p { font-size: 18px; } }
+
+    .korean-title { margin: 2px 0 0; font-size: 17px; font-weight: 800; color: var(--ink); }
+
+    /* 톡 누르는 어려운 단어 */
+    .kw {
+      background: linear-gradient(transparent 62%, var(--accent-soft) 62%);
+      border-bottom: 1.5px dashed rgba(217, 93, 57, 0.75);
+      border-radius: 3px;
+      padding: 0 1px;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background 0.15s ease;
+    }
+    .kw:hover, .kw.open { background: var(--accent-soft); }
+
+    .kw-bubble {
+      position: absolute;
+      z-index: 60;
+      width: min(320px, calc(100vw - 40px));
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      border-radius: 14px;
+      box-shadow: 0 10px 26px rgba(36, 33, 30, 0.14);
+      padding: 13px 15px 14px;
+      animation: bubbleIn 0.14s ease-out;
+    }
+    @keyframes bubbleIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .kw-bubble::after {
+      content: '';
+      position: absolute;
+      left: var(--tail, 50%);
+      top: -7px;
+      width: 12px;
+      height: 12px;
+      background: var(--surface);
+      border-left: 1.5px solid var(--accent);
+      border-top: 1.5px solid var(--accent);
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .kw-bubble.above::after {
+      top: auto;
+      bottom: -7px;
+      transform: translateX(-50%) rotate(225deg);
     }
 
-    .font-en {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+    .kw-bubble-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding-right: 18px; }
+    .kw-bubble-word { font-size: 17px; font-weight: 900; color: var(--accent); }
+    .kw-bubble-hanja { font-size: 11.5px; font-weight: 700; color: var(--ink-sub); background: var(--surface-muted); padding: 2px 7px; border-radius: 6px; }
+    .kw-bubble-meaning { margin: 7px 0 0; font-size: 14px; line-height: 1.65; color: var(--ink); font-weight: 500; }
+    .kw-bubble-ex { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-sub); background: var(--surface-muted); border-radius: 8px; padding: 7px 9px; }
+    .kw-bubble-ex b { color: var(--accent); font-weight: 800; margin-right: 3px; }
+    .kw-bubble-close {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--ink-faint);
+      cursor: pointer;
+      border-radius: 50%;
     }
+    .kw-bubble-close:hover { background: var(--surface-muted); color: var(--ink); }
+
+    .article-body-en p {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.7;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .article-body-en p:hover { background: var(--accent-soft); }
+    @media (min-width: 640px) { .article-body-en p { font-size: 20px; } }
+    .article-body-en p + p { margin-top: 6px; }
+
+    /* ===== Literacy (한자어) grid ===== */
+    .literacy-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .literacy-grid { grid-template-columns: 1fr 1fr; } }
+
+    .hanja-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .hanja-card-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .hanja-word { font-size: 17px; font-weight: 900; color: var(--ink); }
+    .hanja-reading { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 6px; }
+    .hanja-meaning { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--ink); font-weight: 500; }
+    .hanja-example { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-sub); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+    .hanja-example b { color: var(--done); font-weight: 800; margin-right: 3px; }
+
+    /* ===== Finish bar ===== */
+    .finish-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 18px; }
+    .finish-text { font-size: 13px; font-weight: 700; color: var(--ink-sub); }
+
+    /* ===== Recite ===== */
+    .card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .card-title { margin: 0; font-size: 18px; font-weight: 900; color: var(--ink); letter-spacing: -0.01em; }
+    .card-desc { margin: 5px 0 0; font-size: 12.5px; color: var(--ink-sub); }
+
+    .read-count { text-align: right; }
+    .read-count .num { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; color: var(--accent); }
+    .read-count .den { font-size: 13px; font-weight: 700; color: var(--ink-sub); }
+
+    #read-stamps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 16px; }
+    @media (min-width: 640px) { #read-stamps-grid { grid-template-columns: repeat(10, 1fr); } }
+
+    .read-stamp {
+      height: 46px;
+      border-radius: 10px;
+      border: 1px dashed var(--line);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-faint);
+    }
+    .read-stamp.done { background: var(--accent); border: 1px solid var(--accent); color: #fff; }
+    .read-stamp .tick { font-size: 13px; line-height: 1.1; }
+
+    .read-script {
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--ink);
+    }
+
+    .rec-box { background: var(--surface-muted); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px; }
+    .rec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rec-title { font-size: 13px; font-weight: 800; color: var(--ink); }
+    .rec-status { font-size: 12px; font-weight: 700; color: var(--ink-sub); }
+    .rec-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .rec-result { margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--line); }
+    .rec-result audio { width: 100%; height: 40px; }
+
+    /* ===== Vocab ===== */
+    .vocab-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .vocab-grid { grid-template-columns: 1fr 1fr; } }
+
+    .vocab-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .vocab-card:hover { background: var(--accent-soft); border-color: rgba(217, 93, 57, 0.3); }
+    .vocab-word { font-size: 15px; font-weight: 800; color: var(--ink); }
+    .vocab-ipa { font-size: 11.5px; font-weight: 600; color: var(--accent); }
+    .vocab-meaning { margin: 4px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink-sub); }
+    .vocab-meaning.blur-sm { filter: blur(5px); user-select: none; }
+    .vocab-sound {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .sent-list { display: flex; flex-direction: column; gap: 10px; }
+    .sent-card { background: var(--surface-muted); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px; }
+    .sent-top { display: flex; align-items: flex-start; gap: 10px; }
+    .sent-en { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.65; color: var(--ink); }
+    .sent-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--accent); margin-right: 5px; }
+    .sent-sound {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .sent-sound:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .sent-ko { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12.5px; line-height: 1.7; font-weight: 500; color: var(--ink-sub); }
+    .sent-ko.blur-sm { filter: blur(5px); user-select: none; }
+
+    /* ===== Summary ===== */
+    .bank { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--surface-muted); border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 10px; }
+    .bank-label { font-size: 11.5px; font-weight: 800; color: var(--ink-sub); margin-right: 2px; }
+    .chip { font-size: 12px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; color: var(--accent); }
+    .chip.ko { color: var(--done); }
+
+    .summary-box { border-radius: var(--radius-sm); padding: 16px; font-size: 15px; line-height: 2.1; color: var(--ink); border: 1px solid var(--line); }
+    .summary-box.en { background: var(--accent-soft); }
+    .summary-box.ko { background: var(--done-soft); }
+
+    .blank {
+      font-family: inherit;
+      font-weight: 800;
+      text-align: center;
+      font-size: 13px;
+      color: var(--accent);
+      background: var(--surface);
+      border: none;
+      border-bottom: 2px solid var(--accent);
+      border-radius: 4px;
+      padding: 2px 6px;
+      margin: 0 3px;
+      width: 96px;
+      outline: none;
+    }
+    .blank.ko { color: var(--done); border-bottom-color: var(--done); width: 84px; }
+    .blank:focus { box-shadow: 0 0 0 3px rgba(217, 93, 57, 0.15); }
+    .blank.ko:focus { box-shadow: 0 0 0 3px rgba(58, 125, 92, 0.15); }
+    .blank.ok { border-bottom-color: var(--done); background: var(--done-soft); color: var(--done); }
+    .blank.bad { border-bottom-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .check-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+    .feedback { font-size: 12.5px; font-weight: 700; color: var(--ink-sub); }
+
+    /* ===== Debate ===== */
+    .stance-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+    @media (min-width: 720px) { .stance-grid { grid-template-columns: 1fr 1fr; } }
+
+    .stance-card {
+      background: var(--surface-muted);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .stance-card:hover { border-color: #D8CEBF; }
+    .stance-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .stance-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .stance-label { font-size: 13px; font-weight: 900; color: var(--ink); }
+    .stance-check { font-size: 11.5px; font-weight: 800; color: var(--accent); }
+    .stance-text { margin: 0; font-size: 12.5px; line-height: 1.75; color: var(--ink-sub); font-weight: 500; }
+
+    .field-label { display: block; font-size: 13px; font-weight: 800; color: var(--ink); margin: 18px 0 8px; }
+    textarea.thought {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.7;
+      padding: 12px;
+      outline: none;
+      resize: vertical;
+    }
+    textarea.thought:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    /* ===== Print ===== */
+    .handwriting-line { border-bottom: 1.5px dashed #B9AFA2; height: 36px; margin-bottom: 10px; }
 
     @media print {
       body * { visibility: hidden; }
@@ -36,312 +606,239 @@
       }
       .no-print { display: none !important; }
     }
-
-    .handwriting-line {
-      border-bottom: 1.5px dashed #cbd5e1;
-      height: 36px;
-      margin-bottom: 10px;
-    }
   </style>
 </head>
-<body class="min-h-screen pb-16">
+<body>
 
-  <!-- 상단 헤더 -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl shadow-sm">
-          📰
-        </div>
-        <h1 class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight">우리 아이 영어 · 문해력 뉴스</h1>
+  <!-- ===== 상단 헤더 ===== -->
+  <header class="app-header no-print">
+    <div class="head-inner">
+      <div class="brand">
+        <div class="brand-icon">📰</div>
+        <h1>우리 아이 영어 · 문해력 뉴스</h1>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <select id="week-selector" onchange="changeWeek(this.value)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm rounded-lg px-3 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-        </select>
-
-        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold">
-          <span>🏅 도장</span>
-          <span id="stamp-total">0</span>
-        </div>
+      <div class="head-tools">
+        <select id="week-selector" onchange="changeWeek(this.value)" class="week-select"></select>
+        <div class="stamp-pill">🏅 도장 <span class="num" id="stamp-total">0</span></div>
       </div>
     </div>
 
-    <!-- 요일 없는 5단계 학습 내비게이션 -->
-    <nav class="max-w-4xl mx-auto px-2 sm:px-4 pt-1 flex overflow-x-auto no-scrollbar gap-1 border-t border-slate-100">
-      <button onclick="switchStep('read')" id="tab-read" class="step-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-extrabold border-b-2 border-indigo-600 text-indigo-600">
-        1. 원문 & 문해력
-      </button>
-      <button onclick="switchStep('recite')" id="tab-recite" class="step-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
-        2. 낭독
-      </button>
-      <button onclick="switchStep('vocab')" id="tab-vocab" class="step-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
-        3. 단어 · 통역
-      </button>
-      <button onclick="switchStep('summary')" id="tab-summary" class="step-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
-        4. 빈칸 요약
-      </button>
-      <button onclick="switchStep('debate')" id="tab-debate" class="step-tab whitespace-nowrap px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
-        5. 디베이트
-      </button>
+    <!-- 5단계 학습 내비게이션 (번호 없이 둥근 알약 버튼) -->
+    <nav class="step-nav">
+      <button onclick="switchStep('read')" id="tab-read" class="step-tab active">원문 &amp; 문해력</button>
+      <button onclick="switchStep('recite')" id="tab-recite" class="step-tab">낭독</button>
+      <button onclick="switchStep('vocab')" id="tab-vocab" class="step-tab">단어 · 통역</button>
+      <button onclick="switchStep('summary')" id="tab-summary" class="step-tab">빈칸 요약</button>
+      <button onclick="switchStep('debate')" id="tab-debate" class="step-tab">디베이트</button>
     </nav>
   </header>
 
-  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+  <main class="wrap">
 
-    <!-- 학습 완주 도장 트래커 바 (요일 강박 제거) -->
-    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
-      <div class="text-xs sm:text-sm font-extrabold text-slate-700">🏅 이번 주제 학습 도장판</div>
-      <div id="weekly-stamp-bar" class="flex flex-wrap items-center gap-2"></div>
+    <!-- 도장 트래커 -->
+    <section class="card stamp-board no-print">
+      <div class="stamp-board-title">🏅 이번 주제 학습 도장판</div>
+      <div id="weekly-stamp-bar"></div>
     </section>
 
-    <!-- ==================== 1단계: 영어원문 / 한글지문 / 문해력점프 ==================== -->
-    <section id="view-read" class="space-y-5">
-      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <span id="article-badge" class="px-2.5 py-1 bg-indigo-100 text-indigo-800 text-xs font-extrabold rounded-full"></span>
-        </div>
+    <!-- ==================== 원문 & 문해력 ==================== -->
+    <section id="view-read" class="view">
+      <div class="card">
+        <span id="article-badge" class="badge badge-accent"></span>
 
-        <h2 id="article-title-en" class="font-en text-2xl sm:text-3xl font-extrabold text-slate-900 mb-1"></h2>
-        <p id="article-title-ko" class="text-sm sm:text-base text-slate-500 font-bold mb-5"></p>
+        <h2 id="article-title-en" class="article-title-en"></h2>
+        <p id="article-title-ko" class="article-title-ko"></p>
 
-        <!-- 원어민 MP3 오디오 플레이어 영역 -->
-        <div class="p-4 bg-indigo-50 border border-indigo-200 rounded-2xl space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-extrabold text-indigo-950 text-xs sm:text-sm">🎧 원어민 음성 듣기</span>
-            <label class="cursor-pointer bg-white hover:bg-indigo-100 text-indigo-700 font-bold text-xs px-3 py-1.5 rounded-lg border border-indigo-200 transition">
+        <!-- 원어민 MP3 오디오 플레이어 -->
+        <div class="audio-card">
+          <div class="audio-head">
+            <span class="audio-title">🎧 원어민 음성 듣기</span>
+            <label class="btn btn-quiet btn-sm">
               📂 MP3 파일 교체/연결
               <input type="file" accept="audio/*" onchange="attachAudioToCurrentWeek(event)" class="hidden" />
             </label>
           </div>
 
           <div id="mp3-player-wrapper" class="hidden">
-            <audio id="week-audio-player" controls class="w-full h-10"></audio>
+            <audio id="week-audio-player" controls class="audio-el"></audio>
           </div>
-
         </div>
 
-        <!-- 요청하신 3가지 보기 전환 버튼: 영어원문 / 한글지문 / 문해력점프 -->
-        <div class="flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-slate-100">
-          <button onclick="setArticleViewMode('en')" id="btn-view-en" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow-xs">
-            📄 영어원문
-          </button>
-          <button onclick="setArticleViewMode('ko')" id="btn-view-ko" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
-            🇰🇷 한글지문
-          </button>
-          <button onclick="setArticleViewMode('literacy')" id="btn-view-literacy" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
-            📚 문해력점프 (한자어)
-          </button>
+        <!-- 보기 전환: 한글지문 → 영어원문 → 문해력점프 -->
+        <div class="view-mode-row">
+          <button onclick="setArticleViewMode('ko')" id="btn-view-ko" class="vbtn active">🇰🇷 한글지문</button>
+          <button onclick="setArticleViewMode('en')" id="btn-view-en" class="vbtn">📄 영어원문</button>
+          <button onclick="setArticleViewMode('literacy')" id="btn-view-literacy" class="vbtn">📚 문해력점프 (한자어)</button>
         </div>
       </div>
 
-      <!-- 선택된 모드 콘텐츠 영역 -->
-      <div id="article-content-area" class="space-y-4"></div>
+      <!-- 선택된 모드 콘텐츠 -->
+      <div id="article-content-area"></div>
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
-        <span class="text-xs sm:text-sm font-bold text-slate-700">원문과 문해력 학습을 마쳤나요?</span>
-        <button onclick="completeStep('read')" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm">
-          🏅 학습 도장 받기
-        </button>
+      <div class="card finish-bar">
+        <span class="finish-text">원문과 문해력 학습을 마쳤나요?</span>
+        <button onclick="completeStep('read')" class="btn btn-primary">🏅 학습 도장 받기</button>
       </div>
     </section>
 
-    <!-- ==================== 2단계: 10회 낭독 & 녹음 전송 ==================== -->
-    <section id="view-recite" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+    <!-- ==================== 낭독 ==================== -->
+    <section id="view-recite" class="view hidden">
+      <div class="card">
+        <div class="card-head">
           <div>
-            <h2 class="text-xl font-extrabold text-slate-900">🗣️ 10회 반복 읽기 & 녹음 전송</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">큰 소리로 10번 읽고 도장을 채운 뒤, 낭독을 녹음해 엄마에게 보내세요.</p>
+            <h2 class="card-title">🗣️ 10회 반복 읽기 &amp; 녹음 전송</h2>
+            <p class="card-desc">큰 소리로 10번 읽고 도장을 채운 뒤, 낭독을 녹음해 엄마에게 보내세요.</p>
           </div>
-          <div class="text-right">
-            <span id="read-count-num" class="text-2xl font-black text-indigo-600">0</span>
-            <span class="text-sm font-bold text-slate-500"> / 10회</span>
+          <div class="read-count">
+            <span class="num" id="read-count-num">0</span><span class="den"> / 10회</span>
           </div>
         </div>
 
-        <div id="read-stamps-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+        <div id="read-stamps-grid"></div>
 
-        <div class="flex flex-wrap gap-2">
-          <button onclick="incrementReadCount()" id="btn-add-read" class="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-sm">
-            📖 1회 읽기 완료 체크
-          </button>
-          <button onclick="resetReadCount()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs px-3.5 py-3 rounded-xl">
-            ↺ 초기화
-          </button>
+        <div class="rec-row">
+          <button onclick="incrementReadCount()" id="btn-add-read" class="btn btn-primary">📖 1회 읽기 완료 체크</button>
+          <button onclick="resetReadCount()" class="btn btn-quiet btn-sm">↺ 초기화</button>
         </div>
 
-        <div id="recite-reading-script" class="p-4 bg-slate-50 rounded-xl border border-slate-200 font-en text-sm sm:text-base leading-relaxed text-slate-800"></div>
+        <div id="recite-reading-script" class="read-script font-en" style="margin-top:16px;"></div>
 
-        <div class="p-4 bg-rose-50/50 rounded-xl border border-rose-200 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-slate-900 text-sm">🎙️ 낭독 인증 녹음기</span>
-            <span id="rec-status" class="text-xs font-bold text-slate-500">대기 중</span>
+        <div class="rec-box" style="margin-top:16px;">
+          <div class="rec-head">
+            <span class="rec-title">🎙️ 낭독 인증 녹음기</span>
+            <span id="rec-status" class="rec-status">대기 중</span>
           </div>
 
-          <div class="flex flex-wrap gap-2">
-            <button onclick="startRecording()" id="btn-rec-start" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl">
-              ⏺️ 녹음 시작
-            </button>
-            <button onclick="stopRecording()" id="btn-rec-stop" disabled class="bg-slate-200 text-slate-400 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-not-allowed">
-              ⏹️ 녹음 완료
-            </button>
+          <div class="rec-row">
+            <button onclick="startRecording()" id="btn-rec-start" class="btn btn-primary">⏺️ 녹음 시작</button>
+            <button onclick="stopRecording()" id="btn-rec-stop" class="btn btn-quiet" disabled>⏹️ 녹음 완료</button>
           </div>
 
-          <div id="recorded-result-box" class="hidden pt-3 border-t border-rose-200 space-y-3">
-            <audio id="recorded-audio-player" controls class="w-full h-10"></audio>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="sendRecordingToMom()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm px-4 py-3 rounded-xl shadow-sm">
-                📤 엄마에게 녹음 전송하기
-              </button>
-              <a id="download-rec-link" download="reading_record.webm" class="bg-white border border-slate-300 text-slate-700 font-bold text-xs sm:text-sm px-4 py-3 rounded-xl">
-                💾 파일 저장
-              </a>
+          <div id="recorded-result-box" class="rec-result hidden">
+            <audio id="recorded-audio-player" controls></audio>
+            <div class="rec-row">
+              <button onclick="sendRecordingToMom()" class="btn btn-done">📤 엄마에게 녹음 전송하기</button>
+              <a id="download-rec-link" download="reading_record.webm" class="btn btn-quiet">💾 파일 저장</a>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
-        <span class="text-xs sm:text-sm font-bold text-slate-700">낭독 연습을 완료했나요?</span>
-        <button onclick="completeStep('recite')" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm">
-          🏅 낭독 도장 받기
-        </button>
+      <div class="card finish-bar">
+        <span class="finish-text">낭독 연습을 완료했나요?</span>
+        <button onclick="completeStep('recite')" class="btn btn-primary">🏅 낭독 도장 받기</button>
       </div>
     </section>
 
-    <!-- ==================== 3단계: 단어 · 통역 (영단어장 + 해석 달린 영어원문) ==================== -->
-    <section id="view-vocab" class="hidden space-y-6">
-      <!-- 상단: 핵심 영단어장 -->
-      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <!-- ==================== 단어 · 통역 ==================== -->
+    <section id="view-vocab" class="view hidden">
+      <div class="card">
+        <div class="card-head">
           <div>
-            <h2 class="text-xl font-extrabold text-slate-900">🔤 핵심 영단어 & 발음</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">단어를 누르면 원어민 발음을 들을 수 있습니다.</p>
+            <h2 class="card-title">🔤 핵심 영단어 &amp; 발음</h2>
+            <p class="card-desc">단어를 누르면 원어민 발음을 들을 수 있습니다.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200">
-              🖨️ A4 활동지 인쇄
-            </button>
-            <button onclick="toggleHideMeanings()" id="btn-hide-meaning" class="bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
-              🙈 뜻 가리기
-            </button>
+          <div class="rec-row" style="margin-top:0;">
+            <button onclick="window.print()" class="btn btn-quiet btn-sm">🖨️ A4 활동지 인쇄</button>
+            <button onclick="toggleHideMeanings()" id="btn-hide-meaning" class="btn btn-ink btn-sm">🙈 뜻 가리기</button>
           </div>
         </div>
 
-        <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="vocab-grid" class="vocab-grid" style="margin-top:16px;"></div>
       </div>
 
-      <!-- 하단: 영어 원문 + 한국어 해석 대조 지문 (통역 연습) -->
-      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="card">
+        <div class="card-head">
           <div>
-            <h2 class="text-xl font-extrabold text-slate-900">🎙️ 한영 대조 지문 & 통역 연습</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">영어 원문과 해석을 함께 보며 문장별 의미를 정확히 익히고 통역해 보세요.</p>
+            <h2 class="card-title">🎙️ 한영 대조 지문 &amp; 통역 연습</h2>
+            <p class="card-desc">영어 원문과 해석을 함께 보며 문장별 의미를 정확히 익히고 통역해 보세요.</p>
           </div>
-          <button onclick="toggleHideTranslations()" id="btn-hide-trans" class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold px-3.5 py-2 rounded-xl hover:bg-indigo-100">
-            🙈 해석 가리기 (통역 테스트)
-          </button>
+          <button onclick="toggleHideTranslations()" id="btn-hide-trans" class="btn btn-quiet btn-sm">🙈 해석 가리기 (통역 테스트)</button>
         </div>
 
-        <div id="bilingual-sentences-list" class="space-y-3"></div>
+        <div id="bilingual-sentences-list" class="sent-list" style="margin-top:16px;"></div>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
-        <span class="text-xs sm:text-sm font-bold text-slate-700">단어와 통역 학습을 완료했나요?</span>
-        <button onclick="completeStep('vocab')" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm">
-          🏅 단어·통역 도장 받기
-        </button>
+      <div class="card finish-bar">
+        <span class="finish-text">단어와 통역 학습을 완료했나요?</span>
+        <button onclick="completeStep('vocab')" class="btn btn-primary">🏅 단어·통역 도장 받기</button>
       </div>
     </section>
 
-    <!-- ==================== 4단계: 빈칸 요약 (영어 요약 + 한글 요약 2가지 버전) ==================== -->
-    <section id="view-summary" class="hidden space-y-6">
-      <!-- 버전 1: 영어 요약 빈칸 채우기 -->
-      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+    <!-- ==================== 빈칸 요약 ==================== -->
+    <section id="view-summary" class="view hidden">
+      <div class="card">
+        <div class="card-head">
           <div>
-            <span class="px-2.5 py-0.5 bg-indigo-100 text-indigo-800 text-xs font-extrabold rounded-full">버전 1 · 영어 요약</span>
-            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">✍️ 영어 핵심 요약문 빈칸 채우기</h2>
+            <span class="badge badge-accent">버전 1 · 영어 요약</span>
+            <h2 class="card-title" style="margin-top:8px;">✍️ 영어 핵심 요약문 빈칸 채우기</h2>
           </div>
-          <button onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-300">
-            🖨️ A4 필사 활동지 인쇄
-          </button>
+          <button onclick="window.print()" class="btn btn-quiet btn-sm">🖨️ A4 필사 활동지 인쇄</button>
         </div>
 
-        <div id="summary-en-bank" class="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200"></div>
-        <div id="summary-en-box" class="font-en text-base sm:text-lg leading-loose text-slate-800 bg-indigo-50/40 p-4 rounded-xl border border-indigo-100"></div>
+        <div id="summary-en-bank" class="bank" style="margin-top:16px;"></div>
+        <div id="summary-en-box" class="summary-box en font-en" style="margin-top:12px;"></div>
 
-        <div class="flex items-center gap-3">
-          <button onclick="checkSummaryEn()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl">
-            ✅ 영어 요약 정답 확인
-          </button>
-          <span id="summary-en-feedback" class="text-xs sm:text-sm font-bold"></span>
+        <div class="check-row">
+          <button onclick="checkSummaryEn()" class="btn btn-primary">✅ 영어 요약 정답 확인</button>
+          <span id="summary-en-feedback" class="feedback"></span>
         </div>
       </div>
 
-      <!-- 버전 2: 한글 요약 빈칸 채우기 (문해력 강화) -->
-      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+      <div class="card">
         <div>
-          <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 text-xs font-extrabold rounded-full">버전 2 · 한글 문해력 요약</span>
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">🇰🇷 한글 핵심 요약문 빈칸 채우기</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">핵심 한자어와 개념어를 넣어 한글 요약문을 완성해 보세요.</p>
+          <span class="badge badge-done">버전 2 · 한글 문해력 요약</span>
+          <h2 class="card-title" style="margin-top:8px;">🇰🇷 한글 핵심 요약문 빈칸 채우기</h2>
+          <p class="card-desc">핵심 한자어와 개념어를 넣어 한글 요약문을 완성해 보세요.</p>
         </div>
 
-        <div id="summary-ko-bank" class="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200"></div>
-        <div id="summary-ko-box" class="text-base sm:text-lg leading-loose text-slate-800 bg-emerald-50/40 p-4 rounded-xl border border-emerald-100"></div>
+        <div id="summary-ko-bank" class="bank" style="margin-top:16px;"></div>
+        <div id="summary-ko-box" class="summary-box ko" style="margin-top:12px;"></div>
 
-        <div class="flex items-center gap-3">
-          <button onclick="checkSummaryKo()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl">
-            ✅ 한글 요약 정답 확인
-          </button>
-          <span id="summary-ko-feedback" class="text-xs sm:text-sm font-bold"></span>
+        <div class="check-row">
+          <button onclick="checkSummaryKo()" class="btn btn-done">✅ 한글 요약 정답 확인</button>
+          <span id="summary-ko-feedback" class="feedback"></span>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
-        <span class="text-xs sm:text-sm font-bold text-slate-700">영어 · 한글 빈칸 요약을 완료했나요?</span>
-        <button onclick="completeStep('summary')" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm">
-          🏅 요약 도장 받기
-        </button>
+      <div class="card finish-bar">
+        <span class="finish-text">영어 · 한글 빈칸 요약을 완료했나요?</span>
+        <button onclick="completeStep('summary')" class="btn btn-primary">🏅 요약 도장 받기</button>
       </div>
     </section>
 
-    <!-- ==================== 5단계: 디베이트 & 생각 쓰기 ==================== -->
-    <section id="view-debate" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
-        <span class="px-2.5 py-1 bg-rose-100 text-rose-800 text-xs font-extrabold rounded-full">💬 생각 키우기 디베이트</span>
-        <h2 id="debate-topic" class="text-lg sm:text-xl font-extrabold text-slate-900"></h2>
+    <!-- ==================== 디베이트 ==================== -->
+    <section id="view-debate" class="view hidden">
+      <div class="card">
+        <span class="badge badge-accent">💬 생각 키우기 디베이트</span>
+        <h2 id="debate-topic" class="card-title" style="margin-top:10px;"></h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div onclick="selectStance('agree')" id="card-agree" class="cursor-pointer rounded-xl p-4 border-2 border-slate-200 hover:border-blue-400 bg-blue-50/30 transition">
-            <div class="flex items-center justify-between mb-2">
-              <span class="font-extrabold text-blue-700 text-sm">👍 찬성 의견</span>
-              <span id="check-agree" class="hidden text-blue-600 font-black">✔ 선택됨</span>
+        <div class="stance-grid">
+          <div onclick="selectStance('agree')" id="card-agree" class="stance-card">
+            <div class="stance-top">
+              <span class="stance-label">👍 찬성 의견</span>
+              <span id="check-agree" class="stance-check hidden">✔ 선택됨</span>
             </div>
-            <p id="debate-agree-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            <p id="debate-agree-text" class="stance-text"></p>
           </div>
 
-          <div onclick="selectStance('disagree')" id="card-disagree" class="cursor-pointer rounded-xl p-4 border-2 border-slate-200 hover:border-rose-400 bg-rose-50/30 transition">
-            <div class="flex items-center justify-between mb-2">
-              <span class="font-extrabold text-rose-700 text-sm">👎 반대 의견</span>
-              <span id="check-disagree" class="hidden text-rose-600 font-black">✔ 선택됨</span>
+          <div onclick="selectStance('disagree')" id="card-disagree" class="stance-card">
+            <div class="stance-top">
+              <span class="stance-label">👎 반대 의견</span>
+              <span id="check-disagree" class="stance-check hidden">✔ 선택됨</span>
             </div>
-            <p id="debate-disagree-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            <p id="debate-disagree-text" class="stance-text"></p>
           </div>
         </div>
 
-        <div>
-          <label class="block text-sm font-extrabold text-slate-800 mb-2">📝 나의 생각과 그 이유 적기:</label>
-          <textarea id="debate-my-thought" rows="3" placeholder="찬성 또는 반대를 고른 이유를 적어보세요." class="w-full rounded-xl border border-slate-300 p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-        </div>
+        <label class="field-label" for="debate-my-thought">📝 나의 생각과 그 이유 적기</label>
+        <textarea id="debate-my-thought" rows="3" class="thought" placeholder="찬성 또는 반대를 고른 이유를 적어보세요."></textarea>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between">
-        <span class="text-xs sm:text-sm font-bold text-slate-700">디베이트와 글쓰기를 완료했나요?</span>
-        <button onclick="saveDebateAndComplete()" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm">
-          🏅 저장하고 디베이트 도장 받기
-        </button>
+      <div class="card finish-bar">
+        <span class="finish-text">디베이트와 글쓰기를 완료했나요?</span>
+        <button onclick="saveDebateAndComplete()" class="btn btn-primary">🏅 저장하고 디베이트 도장 받기</button>
       </div>
     </section>
 
@@ -350,18 +847,18 @@
   <!-- A4 인쇄 전용 영역 -->
   <div id="print-area" class="hidden">
     <h1 style="font-size: 20px; font-weight: 900; margin-bottom: 4px;" id="print-title"></h1>
-    <p style="font-size: 12px; color: #64748b; margin-bottom: 16px;">이름: ___________________ &nbsp;&nbsp; 날짜: 2026년 ____월 ____일</p>
-    <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">1. 영어 원문 & 한글 지문</h3>
+    <p style="font-size: 12px; color: #6E665E; margin-bottom: 16px;">이름: ___________________ &nbsp;&nbsp; 날짜: 2026년 ____월 ____일</p>
+    <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">1. 영어 원문 &amp; 한글 지문</h3>
     <p id="print-article-en" style="font-size: 13px; line-height: 1.7; margin-bottom: 8px;"></p>
-    <p id="print-article-ko" style="font-size: 12px; line-height: 1.7; color: #334155; margin-bottom: 14px;"></p>
-    <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">2. 핵심 요약문 손글씨 필사 (영어 & 한글)</h3>
-    <p id="print-summary-en" style="font-size: 13px; line-height: 1.7; background: #f8fafc; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px;"></p>
-    <p id="print-summary-ko" style="font-size: 13px; line-height: 1.7; background: #f8fafc; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 12px;"></p>
+    <p id="print-article-ko" style="font-size: 12px; line-height: 1.7; color: #4A453F; margin-bottom: 14px;"></p>
+    <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 6px;">2. 핵심 요약문 손글씨 필사 (영어 &amp; 한글)</h3>
+    <p id="print-summary-en" style="font-size: 13px; line-height: 1.7; background: #FAF7F2; padding: 10px; border: 1px solid #E6DFD5; border-radius: 8px; margin-bottom: 8px;"></p>
+    <p id="print-summary-ko" style="font-size: 13px; line-height: 1.7; background: #FAF7F2; padding: 10px; border: 1px solid #E6DFD5; border-radius: 8px; margin-bottom: 12px;"></p>
     <div class="handwriting-line"></div>
     <div class="handwriting-line"></div>
     <h3 style="font-size: 14px; font-weight: 800; margin-top: 16px; margin-bottom: 6px;">3. 디베이트: 나의 생각 적기</h3>
     <p id="print-debate-q" style="font-size: 13px; font-weight: 700; margin-bottom: 8px;"></p>
-    <p id="print-debate-a" style="font-size: 13px; min-height: 70px; border: 1px solid #cbd5e1; padding: 10px; border-radius: 8px;"></p>
+    <p id="print-debate-a" style="font-size: 13px; min-height: 70px; border: 1px solid #E6DFD5; padding: 10px; border-radius: 8px;"></p>
   </div>
 
   <script>
@@ -588,7 +1085,7 @@
 
     let articles = defaultArticles;
     let currentWeekIdx = 0;
-    let articleViewMode = 'en'; // 'en' | 'ko' | 'literacy'
+    let articleViewMode = 'ko'; // 'ko' | 'en' | 'literacy' — 기본은 한글지문
     let hideMeanings = false;
     let hideTranslations = false;
     let stepStamps = JSON.parse(localStorage.getItem('news_lit_stamps_v1')) || {};
@@ -599,59 +1096,76 @@
     let audioChunks = [];
     let recordedBlob = null;
 
+    let kwBubble = null;
+    let kwAnchor = null;
+
     function init() {
       renderWeekSelector();
+      articleViewMode = 'ko';
+      updateViewModeButtons();
       renderCurrentWeek();
+
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('.kw') && !e.target.closest('.kw-bubble')) closeBubble();
+      });
+      window.addEventListener('scroll', closeBubble, { passive: true });
+      window.addEventListener('resize', closeBubble);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeRegExp(str) {
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
     function renderWeekSelector() {
       const sel = document.getElementById('week-selector');
       sel.innerHTML = articles.map((a, idx) =>
-        `<option value="${idx}">${a.badge.split('·')[0].trim()} - ${a.titleKo}</option>`
+        `<option value="${idx}">${escapeHtml(a.badge.split('·')[0].trim())} - ${escapeHtml(a.titleKo)}</option>`
       ).join('');
       sel.value = currentWeekIdx;
     }
 
     function changeWeek(idx) {
       stopAllAudio();
+      closeBubble();
       currentWeekIdx = parseInt(idx, 10);
+      articleViewMode = 'ko';           // 주차를 바꾸면 다시 한글지문부터
+      updateViewModeButtons();
       renderCurrentWeek();
     }
 
     function switchStep(stepKey) {
       stopAllAudio();
+      closeBubble();
       ['read', 'recite', 'vocab', 'summary', 'debate'].forEach(k => {
         document.getElementById('view-' + k).classList.add('hidden');
-        const tab = document.getElementById('tab-' + k);
-        tab.classList.remove('border-indigo-600', 'text-indigo-600', 'font-extrabold');
-        tab.classList.add('border-transparent', 'text-slate-500', 'font-bold');
+        document.getElementById('tab-' + k).classList.remove('active');
       });
       document.getElementById('view-' + stepKey).classList.remove('hidden');
-      const activeTab = document.getElementById('tab-' + stepKey);
-      activeTab.classList.remove('border-transparent', 'text-slate-500', 'font-bold');
-      activeTab.classList.add('border-indigo-600', 'text-indigo-600', 'font-extrabold');
+      document.getElementById('tab-' + stepKey).classList.add('active');
     }
 
     function renderWeeklyStampBar() {
       const art = articles[currentWeekIdx];
       const wStamps = stepStamps[art.id] || {};
       const steps = [
-        { key: 'read', label: '1.원문·문해력' },
-        { key: 'recite', label: '2.낭독' },
-        { key: 'vocab', label: '3.단어·통역' },
-        { key: 'summary', label: '4.빈칸요약' },
-        { key: 'debate', label: '5.디베이트' }
+        { key: 'read', label: '원문·문해력' },
+        { key: 'recite', label: '낭독' },
+        { key: 'vocab', label: '단어·통역' },
+        { key: 'summary', label: '빈칸요약' },
+        { key: 'debate', label: '디베이트' }
       ];
 
       document.getElementById('weekly-stamp-bar').innerHTML = steps.map(s => {
         const done = !!wStamps[s.key];
-        return `
-          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold border ${
-            done ? 'bg-amber-400 border-amber-500 text-slate-900' : 'bg-slate-50 border-slate-200 text-slate-400'
-          }">
-            ${done ? '🏅' : '○'} ${s.label}
-          </span>
-        `;
+        return `<span class="week-stamp ${done ? 'done' : ''}">${done ? '🏅' : '○'} ${s.label}</span>`;
       }).join('');
 
       let total = 0;
@@ -686,6 +1200,7 @@
         player.src = '';
       }
 
+      updateViewModeButtons();
       renderWeeklyStampBar();
       renderArticleBody();
       renderReadStamps();
@@ -707,15 +1222,19 @@
       player.play();
     }
 
-    // ==================== 1단계: 영어원문 / 한글지문 / 문해력점프 ====================
+    // ==================== 원문 & 문해력 ====================
+    function updateViewModeButtons() {
+      ['ko', 'en', 'literacy'].forEach(m => {
+        const btn = document.getElementById('btn-view-' + m);
+        if (!btn) return;
+        btn.classList.toggle('active', m === articleViewMode);
+      });
+    }
+
     function setArticleViewMode(mode) {
       articleViewMode = mode;
-      ['en', 'ko', 'literacy'].forEach(m => {
-        const btn = document.getElementById('btn-view-' + m);
-        btn.className = m === mode
-          ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow-xs'
-          : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
-      });
+      closeBubble();
+      updateViewModeButtons();
       renderArticleBody();
     }
 
@@ -723,40 +1242,24 @@
       const art = articles[currentWeekIdx];
       const area = document.getElementById('article-content-area');
 
-      // 1) 영어 원문 (한글 해석 없이 깔끔한 영어 원문만 표시)
-      if (articleViewMode === 'en') {
-        area.innerHTML = `
-          <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-              <span class="text-xs font-extrabold text-indigo-700 uppercase tracking-wider">English Original Text</span>
-              <span class="text-xs text-slate-400">문장을 누르면 해당 문장 발음이 재생됩니다</span>
-            </div>
-            <div class="space-y-4 font-en text-lg sm:text-xl font-semibold text-slate-900 leading-relaxed">
-              ${art.sentences.map(s => `
-                <p onclick="speakFallback('${s.en.replace(/'/g, "\'")}')" class="cursor-pointer hover:bg-indigo-50/70 p-2 rounded-xl transition">
-                  ${s.en}
-                </p>
-              `).join('')}
-            </div>
-          </div>
-        `;
+      // 1) 한글지문 (기본) — 끊어 읽기 없이 글 덩어리 그대로, 어려운 한자어는 톡 누르기
+      if (articleViewMode === 'ko') {
+        area.innerHTML = buildKoreanArticleHtml(art);
         return;
       }
 
-      // 2) 한글 지문
-      if (articleViewMode === 'ko') {
-        const paragraphs = art.koreanArticle && art.koreanArticle.length > 0
-          ? art.koreanArticle
-          : [art.sentences.map(s => s.ko).join(' ')];
-
+      // 2) 영어원문
+      if (articleViewMode === 'en') {
         area.innerHTML = `
-          <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-4">
-            <div class="border-b border-slate-100 pb-3">
-              <span class="text-xs font-extrabold text-emerald-700">🇰🇷 한글 배경지식 지문</span>
-              <h3 class="text-lg font-extrabold text-slate-900 mt-1">${art.titleKo}</h3>
+          <div class="card">
+            <div class="article-card-head">
+              <span class="article-card-label en">📄 ENGLISH ORIGINAL</span>
+              <span class="article-card-hint">문장을 톡 누르면 발음이 재생돼요</span>
             </div>
-            <div class="space-y-4 text-base sm:text-lg text-slate-800 leading-loose">
-              ${paragraphs.map(p => `<p>${p}</p>`).join('')}
+            <div class="article-body-en font-en">
+              ${art.sentences.map(s => `
+                <p onclick="speakFallback('${s.en.replace(/'/g, "\\'")}')">${escapeHtml(s.en)}</p>
+              `).join('')}
             </div>
           </div>
         `;
@@ -767,32 +1270,125 @@
       if (articleViewMode === 'literacy') {
         const hanjaList = art.hanjaVocab || [];
         area.innerHTML = `
-          <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
-            <div class="border-b border-slate-100 pb-3">
-              <span class="px-2.5 py-1 bg-amber-100 text-amber-900 text-xs font-extrabold rounded-full">📚 문해력 점프 · 한자어 어휘장</span>
-              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2">한글 지문 속 핵심 한자어 익히기</h3>
-              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">한자의 뜻(음·훈)을 알면 처음 보는 어려운 국어 단어도 스스로 뜻을 추론할 수 있어요.</p>
+          <div class="card">
+            <div class="article-card-head">
+              <span class="article-card-label">📚 문해력 점프 · 한자어 어휘장</span>
+              <span class="article-card-hint">한자의 뜻을 알면 처음 보는 단어도 뜻을 짐작할 수 있어요</span>
             </div>
+            <h3 class="korean-title" style="margin-bottom:12px;">한글 지문 속 핵심 한자어 익히기</h3>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="literacy-grid">
               ${hanjaList.map(item => `
-                <div class="bg-amber-50/40 border border-amber-200/80 rounded-2xl p-4 space-y-2">
-                  <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <span class="text-lg font-black text-slate-900">${item.word}</span>
-                    <span class="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md">${item.hanja}</span>
+                <div class="hanja-card">
+                  <div class="hanja-card-top">
+                    <span class="hanja-word">${escapeHtml(item.word)}</span>
+                    <span class="hanja-reading">${escapeHtml(item.hanja)}</span>
                   </div>
-                  <p class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">${item.meaning}</p>
-                  ${item.example ? `
-                    <p class="text-xs text-slate-500 bg-white px-3 py-2 rounded-lg border border-slate-100">
-                      <strong class="text-indigo-600">예문:</strong> ${item.example}
-                    </p>
-                  ` : ''}
+                  <p class="hanja-meaning">${escapeHtml(item.meaning)}</p>
+                  ${item.example ? `<p class="hanja-example"><b>예문</b> ${escapeHtml(item.example)}</p>` : ''}
                 </div>
               `).join('')}
             </div>
           </div>
         `;
       }
+    }
+
+    function buildKoreanArticleHtml(art) {
+      const paragraphs = (art.koreanArticle && art.koreanArticle.length > 0)
+        ? art.koreanArticle
+        : [art.sentences.map(s => s.ko).join(' ')];
+      const kwList = art.hanjaVocab || [];
+      window.__kwIndex = kwList;
+
+      const words = kwList.map(v => v.word).filter(Boolean).sort((a, b) => b.length - a.length);
+      let bodyHtml = '';
+
+      if (words.length) {
+        const pattern = new RegExp('(' + words.map(escapeRegExp).join('|') + ')', 'g');
+        bodyHtml = paragraphs.map(p => {
+          const safe = escapeHtml(p);
+          const marked = safe.replace(pattern, m => {
+            const i = kwList.findIndex(v => v.word === m);
+            return `<span class="kw" data-kw="${i}" role="button" tabindex="0"
+              onclick="showBubble(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showBubble(this);}">${m}</span>`;
+          });
+          return `<p>${marked}</p>`;
+        }).join('');
+      } else {
+        bodyHtml = paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+      }
+
+      return `
+        <div class="card">
+          <div class="article-card-head">
+            <span class="article-card-label">🇰🇷 한글지문</span>
+            <span class="article-card-hint">점선 밑줄 단어를 톡 누르면 쉬운 뜻이 떠요</span>
+          </div>
+          <h3 class="korean-title" style="margin-bottom:14px;">${escapeHtml(art.titleKo)}</h3>
+          <div class="article-body-ko">${bodyHtml}</div>
+        </div>
+      `;
+    }
+
+    function showBubble(el) {
+      const idx = parseInt(el.dataset.kw, 10);
+      const item = (window.__kwIndex || [])[idx];
+      if (!item) return;
+
+      if (kwBubble && kwAnchor === el) { closeBubble(); return; }
+      closeBubble();
+
+      const host = document.getElementById('article-content-area');
+      const bubble = document.createElement('div');
+      bubble.className = 'kw-bubble';
+      bubble.innerHTML = `
+        <span class="kw-bubble-close" role="button" aria-label="닫기" onclick="closeBubble()">✕</span>
+        <div class="kw-bubble-head">
+          <span class="kw-bubble-word">${escapeHtml(item.word)}</span>
+          <span class="kw-bubble-hanja">${escapeHtml(item.hanja)}</span>
+        </div>
+        <p class="kw-bubble-meaning">${escapeHtml(item.meaning)}</p>
+        ${item.example ? `<p class="kw-bubble-ex"><b>예문</b> ${escapeHtml(item.example)}</p>` : ''}
+      `;
+      host.appendChild(bubble);
+
+      const hostRect = host.getBoundingClientRect();
+      const wordRect = el.getBoundingClientRect();
+      const bw = bubble.offsetWidth;
+      const bh = bubble.offsetHeight;
+
+      let left = wordRect.left - hostRect.left + wordRect.width / 2 - bw / 2;
+      left = Math.max(8, Math.min(left, hostRect.width - bw - 8));
+
+      let top = wordRect.bottom - hostRect.top + 10;
+      const wouldOverflowBottom = wordRect.bottom + bh + 24 > window.innerHeight;
+      const fitsAbove = wordRect.top - bh - 16 > 0;
+      if (wouldOverflowBottom && fitsAbove) {
+        top = wordRect.top - hostRect.top - bh - 10;
+        bubble.classList.add('above');
+      }
+
+      bubble.style.left = left + 'px';
+      bubble.style.top = top + 'px';
+
+      const tail = wordRect.left - hostRect.left + wordRect.width / 2 - left;
+      bubble.style.setProperty('--tail', Math.max(18, Math.min(bw - 18, tail)) + 'px');
+
+      el.classList.add('open');
+      el.setAttribute('aria-expanded', 'true');
+      kwBubble = bubble;
+      kwAnchor = el;
+    }
+
+    function closeBubble() {
+      if (kwBubble && kwBubble.parentNode) kwBubble.parentNode.removeChild(kwBubble);
+      if (kwAnchor) {
+        kwAnchor.classList.remove('open');
+        kwAnchor.removeAttribute('aria-expanded');
+      }
+      kwBubble = null;
+      kwAnchor = null;
     }
 
     function speakFallback(text) {
@@ -810,7 +1406,7 @@
       if (p) p.pause();
     }
 
-    // ==================== 2단계: 10회 낭독 & 녹음 ====================
+    // ==================== 낭독 ====================
     function renderReadStamps() {
       const art = articles[currentWeekIdx];
       const count = readCounts[art.id] || 0;
@@ -820,14 +1416,10 @@
       let html = '';
       for (let i = 1; i <= 10; i++) {
         const done = i <= count;
-        html += `
-          <div class="h-11 rounded-xl flex flex-col items-center justify-center font-extrabold text-xs border ${
-            done ? 'bg-amber-400 border-amber-500 text-slate-900' : 'bg-white border-slate-200 text-slate-400'
-          }">
-            <span>${done ? '⭐' : i}</span>
-            <span class="text-[10px]">${done ? i + '회' : ''}</span>
-          </div>
-        `;
+        html += `<div class="read-stamp ${done ? 'done' : ''}">
+          <span class="tick">${done ? '⭐' : i}</span>
+          <span style="font-size:10px;">${done ? i + '회' : ''}</span>
+        </div>`;
       }
       document.getElementById('read-stamps-grid').innerHTML = html;
     }
@@ -878,7 +1470,6 @@
         document.getElementById('rec-status').textContent = '🔴 녹음 중...';
         document.getElementById('btn-rec-start').disabled = true;
         document.getElementById('btn-rec-stop').disabled = false;
-        document.getElementById('btn-rec-stop').className = 'bg-slate-800 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl';
       } catch (e) {
         alert('마이크 권한을 허용해 주세요.');
       }
@@ -888,7 +1479,6 @@
       if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
       document.getElementById('btn-rec-start').disabled = false;
       document.getElementById('btn-rec-stop').disabled = true;
-      document.getElementById('btn-rec-stop').className = 'bg-slate-200 text-slate-400 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl cursor-not-allowed';
     }
 
     async function sendRecordingToMom() {
@@ -911,38 +1501,32 @@
       }
     }
 
-    // ==================== 3단계: 단어 · 통역 (단어장 + 해석 달린 영어원문) ====================
+    // ==================== 단어 · 통역 ====================
     function renderVocabAndBilingual() {
       const art = articles[currentWeekIdx];
 
-      // 1) 영단어장
       document.getElementById('vocab-grid').innerHTML = art.vocab.map(v => `
-        <div onclick="speakFallback('${v.word}')" class="cursor-pointer bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between transition">
+        <div onclick="speakFallback('${v.word.replace(/'/g, "\\'")}')" class="vocab-card">
           <div>
-            <div class="flex items-center gap-2">
-              <span class="font-en font-extrabold text-base text-slate-900">${v.word}</span>
-              <span class="font-en text-xs text-indigo-600 font-semibold">${v.ipa}</span>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+              <span class="font-en vocab-word">${escapeHtml(v.word)}</span>
+              <span class="font-en vocab-ipa">${escapeHtml(v.ipa)}</span>
             </div>
-            <p class="vocab-meaning text-xs sm:text-sm text-slate-700 font-bold mt-1 ${hideMeanings ? 'blur-sm select-none' : ''}">${v.meaning}</p>
+            <p class="vocab-meaning ${hideMeanings ? 'blur-sm' : ''}">${escapeHtml(v.meaning)}</p>
           </div>
-          <span class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-sm">🔊</span>
+          <span class="vocab-sound">🔊</span>
         </div>
       `).join('');
 
-      // 2) 단어 정리 아래: 영어 원문에 해석이 달린 지문
       document.getElementById('bilingual-sentences-list').innerHTML = art.sentences.map((s, idx) => `
-        <div class="bg-slate-50/80 rounded-2xl p-4 sm:p-5 border border-slate-200">
-          <div class="flex items-start justify-between gap-3">
-            <p class="font-en text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
-              <span class="text-xs font-extrabold text-indigo-500 mr-1.5">${idx + 1}.</span>${s.en}
+        <div class="sent-card">
+          <div class="sent-top">
+            <p class="sent-en font-en">
+              <span class="sent-num">${idx + 1}</span>${escapeHtml(s.en)}
             </p>
-            <button onclick="speakFallback('${s.en.replace(/'/g, "\'")}')" class="shrink-0 w-9 h-9 rounded-full bg-white hover:bg-indigo-600 text-indigo-600 hover:text-white border border-slate-200 flex items-center justify-center transition">
-              🔊
-            </button>
+            <button onclick="speakFallback('${s.en.replace(/'/g, "\\'")}')" class="sent-sound" aria-label="발음 듣기">🔊</button>
           </div>
-          <p class="bilingual-trans text-xs sm:text-sm text-slate-700 font-medium mt-2.5 pt-2.5 border-t border-slate-200/70 ${hideTranslations ? 'blur-sm select-none' : ''}">
-            ${s.ko}
-          </p>
+          <p class="sent-ko bilingual-trans ${hideTranslations ? 'blur-sm' : ''}">${escapeHtml(s.ko)}</p>
         </div>
       `).join('');
     }
@@ -952,7 +1536,6 @@
       document.getElementById('btn-hide-meaning').textContent = hideMeanings ? '👀 뜻 보이기' : '🙈 뜻 가리기';
       document.querySelectorAll('.vocab-meaning').forEach(el => {
         el.classList.toggle('blur-sm', hideMeanings);
-        el.classList.toggle('select-none', hideMeanings);
       });
     }
 
@@ -961,39 +1544,36 @@
       document.getElementById('btn-hide-trans').textContent = hideTranslations ? '👀 해석 다시 보이기' : '🙈 해석 가리기 (통역 테스트)';
       document.querySelectorAll('.bilingual-trans').forEach(el => {
         el.classList.toggle('blur-sm', hideTranslations);
-        el.classList.toggle('select-none', hideTranslations);
       });
     }
 
-    // ==================== 4단계: 빈칸 요약 (영어 요약 + 한글 요약 2종) ====================
+    // ==================== 빈칸 요약 ====================
     function renderSummary() {
       const art = articles[currentWeekIdx];
 
-      // 1) 영어 요약 세팅
       const shuffledEn = [...art.summaryEnAnswers].sort(() => Math.random() - 0.5);
       document.getElementById('summary-en-bank').innerHTML =
-        `<span class="text-xs font-extrabold text-slate-500 mr-1">영어 보기:</span>` +
-        shuffledEn.map(w => `<span class="font-en text-xs font-bold bg-white px-2.5 py-1 rounded border border-slate-300 text-indigo-700">${w}</span>`).join('');
+        `<span class="bank-label">영어 보기</span>` +
+        shuffledEn.map(w => `<span class="chip font-en">${escapeHtml(w)}</span>`).join('');
 
       let idxEn = 0;
       document.getElementById('summary-en-box').innerHTML = art.summaryEnTemplate.replace(/\[([^\]]+)\]/g, () => {
         const i = idxEn++;
-        return `<input type="text" id="blank-en-${i}" class="font-en font-bold text-center text-indigo-700 bg-white border-b-2 border-indigo-400 rounded px-1.5 py-0.5 mx-1 w-28" placeholder="(${i + 1})" />`;
+        return `<input type="text" id="blank-en-${i}" class="blank font-en" placeholder="(${i + 1})" />`;
       });
       document.getElementById('summary-en-feedback').textContent = '';
 
-      // 2) 한글 요약 세팅
       const koAnswers = art.summaryKoAnswers || [];
       const koTemplate = art.summaryKoTemplate || '';
       const shuffledKo = [...koAnswers].sort(() => Math.random() - 0.5);
       document.getElementById('summary-ko-bank').innerHTML =
-        `<span class="text-xs font-extrabold text-slate-500 mr-1">한글 보기:</span>` +
-        shuffledKo.map(w => `<span class="text-xs font-bold bg-white px-2.5 py-1 rounded border border-slate-300 text-emerald-700">${w}</span>`).join('');
+        `<span class="bank-label">한글 보기</span>` +
+        shuffledKo.map(w => `<span class="chip ko">${escapeHtml(w)}</span>`).join('');
 
       let idxKo = 0;
       document.getElementById('summary-ko-box').innerHTML = koTemplate.replace(/\[([^\]]+)\]/g, () => {
         const i = idxKo++;
-        return `<input type="text" id="blank-ko-${i}" class="font-bold text-center text-emerald-800 bg-white border-b-2 border-emerald-500 rounded px-1.5 py-0.5 mx-1 w-24" placeholder="(${i + 1})" />`;
+        return `<input type="text" id="blank-ko-${i}" class="blank ko" placeholder="(${i + 1})" />`;
       });
       document.getElementById('summary-ko-feedback').textContent = '';
     }
@@ -1003,13 +1583,11 @@
       let ok = 0;
       art.summaryEnAnswers.forEach((ans, i) => {
         const inp = document.getElementById(`blank-en-${i}`);
-        if (inp && inp.value.trim().toLowerCase() === ans.toLowerCase()) {
-          inp.classList.remove('border-rose-500', 'bg-rose-50');
-          inp.classList.add('border-emerald-500', 'bg-emerald-50');
-          ok++;
-        } else if (inp) {
-          inp.classList.add('border-rose-500', 'bg-rose-50');
-        }
+        if (!inp) return;
+        const correct = inp.value.trim().toLowerCase() === ans.toLowerCase();
+        inp.classList.toggle('ok', correct);
+        inp.classList.toggle('bad', !correct);
+        if (correct) ok++;
       });
       const fb = document.getElementById('summary-en-feedback');
       fb.textContent = ok === art.summaryEnAnswers.length ? '🎉 영어 요약 모두 정답입니다!' : `${art.summaryEnAnswers.length}개 중 ${ok}개 맞혔어요.`;
@@ -1021,31 +1599,34 @@
       let ok = 0;
       answers.forEach((ans, i) => {
         const inp = document.getElementById(`blank-ko-${i}`);
-        if (inp && inp.value.trim() === ans.trim()) {
-          inp.classList.remove('border-rose-500', 'bg-rose-50');
-          inp.classList.add('border-emerald-500', 'bg-emerald-50');
-          ok++;
-        } else if (inp) {
-          inp.classList.add('border-rose-500', 'bg-rose-50');
-        }
+        if (!inp) return;
+        const correct = inp.value.trim() === ans.trim();
+        inp.classList.toggle('ok', correct);
+        inp.classList.toggle('bad', !correct);
+        if (correct) ok++;
       });
       const fb = document.getElementById('summary-ko-feedback');
       fb.textContent = ok === answers.length ? '🎉 한글 요약 모두 정답입니다!' : `${answers.length}개 중 ${ok}개 맞혔어요.`;
     }
 
-    // ==================== 5단계: 디베이트 ====================
+    // ==================== 디베이트 ====================
     function renderDebate() {
       const art = articles[currentWeekIdx];
       document.getElementById('debate-topic').textContent = art.debate.topic;
       document.getElementById('debate-agree-text').textContent = art.debate.agree;
       document.getElementById('debate-disagree-text').textContent = art.debate.disagree;
+      selectedStance = '';
+      document.getElementById('card-agree').classList.remove('selected');
+      document.getElementById('card-disagree').classList.remove('selected');
+      document.getElementById('check-agree').classList.add('hidden');
+      document.getElementById('check-disagree').classList.add('hidden');
     }
 
     function selectStance(s) {
       selectedStance = s;
-      document.getElementById('card-agree').classList.toggle('border-blue-600', s === 'agree');
+      document.getElementById('card-agree').classList.toggle('selected', s === 'agree');
       document.getElementById('check-agree').classList.toggle('hidden', s !== 'agree');
-      document.getElementById('card-disagree').classList.toggle('border-rose-600', s === 'disagree');
+      document.getElementById('card-disagree').classList.toggle('selected', s === 'disagree');
       document.getElementById('check-disagree').classList.toggle('hidden', s !== 'disagree');
     }
 
