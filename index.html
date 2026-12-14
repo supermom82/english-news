@@ -663,13 +663,18 @@
 
     /* ===== 끊어 읽기(/) · 주어(S)/동사(V) 포인팅 ===== */
     .sv-legend {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px;
       margin-top: 12px; padding: 8px 10px;
       background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius-sm);
       font-size: 11px; font-weight: 700; color: var(--ink-sub);
-      white-space: nowrap;
+      white-space: normal; line-height: 1.5;
     }
+    .sv-legend .sv-legend-item { display: inline-flex; align-items: center; gap: 4px; }
     .sv-legend .sep { color: var(--line); font-weight: 900; }
+    @media (max-width: 560px) {
+      .sv-legend { gap: 6px 12px; }
+      .sv-legend .sep { display: none; }
+    }
     .sv-legend .slash-key { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--ink-faint); }
 
     .sv-badge {
@@ -680,12 +685,41 @@
     }
     .sv-badge.s { background: #2E7D9B; }
     .sv-badge.v { background: #D95D39; }
+    .sv-badge.o { background: #7C3AED; }
+    .sv-badge.c { background: #2E7D5B; }
+    .sv-badge.m { background: #6E665E; }
     .sv-legend .sv-badge { position: static; top: 0; margin-right: 0; }
 
     .sv-chunk { border-radius: 4px; padding: 1px 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
     .sv-chunk.s { background: #E7F3F8; color: #2E7D9B; border-bottom: 2px solid rgba(46, 125, 155, 0.45); }
     .sv-chunk.v { background: #FCECE7; color: #D95D39; border-bottom: 2px solid rgba(217, 93, 57, 0.45); }
+    .sv-chunk.o { background: #F3ECFD; color: #7C3AED; border-bottom: 2px solid rgba(124, 58, 237, 0.4); }
+    .sv-chunk.c { background: #E8F3ED; color: #2E7D5B; border-bottom: 2px solid rgba(46, 125, 91, 0.4); }
+    .sv-chunk.m { background: #F2ECE3; color: #6E665E; border-bottom: 2px dashed rgba(110, 102, 94, 0.6); }
     .sv-slash { color: var(--ink-faint); font-weight: 500; margin: 0 1px; }
+
+    /* ===== 💡 문법 포인트 (아이 눈높이) ===== */
+    .sent-grammar {
+      margin: 10px 0 0; padding: 9px 11px 10px;
+      background: #FFFBF3; border: 1px solid #F0E2CB; border-left: 3px solid #E0A94B;
+      border-radius: 8px;
+    }
+    .sent-grammar .gp-head {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 900; letter-spacing: -0.01em; color: #A9761B;
+    }
+    .sent-grammar ul { margin: 6px 0 0; padding: 0; list-style: none; }
+    .sent-grammar li {
+      position: relative; margin-top: 5px; padding-left: 11px;
+      font-size: 12px; line-height: 1.7; font-weight: 500; color: #5C544B;
+    }
+    .sent-grammar li::before {
+      content: ''; position: absolute; left: 2px; top: 8px;
+      width: 4px; height: 4px; border-radius: 50%; background: #DCC199;
+    }
+    .sent-grammar .gp-term { font-weight: 900; color: #8A5A12; }
+    .sent-grammar .gp-en { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--ink); background: #F6EEE1; border-radius: 4px; padding: 0 4px; }
+    #reading-card.grammar-off .sent-grammar { display: none; }
 
     .sent-annot { line-height: 2.1; }
     #reading-card.chunk-on .sent-plain,
@@ -779,6 +813,15 @@
     #vocab-print-area .vp-legend { font-size: 10.5px; font-weight: 700; color: #6E665E; margin: 0 0 6px; }
     #vocab-print-area .vp-legend .sv-badge { position: static; top: 0; margin: 0 3px 0 0; vertical-align: 1px; }
     #vocab-print-area .vp-legend .sep { color: #A39A90; font-weight: 900; margin: 0 5px; }
+    #vocab-print-area .vp-sent-grammar {
+      margin: 3px 0 0; padding: 4px 7px; font-size: 10.5px; line-height: 1.6;
+      color: #5C544B; font-weight: 500;
+      background: #FAF4E9; border-left: 2px solid #E0A94B; border-radius: 0 4px 4px 0;
+    }
+    #vocab-print-area .vp-sent-grammar .gp-title { font-weight: 900; color: #A9761B; margin-right: 4px; }
+    #vocab-print-area .vp-sent-grammar .gp-item { display: block; }
+    #vocab-print-area .vp-sent-grammar .gp-term { font-weight: 900; color: #8A5A12; }
+    #vocab-print-area .vp-sent-grammar .gp-en { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; color: #3B352F; }
     #vocab-print-area .vp-slash-key { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #6E665E; }
 
     #vocab-print-area .vp-table { width: 100%; border-collapse: collapse; }
@@ -827,6 +870,7 @@
       }
       #vocab-print-area .sv-badge,
       #vocab-print-area .sv-chunk,
+      #vocab-print-area .vp-sent-grammar,
       #vocab-print-area .vp-hanja-reading,
       #vocab-print-area .vp-h2 {
         -webkit-print-color-adjust: exact;
@@ -967,17 +1011,24 @@
             <p class="card-desc">영어 원문과 해석을 함께 보며 문장별 의미를 정확히 익히고 독해해 보세요.</p>
           </div>
           <div class="rec-row" style="margin-top:0;">
-            <button onclick="toggleChunking()" id="btn-chunk" class="btn btn-ink btn-sm" aria-pressed="true">✂️ 끊어 읽기 · S/V</button>
+            <button onclick="toggleChunking()" id="btn-chunk" class="btn btn-ink btn-sm" aria-pressed="true">✂️ 끊어 읽기 · 문장성분</button>
+            <button onclick="toggleGrammar()" id="btn-grammar" class="btn btn-ink btn-sm" aria-pressed="true">💡 문법 포인트</button>
             <button onclick="toggleHideTranslations()" id="btn-hide-trans" class="btn btn-quiet btn-sm">🙈 해석 가리기 (독해 테스트)</button>
           </div>
         </div>
 
         <div id="sv-legend" class="sv-legend">
-          <span class="sv-badge s">S</span><span>주어</span>
+          <span class="sv-legend-item"><span class="sv-badge s">S</span>주어</span>
           <span class="sep">·</span>
-          <span class="sv-badge v">V</span><span>동사</span>
+          <span class="sv-legend-item"><span class="sv-badge v">V</span>동사</span>
           <span class="sep">·</span>
-          <span class="slash-key">/</span><span>끊어 읽기</span>
+          <span class="sv-legend-item"><span class="sv-badge o">O</span>목적어</span>
+          <span class="sep">·</span>
+          <span class="sv-legend-item"><span class="sv-badge c">C</span>보어</span>
+          <span class="sep">·</span>
+          <span class="sv-legend-item"><span class="sv-badge m">M</span>수식어</span>
+          <span class="sep">·</span>
+          <span class="sv-legend-item"><span class="slash-key">/</span>끊어 읽기</span>
         </div>
 
         <div id="bilingual-sentences-list" class="sent-list" style="margin-top:16px;"></div>
@@ -1114,8 +1165,12 @@
             chunks: [
               { t: 'An American startup called Starcloud', r: 's' },
               { t: 'has successfully trained', r: 'v' },
-              { t: 'an AI, artificial intelligence, model' },
-              { t: 'in space.' }
+              { t: 'an AI, artificial intelligence, model', r: 'o' },
+              { t: 'in space.', r: 'm' }
+            ],
+            grammar: [
+              { term: '과거분사 꾸밈', en: 'called Starcloud', desc: '"~라고 불리는"이라는 뜻으로 앞에 있는 명사 startup(신생 기업)을 뒤에서 꾸며 줘요.' },
+              { term: '현재완료 (has + p.p.)', en: 'has trained', desc: '과거에 시작한 일이 지금까지 이어지거나 막 끝났다는 뜻이에요. "우주에서 AI 모델을 학습시키는 데 성공했다(그 성과가 지금도 남아 있다)"처럼 읽어요.' }
             ]
           },
           {
@@ -1124,9 +1179,12 @@
             chunks: [
               { t: 'SpaceX and Google', r: 's' },
               { t: 'are also developing', r: 'v' },
-              { t: 'computers' },
-              { t: 'for AI use' },
-              { t: 'in space.' }
+              { t: 'computers', r: 'o' },
+              { t: 'for AI use in space.', r: 'm' }
+            ],
+            grammar: [
+              { term: '현재진행형 (be + ~ing)', en: 'are developing', desc: '지금 하고 있는 일을 말해요. developing은 "개발하는 중"이라는 뜻이에요.' },
+              { term: '전치사구 꾸밈', en: 'for AI use in space', desc: '"무엇을 위한, 어디에서 쓰는" 컴퓨터인지 뒤에서 알려주는 꾸밈말(M)이에요.' }
             ]
           },
           {
@@ -1135,9 +1193,13 @@
             chunks: [
               { t: 'China', r: 's' },
               { t: 'plans', r: 'v' },
-              { t: 'to launch 2,800 AI satellites' },
-              { t: 'that can process data' },
-              { t: 'directly in space.' }
+              { t: 'to launch 2,800 AI satellites', r: 'o' },
+              { t: 'that can process data', r: 'm' },
+              { t: 'directly in space.', r: 'm' }
+            ],
+            grammar: [
+              { term: 'to부정사 목적어', en: 'plans to launch', desc: 'plans(계획하다) 뒤에 to + 동사원형이 와서 "~할 계획이다"라는 뜻을 만들어요.' },
+              { term: '관계대명사 that', en: 'that can process data', desc: '앞에 있는 2,800 AI satellites를 "우주에서 데이터를 처리할 수 있는"이라고 자세히 설명해 줘요.' }
             ]
           },
           {
@@ -1145,8 +1207,12 @@
             ko: '미국과 중국 사이의 우주 인공지능 주도권 경쟁이 점점 치열해지고 있다.',
             chunks: [
               { t: 'The space AI race', r: 's' },
-              { t: 'between the United States and China', r: 's', b: false },
+              { t: 'between the United States and China', r: 'm' },
               { t: 'is heating up.', r: 'v' }
+            ],
+            grammar: [
+              { term: '현재진행형 (be + ~ing)', en: 'is heating up', desc: '"점점 뜨거워지고(치열해지고) 있다"처럼 지금 계속되는 변화를 나타내요.' },
+              { term: 'between A and B', en: 'between the United States and China', desc: '"A와 B 사이의"라는 뜻으로 앞에 있는 race(경쟁)를 뒤에서 꾸며 줘요(M).' }
             ]
           }
         ],
@@ -1244,22 +1310,30 @@
             en: 'At a U.S. airport, a customer tried to buy sparkling water at a self-checkout machine.',
             ko: '미국 한 공항에서 한 손님이 무인 계산대에서 탄산수를 사려고 했다.',
             chunks: [
-              { t: 'At a U.S. airport,' },
+              { t: 'At a U.S. airport,', r: 'm' },
               { t: 'a customer', r: 's' },
               { t: 'tried', r: 'v' },
-              { t: 'to buy sparkling water' },
-              { t: 'at a self-checkout machine.' }
+              { t: 'to buy sparkling water', r: 'o' },
+              { t: 'at a self-checkout machine.', r: 'm' }
+            ],
+            grammar: [
+              { term: 'try to + 동사원형', en: 'tried to buy', desc: '"~하려고 해 보다(시도하다)"라는 뜻이에요. to 뒤에는 동사원형이 와요.' },
+              { term: '전치사구 꾸밈', en: 'At a U.S. airport', desc: '문장 맨 앞에서 "어디서 일어난 일인지"를 알려주는 꾸밈말(M)이에요.' }
             ]
           },
           {
             en: 'But the screen prompted the customer to leave a tip!',
             ko: '그런데 화면이 손님에게 팁을 남기라고 안내한 것이다!',
             chunks: [
-              { t: 'But' },
+              { t: 'But', r: 'm', b: false },
               { t: 'the screen', r: 's' },
               { t: 'prompted', r: 'v' },
-              { t: 'the customer' },
-              { t: 'to leave a tip!' }
+              { t: 'the customer', r: 'o' },
+              { t: 'to leave a tip!', r: 'c' }
+            ],
+            grammar: [
+              { term: 'prompt A to B', en: 'prompted the customer to leave', desc: '"A에게 B하라고 안내하다(재촉하다)"라는 뜻이에요. the customer가 A, to leave가 B예요.' },
+              { term: '목적격 보어', en: 'the customer + to leave a tip', desc: '목적어 the customer가 무엇을 하게 되었는지 to leave a tip(보어)이 보충해서 설명해 줘요.' }
             ]
           },
           {
@@ -1268,21 +1342,29 @@
             chunks: [
               { t: 'Tipping', r: 's' },
               { t: 'is', r: 'v' },
-              { t: 'common in the U.S.' },
-              { t: 'where customers often give extra money' },
-              { t: 'to workers' },
-              { t: 'for good service.' }
+              { t: 'common', r: 'c' },
+              { t: 'in the U.S.', r: 'm' },
+              { t: 'where customers often give extra money to workers for good service.', r: 'm' }
+            ],
+            grammar: [
+              { term: '주격 보어', en: 'is common', desc: 'be동사(is) 뒤의 common(흔한)이 주어 Tipping을 보충해서 "팁은 흔하다"라고 설명해요.' },
+              { term: '관계부사 where', en: 'the U.S. where ~', desc: '"그곳에서 ~하는"이라는 뜻으로 앞의 the U.S.(미국)를 자세히 설명해 줘요.' }
             ]
           },
           {
             en: 'But now, even stores without employees are asking customers for tips, leaving many frustrated.',
             ko: '그런데 이제는 직원조차 없는 가게들이 손님에게 팁을 요구해 많은 사람들이 불만스러워하고 있다.',
             chunks: [
-              { t: 'But now,' },
+              { t: 'But now,', r: 'm' },
               { t: 'even stores without employees', r: 's' },
               { t: 'are asking', r: 'v' },
-              { t: 'customers for tips,' },
-              { t: 'leaving many frustrated.' }
+              { t: 'customers', r: 'o' },
+              { t: 'for tips,', r: 'm' },
+              { t: 'leaving many frustrated.', r: 'm' }
+            ],
+            grammar: [
+              { term: '분사구문 (~하면서, 그 결과)', en: 'leaving many frustrated', desc: '"많은 사람들을 당황스럽게 만들면서"처럼 앞의 내용이 낳은 결과를 뒤에 덧붙여 줘요.' },
+              { term: 'ask A for B', en: 'asking customers for tips', desc: '"A에게 B를 요구하다"라는 뜻이에요. customers가 A, tips가 B예요.' }
             ]
           },
           {
@@ -1291,10 +1373,12 @@
             chunks: [
               { t: 'Experts', r: 's' },
               { t: 'say', r: 'v' },
-              { t: 'that tipping should be a choice,' },
-              { t: 'not an obligation,' },
-              { t: 'and that there is little reason' },
-              { t: 'to tip a robot or a machine.' }
+              { t: 'that tipping should be a choice, not an obligation,', r: 'o' },
+              { t: 'and that there is little reason to tip a robot or a machine.', r: 'o' }
+            ],
+            grammar: [
+              { term: '접속사 that (목적어 절)', en: 'say that ~', desc: 'say 뒤에 "~라는 것"을 이어 주는 that이에요. 문장 하나를 통째로 목적어 자리에 넣어 줘요.' },
+              { term: '조동사 should', en: 'should be a choice', desc: '"~해야 한다"는 뜻으로, 팁은 의무가 아니라 선택이어야 한다고 주장할 때 써요.' }
             ]
           }
         ],
@@ -1387,7 +1471,8 @@
     let articleViewMode = 'ko'; // 'ko' | 'en' | 'literacy' — 기본은 한글지문
     let hideMeanings = false;
     let hideTranslations = false;
-    let chunkingOn = true; // 끊어 읽기 · S/V 포인팅 (기본 켜짐)
+    let chunkingOn = true; // 끊어 읽기 · 문장성분(S/V/O/C/M) 포인팅 (기본 켜짐)
+    let grammarOn = true;  // 💡 문법 포인트 박스 (기본 켜짐)
     let stepStamps = JSON.parse(localStorage.getItem('news_lit_stamps_v1')) || {};
     let weeklyTableStamps = JSON.parse(localStorage.getItem('weekly_table_stamps_v1')) || {};
     let readCounts = JSON.parse(localStorage.getItem('news_lit_reads_v1')) || {};
@@ -1903,6 +1988,7 @@
             <button onclick="speakFallback('${s.en.replace(/'/g, "\\'")}')" class="sent-sound" aria-label="발음 듣기">🔊</button>
           </div>
           <p class="sent-ko bilingual-trans ${hideTranslations ? 'blur-sm' : ''}">${escapeHtml(s.ko)}</p>
+          ${renderGrammarBox(s)}
         </div>
       `).join('');
 
@@ -1925,18 +2011,38 @@
       if (hanjaCard) hanjaCard.classList.toggle('hidden', hanjaList.length === 0);
     }
 
-    // 끊어 읽기(/) + 주어(S)·동사(V) 포인팅 마크업
+    // 끊어 읽기(/) + 문장성분(S·V·O·C·M) 포인팅 마크업
     function renderChunkedEn(s) {
       if (!s.chunks || !s.chunks.length) return escapeHtml(s.en);
       return s.chunks.map((c, i) => {
         let inner = escapeHtml(c.t);
-        if (c.r === 's' || c.r === 'v') {
+        if (c.r) {
           const badge = c.b === false ? '' : `<b class="sv-badge ${c.r}">${c.r.toUpperCase()}</b>`;
           inner = `<span class="sv-chunk ${c.r}">${badge}${inner}</span>`;
         }
         const slash = i < s.chunks.length - 1 ? '<span class="sv-slash">/</span>' : '';
         return inner + (slash ? ' ' + slash : '');
       }).join(' ');
+    }
+
+    // 💡 문법 포인트 — 초5·초3도 바로 알아듣는 말로 문장마다 1~2개
+    function renderGrammarBox(s) {
+      const list = s.grammar || [];
+      if (!list.length) return '';
+      return `<div class="sent-grammar">
+        <div class="gp-head">💡 문법 포인트</div>
+        <ul>${list.map(g => `<li><span class="gp-term">${escapeHtml(g.term)}</span>${g.en ? ` <span class="gp-en">${escapeHtml(g.en)}</span>` : ''} — ${escapeHtml(g.desc)}</li>`).join('')}</ul>
+      </div>`;
+    }
+
+    function toggleGrammar() {
+      grammarOn = !grammarOn;
+      const card = document.getElementById('reading-card');
+      card.classList.toggle('grammar-off', !grammarOn);
+      const btn = document.getElementById('btn-grammar');
+      btn.classList.toggle('btn-ink', grammarOn);
+      btn.classList.toggle('btn-quiet', !grammarOn);
+      btn.setAttribute('aria-pressed', grammarOn ? 'true' : 'false');
     }
 
     function toggleChunking() {
@@ -2074,6 +2180,7 @@
         <div class="vp-sent">
           <p class="vp-sent-en font-en"><span class="vp-num">${idx + 1}</span>${chunkingOn ? renderChunkedEn(s) : escapeHtml(s.en)}</p>
           <p class="vp-sent-ko">${escapeHtml(s.ko || '')}</p>
+          ${(s.grammar || []).length ? `<div class="vp-sent-grammar"><span class="gp-title">💡 문법 포인트</span>${s.grammar.map(g => `<span class="gp-item">· <span class="gp-term">${escapeHtml(g.term)}</span>${g.en ? ` (<span class="gp-en">${escapeHtml(g.en)}</span>)` : ''} ${escapeHtml(g.desc)}</span>`).join('')}</div>` : ''}
         </div>
       `).join('');
 
@@ -2106,8 +2213,8 @@
         </section>
 
         <section class="vp-section">
-          <h2 class="vp-h2">2. 한영 대조 독해 연습<small>${chunkingOn ? '끊어 읽기(/) · 주어(S) · 동사(V)' : '영어 문장과 한글 해석'}</small></h2>
-          ${chunkingOn ? `<p class="vp-legend"><span class="sv-badge s">S</span>주어<span class="sep">·</span><span class="sv-badge v">V</span>동사<span class="sep">·</span><span class="vp-slash-key">/</span> 끊어 읽기</p>` : ''}
+          <h2 class="vp-h2">2. 한영 대조 독해 연습<small>${chunkingOn ? '끊어 읽기(/) · S·V·O·C·M 문장성분' : '영어 문장과 한글 해석'} · 💡 문법 포인트</small></h2>
+          ${chunkingOn ? `<p class="vp-legend"><span class="sv-badge s">S</span>주어<span class="sep">·</span><span class="sv-badge v">V</span>동사<span class="sep">·</span><span class="sv-badge o">O</span>목적어<span class="sep">·</span><span class="sv-badge c">C</span>보어<span class="sep">·</span><span class="sv-badge m">M</span>수식어<span class="sep">·</span><span class="vp-slash-key">/</span> 끊어 읽기</p>` : ''}
           ${sentenceBlocks}
         </section>
 
