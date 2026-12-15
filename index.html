@@ -88,6 +88,168 @@
       line-height: 1.25;
     }
 
+    /* ===== 제목 + 홈 화면 추가 버튼 한 줄 ===== */
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 1 1 100%; min-width: 0; }
+    .brand-row .brand { flex: 0 1 auto; }
+
+    .home-add-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink-sub);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(36, 33, 30, 0.04);
+    }
+    .home-add-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .home-add-btn:active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    html.standalone .home-add-btn { display: none !important; }
+
+    /* 좁은 폰(390px 안팎)에서 제목이 두 줄로 깨지지 않게 조금 줄임 */
+    @media (max-width: 430px) {
+      .brand h1 { font-size: 20px; }
+    }
+    @media (max-width: 375px) {
+      .brand h1 { font-size: 18px; }
+    }
+    @media (max-width: 344px) {
+      .brand h1 { font-size: 17px; }
+      .brand-icon { width: 34px; height: 34px; font-size: 17px; }
+    }
+
+    /* ===== 홈 화면 추가 안내 모달 ===== */
+    .home-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .home-modal.open { display: flex; }
+    .home-modal-backdrop { position: absolute; inset: 0; background: rgba(36, 33, 30, 0.45); }
+    .home-modal-card {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 440px);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 28px rgba(36, 33, 30, 0.18);
+      animation: home-modal-up 0.2s ease-out;
+    }
+    @keyframes home-modal-up {
+      from { transform: translateY(16px); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @media (min-width: 560px) {
+      .home-modal { align-items: center; }
+      .home-modal-card { border-radius: var(--radius); padding: 22px 22px 20px; }
+    }
+    .home-modal-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--surface-muted);
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .home-modal-head { padding-right: 34px; }
+    .home-modal-icon { font-size: 22px; line-height: 1.2; }
+    .home-modal-title {
+      margin: 2px 0 0;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-weight: 400;
+      font-size: 19px;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .home-modal-sub { margin: 4px 0 14px; font-size: 12.5px; color: var(--ink-sub); }
+    .home-step-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+    .home-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .home-step-num {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .home-step b { font-weight: 900; }
+    .home-modal-note {
+      margin: 12px 0 0;
+      background: var(--surface-muted);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--ink-sub);
+    }
+    .home-modal-extra { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .home-copy-btn {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .home-copy-msg { font-size: 11.5px; font-weight: 700; color: var(--done); }
+    .home-modal-ok {
+      width: 100%;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #FFF8F2;
+      padding: 11px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    body.home-modal-open { overflow: hidden; }
+
     .head-tools { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; min-width: 0; }
 
     .week-select {
@@ -866,6 +1028,7 @@
       /* 화면용 본문은 인쇄에서 자리도 차지하지 않게 해 A4 한 장부터 깔끔하게 */
       @page { size: A4; margin: 9mm 11mm; }
       header.app-header, main.wrap, .no-print { display: none !important; }
+      .home-add-btn, #home-add-modal, #home-add-modal * { display: none !important; }
       #vocab-print-area {
         display: block !important;
         position: static !important;
@@ -891,9 +1054,12 @@
   <!-- ===== 상단 헤더 ===== -->
   <header class="app-header no-print">
     <div class="head-inner">
-      <div class="brand">
-        <div class="brand-icon">📰</div>
-        <h1>우리 아이 영어 · 문해력 뉴스</h1>
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-icon">📰</div>
+          <h1>우리 아이 영어 · 문해력 뉴스</h1>
+        </div>
+        <button type="button" id="home-add-btn" class="home-add-btn no-print" onclick="openHomeAdd()" aria-label="홈 화면에 바로가기 추가" title="홈 화면에 바로가기 추가">📲 홈 추가</button>
       </div>
 
       <div class="head-tools">
@@ -2245,7 +2411,178 @@
       window.print();
     }
 
+    /* ===== 📲 홈 화면에 바로가기 추가 ===== */
+    var homeDeferredPrompt = null;
+
+    function isStandaloneMode() {
+      try {
+        return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+               !!(window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) ||
+               window.navigator.standalone === true;
+      } catch (e) { return false; }
+    }
+
+    function syncHomeBtnVisibility() {
+      document.documentElement.classList.toggle('standalone', isStandaloneMode());
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      homeDeferredPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', function () {
+      homeDeferredPrompt = null;
+      syncHomeBtnVisibility();
+      closeHomeAdd();
+    });
+
+    function homeDevice() {
+      var ua = navigator.userAgent || '';
+      var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/.test(ua);
+      var inApp = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|Twitter|everytimeApp/i.test(ua);
+      return { isIOS: isIOS, isAndroid: isAndroid, inApp: inApp };
+    }
+
+    function homeStepsHtml(steps) {
+      return steps.map(function (s, i) {
+        return '<li class="home-step"><span class="home-step-num">' + (i + 1) + '</span><span>' + s + '</span></li>';
+      }).join('');
+    }
+
+    function buildHomeGuide() {
+      var d = homeDevice();
+      var steps = [];
+      var note = '';
+      var showCopy = false;
+      var subEl = document.getElementById('home-modal-sub');
+
+      if (d.inApp) {
+        subEl.textContent = '지금은 앱(카카오톡 등) 안의 브라우저로 열려 있어요.';
+        steps = [
+          '오른쪽 위 <b>⋮</b> 또는 <b>⋯</b> 를 눌러 주세요.',
+          '<b>다른 브라우저로 열기</b>를 골라 주세요. (Safari · Chrome)',
+          '옮겨 열린 브라우저에서 다시 <b>📲 홈 추가</b>를 눌러 주세요.'
+        ];
+        note = '앱 안에서는 홈 화면 추가가 막혀 있어요. 주소를 복사해 Safari·Chrome에 붙여 넣어도 됩니다.';
+        showCopy = true;
+      } else if (d.isIOS) {
+        subEl.textContent = '아이폰·아이패드는 공유 버튼에서 추가할 수 있어요.';
+        steps = [
+          '화면 아래(구형은 위쪽) <b>공유 버튼 □↑</b> 을 눌러 주세요.',
+          '목록을 조금 내려 <b>홈 화면에 추가</b>를 눌러 주세요.',
+          '오른쪽 위 <b>추가</b>를 누르면 끝이에요.'
+        ];
+        note = 'Safari에서 열었을 때 이 메뉴가 보여요. Chrome 앱에서는 공유 → 홈 화면에 추가를 눌러 주세요.';
+      } else if (d.isAndroid) {
+        subEl.textContent = '안드로이드는 ⋮ 메뉴에서 추가할 수 있어요.';
+        steps = [
+          '오른쪽 위 <b>⋮</b> 메뉴를 눌러 주세요.',
+          '<b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 눌러 주세요.',
+          '<b>추가</b>를 누르면 바탕화면에 아이콘이 생겨요.'
+        ];
+        note = '카카오톡 안에서 열었다면 먼저 다른 브라우저로 열기를 해 주세요.';
+      } else {
+        subEl.textContent = 'PC에서는 설치하거나 북마크로 저장할 수 있어요.';
+        steps = [
+          '주소창 오른쪽 <b>설치 아이콘</b>(모니터 · ⊕ 모양)을 눌러 주세요.',
+          '없으면 <b>⭐ 별표</b>를 눌러 북마크로 저장해 주세요.',
+          '바탕화면·북마크에서 한 번에 열 수 있어요.'
+        ];
+        note = '휴대폰에서는 화면 아래 공유(□↑) 또는 오른쪽 위 ⋮ 메뉴에서 홈 화면에 추가를 눌러 주세요.';
+      }
+
+      document.getElementById('home-modal-steps').innerHTML = homeStepsHtml(steps);
+      var noteEl = document.getElementById('home-modal-note');
+      noteEl.textContent = note;
+      noteEl.classList.toggle('hidden', !note);
+      document.getElementById('home-modal-extra').classList.toggle('hidden', !showCopy);
+      document.getElementById('home-copy-msg').textContent = '';
+    }
+
+    async function openHomeAdd() {
+      if (homeDeferredPrompt) {
+        try {
+          var p = homeDeferredPrompt;
+          homeDeferredPrompt = null;
+          p.prompt();
+          var choice = await p.userChoice;
+          if (choice && choice.outcome === 'accepted') return;
+        } catch (e) {
+          homeDeferredPrompt = null;
+        }
+      }
+      buildHomeGuide();
+      var modal = document.getElementById('home-add-modal');
+      if (!modal) return;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('home-modal-open');
+    }
+
+    function closeHomeAdd() {
+      var modal = document.getElementById('home-add-modal');
+      if (!modal) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('home-modal-open');
+    }
+
+    function copyHomeUrl() {
+      var url = location.href.split('#')[0];
+      var msg = document.getElementById('home-copy-msg');
+      var done = function () { msg.textContent = '복사했어요 👍'; };
+      var fail = function () {
+        var ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); }
+        catch (e) { msg.textContent = '주소창을 길게 눌러 복사해 주세요.'; }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(fail);
+      } else {
+        fail();
+      }
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeHomeAdd();
+    });
+
+    syncHomeBtnVisibility();
+    if (window.matchMedia) {
+      var mqStandalone = window.matchMedia('(display-mode: standalone)');
+      if (mqStandalone.addEventListener) mqStandalone.addEventListener('change', syncHomeBtnVisibility);
+    }
+
     init();
   </script>
+   <!-- ===== 📲 홈 화면에 바로가기 추가 안내 ===== -->
+  <div id="home-add-modal" class="home-modal no-print" role="dialog" aria-modal="true" aria-labelledby="home-modal-title" aria-hidden="true">
+    <div class="home-modal-backdrop" onclick="closeHomeAdd()"></div>
+    <div class="home-modal-card" role="document">
+      <button type="button" class="home-modal-close" onclick="closeHomeAdd()" aria-label="닫기">✕</button>
+      <div class="home-modal-head">
+        <div class="home-modal-icon">📲</div>
+        <h2 id="home-modal-title" class="home-modal-title">홈 화면에 바로가기 추가</h2>
+        <p id="home-modal-sub" class="home-modal-sub">바탕화면 아이콘처럼 한 번에 열 수 있어요.</p>
+      </div>
+      <ol id="home-modal-steps" class="home-step-list"></ol>
+      <p id="home-modal-note" class="home-modal-note hidden"></p>
+      <div id="home-modal-extra" class="home-modal-extra hidden">
+        <button type="button" class="home-copy-btn" onclick="copyHomeUrl()">🔗 주소 복사</button>
+        <span id="home-copy-msg" class="home-copy-msg"></span>
+      </div>
+      <button type="button" class="home-modal-ok" onclick="closeHomeAdd()">알겠어요</button>
+    </div>
+  </div>
+
 </body>
 </html>
