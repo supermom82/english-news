@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="새아즈 news" />
-  <link rel="manifest" href="manifest.webmanifest?v=20261216s" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216s" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216s" />
+  <link rel="manifest" href="manifest.webmanifest?v=20261216t" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216t" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216t" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Jua&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
@@ -557,6 +557,48 @@
       margin-bottom: 16px;
     }
     .audio-el { display: block; width: 100%; height: 40px; margin: 0; color-scheme: light; }
+
+    /* 뉴스 탭 MP3: 느리게 듣기 속도 버튼 (1.0x 이하만) */
+    .speed-row { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--line); }
+    .speed-label {
+      display: block;
+      margin: 0 0 6px 2px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      letter-spacing: -0.01em;
+    }
+    .speed-pills {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .speed-btn {
+      min-width: 0;
+      min-height: 34px;
+      padding: 8px 0;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-sub);
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .speed-btn:hover { background: #EAE2D6; }
+    .speed-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(217, 93, 57, 0.22);
+    }
+    .speed-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
     .speech-player { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
     .speech-btn {
       width: 100%;
@@ -1184,6 +1226,18 @@
         <div class="audio-card" id="audio-card">
           <div id="mp3-player-wrapper" class="hidden">
             <audio id="week-audio-player" controls class="audio-el"></audio>
+            <!-- 느리게 듣기 속도 (1.0x 초과 배속은 없음) -->
+            <div class="speed-row">
+              <span class="speed-label">🐢 듣기 속도</span>
+              <div class="speed-pills" id="speed-pills" role="group" aria-label="듣기 속도 선택 (느리게 듣기)">
+                <button type="button" class="speed-btn" data-rate="0.7" aria-pressed="false" onclick="setAudioRate(0.7)">0.7x</button>
+                <button type="button" class="speed-btn" data-rate="0.75" aria-pressed="false" onclick="setAudioRate(0.75)">0.75x</button>
+                <button type="button" class="speed-btn" data-rate="0.8" aria-pressed="false" onclick="setAudioRate(0.8)">0.8x</button>
+                <button type="button" class="speed-btn" data-rate="0.85" aria-pressed="false" onclick="setAudioRate(0.85)">0.85x</button>
+                <button type="button" class="speed-btn" data-rate="0.9" aria-pressed="false" onclick="setAudioRate(0.9)">0.9x</button>
+                <button type="button" class="speed-btn active" data-rate="1" aria-pressed="true" onclick="setAudioRate(1)">1.0x</button>
+              </div>
+            </div>
           </div>
           <!-- 영어 지문 전체 듣기 (Web Speech API · en-US) -->
           <div id="speech-player-wrapper" class="speech-player hidden">
@@ -1421,7 +1475,7 @@
         image: 'images/self-checkout.png?v=20261216q',
         imageAlt: '밝은 가게 안에서 손님을 기다리는 무인 계산대와 코카콜라 병, 카드 결제기',
         // 뉴스 탭 '지문 전체 듣기' — 자연스러운 사람 목소리 녹음 파일(약 32초)로 재생
-        audioUrl: 'checkout-coke.mp3?v=20261216s',
+        audioUrl: 'checkout-coke.mp3?v=20261216t',
         // 뉴스 탭 '영어지문' — 문단 3개 (각 문단 첫 줄 들여쓰기)
         englishParagraphs: [
           'A shopper buying a bottle of Coca-Cola at a self-checkout machine in America saw "Leave a 15% Tip?" on the screen. No worker helped, so the shopper felt surprised.',
@@ -1668,6 +1722,13 @@
       renderWeekSelector();
       articleViewMode = 'ko';
       updateViewModeButtons();
+      audioRate = loadAudioRate();
+      const weekAudio = document.getElementById('week-audio-player');
+      if (weekAudio) {
+        ['loadedmetadata', 'play', 'playing'].forEach(ev =>
+          weekAudio.addEventListener(ev, () => applyAudioRate(weekAudio))
+        );
+      }
       renderCurrentWeek();
 
       document.addEventListener('click', function (e) {
@@ -1882,6 +1943,9 @@
         }
       }
 
+      applyAudioRate(player);
+      updateRateButtons();
+
       updateViewModeButtons();
       renderWeeklyStampBar();
       renderArticleBody();
@@ -1902,6 +1966,50 @@
       mp3Wrap.classList.remove('hidden');
       player.src = url;
       player.play();
+    }
+
+    // ==================== 뉴스 탭 MP3 듣기 속도 (느리게 듣기 전용) ====================
+    //   1.0x 이하만 둡니다(빠르게 듣기 버튼 없음). 늦춰도 목소리 음정은 그대로입니다(preservesPitch).
+    const AUDIO_RATES = [0.7, 0.75, 0.8, 0.85, 0.9, 1];
+    const LS_AUDIO_RATE = 'news_lit_audio_rate_v1';
+    let audioRate = 1;
+
+    function loadAudioRate() {
+      try {
+        const saved = parseFloat(localStorage.getItem(LS_AUDIO_RATE));
+        if (AUDIO_RATES.some(r => Math.abs(r - saved) < 1e-6)) return saved;
+      } catch (e) {}
+      return 1;
+    }
+
+    function applyAudioRate(player) {
+      const el = player || document.getElementById('week-audio-player');
+      if (!el) return;
+      try {
+        // 늦춰도 음정(목소리)은 그대로 — 표준 속성 + 옛 웹킷·파이어폭스 속성
+        el.preservesPitch = true;
+        el.webkitPreservesPitch = true;
+        el.mozPreservesPitch = true;
+        el.defaultPlaybackRate = audioRate;
+        el.playbackRate = audioRate;
+      } catch (e) {}
+    }
+
+    function updateRateButtons() {
+      document.querySelectorAll('#speed-pills .speed-btn').forEach(btn => {
+        const on = Math.abs(parseFloat(btn.dataset.rate) - audioRate) < 1e-6;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function setAudioRate(rate) {
+      const next = AUDIO_RATES.find(r => Math.abs(r - rate) < 1e-6);
+      if (next === undefined) return;
+      audioRate = next;
+      try { localStorage.setItem(LS_AUDIO_RATE, String(next)); } catch (e) {}
+      applyAudioRate();
+      updateRateButtons();
     }
 
     // ==================== 원문 & 문해력 ====================
