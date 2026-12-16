@@ -2,24 +2,23 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8" />
-<title>390x844 확인</title>
+<title>모바일 폭 확인</title>
 <style>
   html, body { margin: 0; background: #232326; }
-  #phone {
-    width: 390px; height: 844px; border: 0; display: block;
-    margin: 0; background: #fff;
-  }
-  #out { color: #D8D2C8; font: 12px/1.5 monospace; padding: 12px; white-space: pre-wrap; }
+  body { display: flex; align-items: flex-start; }
+  #phone { border: 0; display: block; margin: 0; background: #fff; height: 844px; }
+  #out { color: #D8D2C8; font: 12px/1.5 monospace; padding: 12px; white-space: pre-wrap; flex: 1 1 auto; }
 </style>
 </head>
 <body>
 <iframe id="phone" src="https://supermom82.github.io/english-news/?v=20261216l"></iframe>
 <div id="out">loading…</div>
 <script>
+const W = parseInt(new URLSearchParams(location.search).get('w') || '390', 10);
 const frame = document.getElementById('phone');
 const out = document.getElementById('out');
-const result = { loaded: false };
-
+frame.style.width = W + 'px';
+const result = { width: W };
 frame.addEventListener('load', () => {
   setTimeout(() => {
     try {
@@ -29,55 +28,27 @@ frame.addEventListener('load', () => {
       const btn = d.querySelector('#home-add-btn');
       const fig = d.querySelector('#article-figure');
       const img = d.querySelector('#article-image');
-      const card = d.querySelector('#view-read .card');
       const cs = w.getComputedStyle(h1);
       const h1r = h1.getBoundingClientRect();
       const br = btn.getBoundingClientRect();
       const lh = parseFloat(cs.lineHeight);
       const badRes = w.performance.getEntriesByType('resource')
         .filter(r => r.responseStatus && r.responseStatus !== 200 && !r.name.includes('fonts.g'))
-        .map(r => r.name.replace('https://supermom82.github.io', '') + ' → ' + r.responseStatus);
+        .map(r => r.name.split('/english--news/')[1] || r.name.slice(-40) + ' → ' + r.responseStatus);
 
-      result.loaded = true;
       result.viewport = w.innerWidth + 'x' + w.innerHeight;
-      result.devicePixelRatio = w.devicePixelRatio;
-      result.title = {
-        text: h1.textContent,
-        fontSize: cs.fontSize,
-        lines: Math.round(h1r.height / lh),
-        width: Math.round(h1r.width),
-        right: Math.round(h1r.right)
-      };
-      result.homeButton = {
-        text: btn.textContent.trim(),
-        width: Math.round(br.width),
-        left: Math.round(br.left),
-        visible: w.getComputedStyle(btn).display !== 'none'
-      };
-      result.gapBetweenTitleAndButton = Math.round(br.left - h1r.right);
-      result.figure = {
-        hidden: fig.classList.contains('hidden'),
-        border: w.getComputedStyle(fig).borderRadius
-      };
-      result.image = {
-        src: img.getAttribute('src'),
-        currentSrc: img.currentSrc,
-        complete: img.complete,
-        naturalWidth: img.naturalWidth,
-        naturalHeight: img.naturalHeight,
-        renderedWidth: Math.round(img.getBoundingClientRect().width),
-        renderedHeight: Math.round(img.getBoundingClientRect().height),
-        alt: img.alt,
-        top: Math.round(img.getBoundingClientRect().top)
-      };
-      result.cardWidth = Math.round(card.getBoundingClientRect().width);
-      result.horizontalOverflow = d.documentElement.scrollWidth > w.innerWidth;
+      result.title = { fontSize: cs.fontSize, lines: Math.round(h1r.height / lh), width: Math.round(h1r.width), right: Math.round(h1r.right) };
+      result.homeButton = { width: Math.round(br.width), left: Math.round(br.left) };
+      result.gap = Math.round(br.left - h1r.right);
+      result.figureHidden = fig.classList.contains('hidden');
+      result.image = { complete: img.complete, naturalWidth: img.naturalWidth, renderedWidth: Math.round(img.getBoundingClientRect().width) };
+      result.overflow = d.documentElement.scrollWidth > w.innerWidth;
       result.failedResources = badRes;
       result.status = 'ok';
     } catch (e) {
       result.status = 'error: ' + e.message;
     }
-    out.textContent = JSON.stringify(result, null, 2);
+    out.textContent = JSON.stringify(result);
     document.title = 'ready';
   }, 1200);
 });
