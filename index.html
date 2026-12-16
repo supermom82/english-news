@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="새아즈 news" />
-  <link rel="manifest" href="manifest.webmanifest?v=20261216i" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216i" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216i" />
+  <link rel="manifest" href="manifest.webmanifest?v=20261216j" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216j" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216j" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Jua&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
@@ -727,8 +727,9 @@
     .card-title { margin: 0; font-size: 18px; font-weight: 900; color: var(--ink); letter-spacing: -0.01em; }
     .card-desc { margin: 5px 0 0; font-size: 12.5px; color: var(--ink-sub); }
 
-    /* ===== 👍 이번 주 낭독 도전 (주 3회 엄지척) ===== */
-    /* 낭독 대본 바로 위에 놓여, 낭독을 마칠 때마다 👍를 눌러 엄마에게 자랑하는 카드입니다. */
+    /* ===== 👍 이번 주 낭독 도전 (주 5회 · 한 회에 👍👍) ===== */
+    /* 낭독 대본 바로 위에 놓여, 두 번 읽고 👍를 눌러 엄마에게 자랑하는 카드입니다.
+       5개 버튼은 좁은 폰(390px)에서도 손가락으로 누르기 좋게 윗줄 3개 + 아랫줄 2개(가운데 정렬)로 접힙니다. */
     .thumb-card {
       margin-top: 16px;
       background: #FFFCF8;
@@ -744,11 +745,12 @@
       color: var(--ink);
     }
     .thumb-sub { font-size: 12px; font-weight: 500; color: var(--ink-faint); }
-    .thumb-row { margin-top: 11px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; max-width: 372px; }
+    .thumb-row { margin-top: 11px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 372px; }
     .thumb-btn {
       -webkit-appearance: none; appearance: none;
+      flex: 0 0 calc((100% - 16px) / 3);
       display: flex; flex-direction: column; align-items: center; gap: 1px;
-      padding: 9px 4px 7px;
+      padding: 8px 3px 6px;
       border: 1.6px dashed var(--line);
       border-radius: 12px;
       background: var(--surface);
@@ -757,8 +759,10 @@
       transition: transform .12s ease, background .15s ease, border-color .15s ease, color .15s ease;
     }
     .thumb-btn .tb-emoji {
-      font-size: 24px;
+      font-size: 20px;
       line-height: 1.15;
+      white-space: nowrap;
+      letter-spacing: -0.06em;
       filter: grayscale(1);
       opacity: .55;
       transition: filter .15s ease, opacity .15s ease, transform .15s ease;
@@ -769,12 +773,15 @@
     .thumb-btn.done { background: var(--accent-soft); border: 1.6px solid var(--accent); color: var(--ink); }
     .thumb-btn.done .tb-emoji { filter: none; opacity: 1; transform: scale(1.08); }
     .thumb-btn.done .tb-label { color: var(--accent); }
-    /* 3회를 모두 채우면 초록으로 바뀌어 한눈에 축하가 보입니다. */
+    /* 5회를 모두 채우면 초록으로 바뀌어 한눈에 축하가 보입니다. */
     .thumb-card.all-done .thumb-btn.done { background: var(--done-soft); border-color: var(--done); }
     .thumb-card.all-done .thumb-btn.done .tb-label { color: var(--done); }
     .thumb-card.all-done .thumb-title { color: var(--done); }
     .thumb-msg { display: block; margin-top: 10px; font-size: 11.5px; font-weight: 600; line-height: 1.55; color: var(--ink-sub); }
     .thumb-msg:empty { display: none; }
+    @media (min-width: 560px) {
+      .thumb-btn .tb-emoji { font-size: 22px; }
+    }
 
     .read-script {
       background: var(--surface-muted);
@@ -1154,25 +1161,31 @@
         <div class="card-head">
           <div>
             <h2 class="card-title">🗣️ 영어 낭독 &amp; 👍 엄지척</h2>
-            <p class="card-desc">문장을 톡 눌러 원어민 발음을 듣고 큰 소리로 따라 읽은 뒤, 👍를 눌러 엄마에게 자랑해 주세요.</p>
+            <p class="card-desc">문장을 톡 눌러 원어민 발음을 듣고 큰 소리로 두 번 따라 읽은 뒤, 👍👍를 눌러 엄마에게 자랑해 주세요.</p>
           </div>
         </div>
 
-        <!-- 👍 이번 주 낭독 도전 (주 3회 엄지척 → 누르면 엄마에게 자랑(공유)) -->
+        <!-- 👍 이번 주 낭독 도전 (주 5회 · 한 회에 👍👍 → 누르면 엄마에게 자랑(공유)) -->
         <div id="thumb-card" class="thumb-card">
           <div class="thumb-head">
-            <span id="thumb-title" class="thumb-title">👍 이번 주 낭독 도전 (0 / 3)</span>
-            <span class="thumb-sub">낭독을 마칠 때마다 👍를 눌러 엄마에게 자랑해 주세요.</span>
+            <span id="thumb-title" class="thumb-title">👍 이번 주 낭독 도전 (0 / 5)</span>
+            <span class="thumb-sub">2회 낭독 후 엄지를 눌러 엄마에게 자랑해 주세요.</span>
           </div>
           <div id="thumb-row" class="thumb-row" role="group" aria-label="이번 주 낭독 엄지척">
-            <button type="button" class="thumb-btn" data-round="1" aria-pressed="false" onclick="tapThumb(1)">
-              <span class="tb-emoji" aria-hidden="true">👍</span><span class="tb-label">1회</span>
+            <button type="button" class="thumb-btn" data-round="1" aria-pressed="false" aria-label="1회 (2번 읽기)" onclick="tapThumb(1)">
+              <span class="tb-emoji" aria-hidden="true">👍👍</span><span class="tb-label">1회</span>
             </button>
-            <button type="button" class="thumb-btn" data-round="2" aria-pressed="false" onclick="tapThumb(2)">
-              <span class="tb-emoji" aria-hidden="true">👍</span><span class="tb-label">2회</span>
+            <button type="button" class="thumb-btn" data-round="2" aria-pressed="false" aria-label="2회 (2번 읽기)" onclick="tapThumb(2)">
+              <span class="tb-emoji" aria-hidden="true">👍👍</span><span class="tb-label">2회</span>
             </button>
-            <button type="button" class="thumb-btn" data-round="3" aria-pressed="false" onclick="tapThumb(3)">
-              <span class="tb-emoji" aria-hidden="true">👍</span><span class="tb-label">3회</span>
+            <button type="button" class="thumb-btn" data-round="3" aria-pressed="false" aria-label="3회 (2번 읽기)" onclick="tapThumb(3)">
+              <span class="tb-emoji" aria-hidden="true">👍👍</span><span class="tb-label">3회</span>
+            </button>
+            <button type="button" class="thumb-btn" data-round="4" aria-pressed="false" aria-label="4회 (2번 읽기)" onclick="tapThumb(4)">
+              <span class="tb-emoji" aria-hidden="true">👍👍</span><span class="tb-label">4회</span>
+            </button>
+            <button type="button" class="thumb-btn" data-round="5" aria-pressed="false" aria-label="5회 (2번 읽기)" onclick="tapThumb(5)">
+              <span class="tb-emoji" aria-hidden="true">👍👍</span><span class="tb-label">5회</span>
             </button>
           </div>
           <span id="thumb-msg" class="thumb-msg" role="status" aria-live="polite"></span>
@@ -1741,7 +1754,7 @@
     // ==================== 주간 학습 도장판 (요일 × 학습 메뉴) ====================
     const WEEKLY_STEP_ROWS = [
       { key: 'read', label: '뉴스' },
-      { key: 'recite', label: '낭독 (👍 3회)' },
+      { key: 'recite', label: '낭독 (👍 5회)' },
       { key: 'vocab', label: '단어 · 독해' },
       { key: 'summary', label: '빈칸 요약' },
       { key: 'debate', label: '디베이트' }
@@ -2061,11 +2074,11 @@
       if (p) p.pause();
     }
 
-    // ==================== 낭독 (👍 주 3회 엄지척 → 엄마에게 자랑) ====================
+    // ==================== 낭독 (👍 주 5회 엄지척 → 엄마에게 자랑) ====================
     const LS_THUMB = 'news_lit_thumb_v1';
-    const THUMB_GOAL = 3;
+    const THUMB_GOAL = 5;
 
-    /* 이번 주(월요일 시작)를 나타내는 열쇠 — 주가 바뀌면 0 / 3부터 다시 시작합니다. */
+    /* 이번 주(월요일 시작)를 나타내는 열쇠 — 주가 바뀌면 0 / 5부터 다시 시작합니다. */
     function thumbWeekKey() {
       const now = new Date();
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -2118,9 +2131,9 @@
     function thumbShareText(count) {
       const art = articles[currentWeekIdx];
       if (count >= THUMB_GOAL) {
-        return '엄마! 새아가 "' + art.titleEn + '" 이번 주 영어 낭독 3번 모두 완료했어요 👍🎉';
+        return '엄마! 새아가 "' + art.titleEn + '" 이번 주 영어 낭독 ' + THUMB_GOAL + '회 모두 완료했어요 👍👍🎉';
       }
-      return '엄마! 새아가 오늘 "' + art.titleEn + '" 영어 낭독 ' + count + '/3회 완료했어요 👍';
+      return '엄마! 새아가 오늘 "' + art.titleEn + '" 영어 낭독 ' + count + '/' + THUMB_GOAL + '회(2번 읽기) 완료했어요 👍👍';
     }
 
     /* 클릭 이벤트 핸들러 안에서 곧바로 불러야 브라우저가 공유 창(카카오톡 선택)을 열어 줍니다. */
