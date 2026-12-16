@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>새아’s 영어.문해력 뉴스</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="새아즈 news" />
+  <link rel="manifest" href="manifest.webmanifest?v=20261216m" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216m" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216m" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Jua&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-muted: #F2ECE3;
+      --ink: #24211E;
+      --ink-sub: #6E665E;
+      --ink-faint: #A39A90;
+      --line: #E6DFD5;
+      --accent: #D95D39;
+      --accent-soft: #FCECE7;
+      --done: #3A7D5C;
+      --done-soft: #E8F3ED;
+      --shadow: 0 2px 10px rgba(36, 33, 30, 0.05);
+      --radius: 16px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Noto Sans KR', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      overflow-x: clip; /* hidden 은 position: sticky 를 깨뜨리므로 clip 사용 */
+    }
+
+    .font-en { font-family: 'Plus Jakarta Sans', 'Noto Sans KR', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+
+    /* ===== Header ===== */
+    header.app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      border-bottom: 2px dashed var(--line);
+    }
+
+    .head-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-weight: 400;
+      font-size: 18.5px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    /* ===== 제목 + 홈 화면 추가 버튼 한 줄 ===== */
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 1 1 100%; min-width: 0; }
+    .brand-row .brand { flex: 0 1 auto; }
+
+    .home-add-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink-sub);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(36, 33, 30, 0.04);
+    }
+    .home-add-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .home-add-btn:active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    html.standalone .home-add-btn { display: none !important; }
+
+    /* 좁은 폰(390px 안팎)에서 제목이 두 줄로 깨지지 않고 📲 홈 추가 버튼과 나란히 앉게 줄임 */
+    @media (max-width: 430px) {
+      .brand h1 { font-size: 17px; }
+    }
+    @media (max-width: 375px) {
+      .brand h1 { font-size: 16px; }
+    }
+    @media (max-width: 344px) {
+      .brand h1 { font-size: 15px; }
+      .brand-icon { width: 32px; height: 32px; font-size: 16px; }
+    }
+
+    /* ===== 홈 화면 추가 안내 모달 ===== */
+    .home-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .home-modal.open { display: flex; }
+    .home-modal-backdrop { position: absolute; inset: 0; background: rgba(36, 33, 30, 0.45); }
+    .home-modal-card {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 440px);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 28px rgba(36, 33, 30, 0.18);
+      animation: home-modal-up 0.2s ease-out;
+    }
+    @keyframes home-modal-up {
+      from { transform: translateY(16px); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @media (min-width: 560px) {
+      .home-modal { align-items: center; }
+      .home-modal-card { border-radius: var(--radius); padding: 22px 22px 20px; }
+    }
+    .home-modal-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--surface-muted);
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .home-modal-head { padding-right: 34px; }
+    .home-modal-icon { font-size: 22px; line-height: 1.2; }
+    .home-modal-title {
+      margin: 2px 0 0;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-weight: 400;
+      font-size: 19px;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .home-modal-sub { margin: 4px 0 14px; font-size: 12.5px; color: var(--ink-sub); }
+    .home-step-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+    .home-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .home-step-num {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .home-step b { font-weight: 900; }
+    .home-modal-note {
+      margin: 12px 0 0;
+      background: var(--surface-muted);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--ink-sub);
+    }
+    .home-modal-extra { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .home-copy-btn {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .home-copy-msg { font-size: 11.5px; font-weight: 700; color: var(--done); }
+    .home-chrome-wrap { margin-top: 12px; }
+    .home-chrome-btn {
+      width: 100%;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 999px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .home-chrome-btn:active { transform: translateY(1px); }
+    .home-modal-ok {
+      width: 100%;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #FFF8F2;
+      padding: 11px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    body.home-modal-open { overflow: hidden; }
+
+    .head-tools { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; min-width: 0; }
+
+    .week-select {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1 1 auto;
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      background: #FFF7F2 url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5' fill='none' stroke='%23D95D39' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 15px center;
+      border: 2px solid var(--accent);
+      border-radius: 999px;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 40px 10px 16px;
+      text-overflow: ellipsis;
+      outline: none;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(217, 93, 57, 0.10);
+    }
+    .week-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .stamp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .stamp-pill span.num { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+
+    /* ===== Step nav (둥근 알약 버튼) ===== */
+    nav.step-nav {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2px 16px 12px;
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    nav.step-nav::-webkit-scrollbar { display: none; }
+
+    .step-tab {
+      flex: 0 0 auto;
+      border: none;
+      background: var(--surface-muted);
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .step-tab:hover { background: #EAE2D6; }
+
+    /* 좁은 화면에서는 다섯 단계가 모두 보이도록 두 줄로 접어 줍니다 */
+    @media (max-width: 430px) {
+      nav.step-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; overflow-x: visible; }
+      .step-tab { font-size: 12.5px; padding: 8px 6px; white-space: nowrap; }
+    }
+    .step-tab.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(217, 93, 57, 0.24);
+    }
+
+    /* ===== Layout ===== */
+    main.wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 18px 16px calc(48px + env(safe-area-inset-bottom));
+    }
+    main.wrap > * + * { margin-top: 16px; }
+    .view > * + * { margin-top: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    @media (min-width: 640px) {
+      .card { padding: 24px; }
+    }
+
+    /* ===== 주간 학습 도장판 (요일 × 학습 메뉴) ===== */
+    .stamp-table-wrap { margin: 16px auto 0; max-width: 520px; }
+
+    table.stamp-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 4px 6px;
+      table-layout: fixed;
+      font-family: inherit;
+    }
+    table.stamp-table th, table.stamp-table td { padding: 0; vertical-align: middle; }
+
+    table.stamp-table thead th {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-sub);
+      text-align: center;
+      padding-bottom: 2px;
+    }
+    table.stamp-table thead th.stamp-col-menu {
+      width: 34%;
+      text-align: left;
+      padding-left: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-faint);
+      letter-spacing: 0.02em;
+    }
+    table.stamp-table thead th.today { color: var(--accent); }
+    .today-tag { display: block; font-size: 9.5px; font-weight: 800; line-height: 1.3; color: var(--accent); }
+
+    .stamp-row-link {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: left;
+      padding: 6px 3px 6px 1px;
+      border-radius: 8px;
+      word-break: keep-all;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .stamp-row-link:hover { background: var(--surface-muted); color: var(--accent); }
+    .stamp-row-link .go { flex-shrink: 0; color: var(--ink-faint); font-size: 13px; font-weight: 700; }
+    .stamp-row-link:hover .go { color: var(--accent); }
+
+    .stamp-cell {
+      width: 100%;
+      max-width: 48px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      padding: 0;
+      border: 1.5px dashed var(--line);
+      border-radius: 10px;
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .stamp-cell:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .stamp-cell:active { transform: scale(0.94); }
+    .stamp-cell.done {
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(217, 93, 57, 0.16);
+    }
+
+    @media (min-width: 640px) {
+      table.stamp-table thead th.stamp-col-menu { width: 120px; }
+    }
+
+    .stamp-hint { margin: 12px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-faint); }
+
+    .stamp-week-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .stamp-week-pill b { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; }
+
+    @media (max-width: 430px) {
+      table.stamp-table { border-spacing: 3px 5px; }
+      table.stamp-table thead th.stamp-col-menu { width: 31%; }
+      .stamp-row-link { font-size: 11px; padding: 5px 2px 5px 0; }
+      .stamp-row-link .go { font-size: 11px; }
+      .stamp-cell { height: 34px; font-size: 15px; border-radius: 8px; }
+    }
+
+    /* ===== Badges & buttons ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--ink-sub);
+      letter-spacing: 0.01em;
+    }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-done { background: var(--done-soft); color: var(--done); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: none;
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #C74F2D; }
+    .btn-done { background: var(--done); color: #fff; }
+    .btn-done:hover { background: #2F6A4D; }
+    .btn-quiet { background: var(--surface); border: 1px solid var(--line); color: var(--ink-sub); }
+    .btn-quiet:hover { background: var(--surface-muted); }
+    .btn-ink { background: var(--ink); color: #fff; }
+    .btn-block { width: 100%; }
+
+    /* ===== Read: title + audio ===== */
+    .article-title-en {
+      margin: 12px 0 4px;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans KR', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.42;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    @media (min-width: 640px) { .article-title-en { font-size: 27px; line-height: 1.36; } }
+    .article-title-ko { margin: 6px 0 12px; font-size: 14px; font-weight: 700; color: var(--ink-sub); line-height: 1.5; }
+
+    /* 뉴스 그림 (채안즈 뉴스와 같은 16:9 · 둥근 모서리) */
+    .article-figure {
+      margin: 16px 0 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-muted);
+      line-height: 0;
+    }
+    .article-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .audio-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      margin-bottom: 16px;
+    }
+    .audio-el { display: block; width: 100%; height: 40px; margin: 0; color-scheme: light; }
+
+    /* ===== View mode pills (한글지문 / 영어지문) ===== */
+    .view-mode-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 7px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 2px dashed var(--line);
+    }
+    .vbtn {
+      flex: 1 1 0;
+      text-align: center;
+      border: none;
+      background: var(--surface-muted);
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    @media (max-width: 480px) {
+      .view-mode-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .vbtn {
+        padding: 10px 6px;
+        font-size: 13px;
+        text-align: center;
+      }
+    }
+    .vbtn:hover { background: #EAE2D6; }
+    .vbtn.active { background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(217, 93, 57, 0.22); }
+
+    /* ===== Article content ===== */
+    #article-content-area { position: relative; }
+
+    .article-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed var(--line);
+      margin-bottom: 16px;
+    }
+    .article-card-label { font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: 0.02em; }
+    .article-card-label.en { color: var(--ink-sub); }
+    .article-card-hint { font-size: 11.5px; color: var(--ink-sub); font-weight: 500; }
+
+    .article-body-ko p {
+      margin: 0 0 18px;
+      font-size: 17px;
+      line-height: 1.95;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+    }
+    .article-body-ko p:last-child { margin-bottom: 0; }
+    @media (min-width: 640px) { .article-body-ko p { font-size: 18px; } }
+
+    .korean-title { margin: 2px 0 0; font-size: 17px; font-weight: 800; color: var(--ink); }
+
+    /* 톡 누르는 어려운 단어 */
+    .kw {
+      background: linear-gradient(transparent 62%, var(--accent-soft) 62%);
+      border-bottom: 1.5px dashed rgba(217, 93, 57, 0.75);
+      border-radius: 3px;
+      padding: 0 1px;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background 0.15s ease;
+    }
+    .kw:hover, .kw.open { background: var(--accent-soft); }
+
+    .kw-bubble {
+      position: absolute;
+      z-index: 60;
+      width: min(320px, calc(100vw - 40px));
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      border-radius: 14px;
+      box-shadow: 0 10px 26px rgba(36, 33, 30, 0.14);
+      padding: 13px 15px 14px;
+      animation: bubbleIn 0.14s ease-out;
+    }
+    @keyframes bubbleIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .kw-bubble::after {
+      content: '';
+      position: absolute;
+      left: var(--tail, 50%);
+      top: -7px;
+      width: 12px;
+      height: 12px;
+      background: var(--surface);
+      border-left: 1.5px solid var(--accent);
+      border-top: 1.5px solid var(--accent);
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .kw-bubble.above::after {
+      top: auto;
+      bottom: -7px;
+      transform: translateX(-50%) rotate(225deg);
+    }
+
+    .kw-bubble-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding-right: 18px; }
+    .kw-bubble-word { font-size: 17px; font-weight: 900; color: var(--accent); }
+    .kw-bubble-hanja { font-size: 11.5px; font-weight: 700; color: var(--ink-sub); background: var(--surface-muted); padding: 2px 7px; border-radius: 6px; }
+    .kw-bubble-meaning { margin: 7px 0 0; font-size: 14px; line-height: 1.65; color: var(--ink); font-weight: 500; }
+    .kw-bubble-ex { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-sub); background: var(--surface-muted); border-radius: 8px; padding: 7px 9px; }
+    .kw-bubble-ex b { color: var(--accent); font-weight: 800; margin-right: 3px; }
+    .kw-bubble-close {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--ink-faint);
+      cursor: pointer;
+      border-radius: 50%;
+    }
+    .kw-bubble-close:hover { background: var(--surface-muted); color: var(--ink); }
+
+    .article-body-en p {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.7;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .article-body-en p:hover { background: var(--accent-soft); }
+    @media (min-width: 640px) { .article-body-en p { font-size: 20px; } }
+    .article-body-en p + p { margin-top: 6px; }
+
+    /* 영어 원문 한 덩어리 보기 */
+    .article-body-flow p {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.95;
+      color: var(--ink);
+      word-break: normal;
+    }
+    @media (min-width: 640px) { .article-body-flow p { font-size: 20px; } }
+
+    /* ===== Literacy (한자어) grid ===== */
+    .literacy-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .literacy-grid { grid-template-columns: 1fr 1fr; } }
+
+    .hanja-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .hanja-card-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .hanja-word { font-size: 17px; font-weight: 900; color: var(--ink); }
+    .hanja-reading { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 6px; }
+    .hanja-meaning { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--ink); font-weight: 500; }
+    .hanja-example { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-sub); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+    .hanja-example b { color: var(--done); font-weight: 800; margin-right: 3px; }
+
+    /* ===== Finish bar ===== */
+    .finish-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 18px; }
+    .finish-text { font-size: 13px; font-weight: 700; color: var(--ink-sub); }
+
+    /* ===== Recite ===== */
+    .card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .card-title { margin: 0; font-size: 18px; font-weight: 900; color: var(--ink); letter-spacing: -0.01em; }
+    .card-desc { margin: 5px 0 0; font-size: 12.5px; color: var(--ink-sub); }
+
+    /* ===== 👍 이번 주 낭독 도전 (주 5회 · 한 회에 👍👍) ===== */
+    /* 낭독 대본 바로 위에 놓여, 두 번 읽고 👍를 눌러 엄마에게 자랑하는 카드입니다.
+       5개 버튼은 좁은 폰(390px)에서도 손가락으로 누르기 좋게 윗줄 3개 + 아랫줄 2개(가운데 정렬)로 접힙니다. */
+    /* 낭독 탭은 상단 제목·설명 없이 👍 이번 주 낭독 도전 카드부터 바로 시작합니다.
+       그래서 카드 위 여백을 줄이고, 첫 자식이 된 도전 카드의 윗 여백을 없앱니다. */
+    #view-recite .recite-card { padding-top: 16px; }
+    #view-recite .recite-card > .thumb-card:first-child { margin-top: 0; }
+
+    .thumb-card {
+      margin-top: 16px;
+      background: #FFFCF8;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 14px 13px;
+    }
+    .thumb-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .thumb-title {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .thumb-sub { font-size: 12px; font-weight: 500; color: var(--ink-faint); }
+    .thumb-row { margin-top: 11px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 372px; }
+    .thumb-btn {
+      -webkit-appearance: none; appearance: none;
+      flex: 0 0 calc((100% - 16px) / 3);
+      display: flex; flex-direction: column; align-items: center; gap: 1px;
+      padding: 8px 3px 6px;
+      border: 1.6px dashed var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink-faint);
+      cursor: pointer;
+      transition: transform .12s ease, background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .thumb-btn .tb-emoji {
+      font-size: 20px;
+      line-height: 1.15;
+      white-space: nowrap;
+      letter-spacing: -0.06em;
+      filter: grayscale(1);
+      opacity: .55;
+      transition: filter .15s ease, opacity .15s ease, transform .15s ease;
+    }
+    .thumb-btn .tb-label { font-size: 12px; font-weight: 700; letter-spacing: .01em; }
+    .thumb-btn:active { transform: scale(.96); }
+    .thumb-btn:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+    .thumb-btn.done { background: var(--accent-soft); border: 1.6px solid var(--accent); color: var(--ink); }
+    .thumb-btn.done .tb-emoji { filter: none; opacity: 1; transform: scale(1.08); }
+    .thumb-btn.done .tb-label { color: var(--accent); }
+    /* 5회를 모두 채우면 초록으로 바뀌어 한눈에 축하가 보입니다. */
+    .thumb-card.all-done .thumb-btn.done { background: var(--done-soft); border-color: var(--done); }
+    .thumb-card.all-done .thumb-btn.done .tb-label { color: var(--done); }
+    .thumb-card.all-done .thumb-title { color: var(--done); }
+    .thumb-msg { display: block; margin-top: 10px; font-size: 11.5px; font-weight: 600; line-height: 1.55; color: var(--ink-sub); }
+    .thumb-msg:empty { display: none; }
+    @media (min-width: 560px) {
+      .thumb-btn .tb-emoji { font-size: 22px; }
+    }
+
+    .read-script {
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--ink);
+    }
+    .read-script p {
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border-bottom: 1px dashed var(--line);
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.7;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .read-script p:last-child { border-bottom: none; }
+    .read-script p:hover { background: var(--accent-soft); }
+    .read-script p + p { margin-top: 4px; }
+    @media (min-width: 640px) { .read-script p { font-size: 16px; } }
+
+    .rec-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    /* ===== Vocab ===== */
+    .vocab-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .vocab-grid { grid-template-columns: 1fr 1fr; } }
+
+    .vocab-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .vocab-card:hover { background: var(--accent-soft); border-color: rgba(217, 93, 57, 0.3); }
+    .vocab-word { font-size: 15px; font-weight: 800; color: var(--ink); }
+    .vocab-ipa { font-size: 11.5px; font-weight: 600; color: var(--accent); }
+    .vocab-meaning { margin: 4px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink-sub); }
+    .vocab-meaning.blur-sm { filter: blur(5px); user-select: none; }
+    .vocab-sound {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .sent-list { display: flex; flex-direction: column; gap: 10px; }
+    .sent-card { background: var(--surface-muted); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px; }
+    .sent-top { display: flex; align-items: flex-start; gap: 10px; }
+    .sent-en { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.65; color: var(--ink); }
+    .sent-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--accent); margin-right: 5px; }
+    .sent-sound {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .sent-sound:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .sent-ko { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12.5px; line-height: 1.7; font-weight: 500; color: var(--ink-sub); }
+    .sent-ko.blur-sm { filter: blur(5px); user-select: none; }
+
+    /* ===== 끊어 읽기(/) · 주어(S)/동사(V) 포인팅 ===== */
+    .sv-legend {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px;
+      margin-top: 12px; padding: 8px 10px;
+      background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius-sm);
+      font-size: 11px; font-weight: 700; color: var(--ink-sub);
+      white-space: normal; line-height: 1.5;
+    }
+    .sv-legend .sv-legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .sv-legend .sep { color: var(--line); font-weight: 900; }
+    @media (max-width: 560px) {
+      .sv-legend { gap: 6px 12px; }
+      .sv-legend .sep { display: none; }
+    }
+    .sv-legend .slash-key { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--ink-faint); }
+
+    .sv-badge {
+      display: inline-block; font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; font-weight: 700; line-height: 1;
+      padding: 1px 3px 2px; border-radius: 3px; color: #fff;
+      position: relative; top: -0.45em; margin-right: 5px;
+    }
+    .sv-badge.s { background: #2E7D9B; }
+    .sv-badge.v { background: #D95D39; }
+    .sv-badge.o { background: #7C3AED; }
+    .sv-badge.c { background: #2E7D5B; }
+    .sv-badge.m { background: #6E665E; }
+    .sv-legend .sv-badge { position: static; top: 0; margin-right: 0; }
+
+    .sv-chunk { border-radius: 4px; padding: 1px 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .sv-chunk.s { background: #E7F3F8; color: #2E7D9B; border-bottom: 2px solid rgba(46, 125, 155, 0.45); }
+    .sv-chunk.v { background: #FCECE7; color: #D95D39; border-bottom: 2px solid rgba(217, 93, 57, 0.45); }
+    .sv-chunk.o { background: #F3ECFD; color: #7C3AED; border-bottom: 2px solid rgba(124, 58, 237, 0.4); }
+    .sv-chunk.c { background: #E8F3ED; color: #2E7D5B; border-bottom: 2px solid rgba(46, 125, 91, 0.4); }
+    .sv-chunk.m { background: #F2ECE3; color: #6E665E; border-bottom: 2px dashed rgba(110, 102, 94, 0.6); }
+    .sv-slash { color: var(--ink-faint); font-weight: 500; margin: 0 1px; }
+
+    /* ===== 💡 문법 포인트 (아이 눈높이) ===== */
+    .sent-grammar {
+      margin: 10px 0 0; padding: 9px 11px 10px;
+      background: #FFFBF3; border: 1px solid #F0E2CB; border-left: 3px solid #E0A94B;
+      border-radius: 8px;
+    }
+    .sent-grammar .gp-head {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 900; letter-spacing: -0.01em; color: #A9761B;
+    }
+    .sent-grammar ul { margin: 6px 0 0; padding: 0; list-style: none; }
+    .sent-grammar li {
+      position: relative; margin-top: 5px; padding-left: 11px;
+      font-size: 12px; line-height: 1.7; font-weight: 500; color: #5C544B;
+    }
+    .sent-grammar li::before {
+      content: ''; position: absolute; left: 2px; top: 8px;
+      width: 4px; height: 4px; border-radius: 50%; background: #DCC199;
+    }
+    .sent-grammar .gp-term { font-weight: 900; color: #8A5A12; }
+    .sent-grammar .gp-en { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--ink); background: #F6EEE1; border-radius: 4px; padding: 0 4px; }
+    #reading-card.grammar-off .sent-grammar { display: none; }
+
+    .sent-annot { line-height: 2.1; }
+    #reading-card.chunk-on .sent-plain,
+    #reading-card.chunk-off .sent-annot,
+    #reading-card.chunk-off #sv-legend { display: none; }
+
+    /* ===== Summary ===== */
+    .bank { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--surface-muted); border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 10px; }
+    .bank-label { font-size: 11.5px; font-weight: 800; color: var(--ink-sub); margin-right: 2px; }
+    .chip { font-size: 12px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; color: var(--accent); }
+    .chip.ko { color: var(--done); }
+
+    .summary-box { border-radius: var(--radius-sm); padding: 16px; font-size: 15px; line-height: 2.1; color: var(--ink); border: 1px solid var(--line); }
+    .summary-box.en { background: var(--accent-soft); }
+    .summary-box.ko { background: var(--done-soft); }
+
+    .blank {
+      font-family: inherit;
+      font-weight: 800;
+      text-align: center;
+      font-size: 13px;
+      color: var(--accent);
+      background: var(--surface);
+      border: none;
+      border-bottom: 2px solid var(--accent);
+      border-radius: 4px;
+      padding: 2px 6px;
+      margin: 0 3px;
+      width: 96px;
+      outline: none;
+    }
+    .blank.ko { color: var(--done); border-bottom-color: var(--done); width: 84px; }
+    .blank:focus { box-shadow: 0 0 0 3px rgba(217, 93, 57, 0.15); }
+    .blank.ko:focus { box-shadow: 0 0 0 3px rgba(58, 125, 92, 0.15); }
+    .blank.ok { border-bottom-color: var(--done); background: var(--done-soft); color: var(--done); }
+    .blank.bad { border-bottom-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .check-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+    .feedback { font-size: 12.5px; font-weight: 700; color: var(--ink-sub); }
+
+    /* ===== Debate ===== */
+    .stance-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+    @media (min-width: 720px) { .stance-grid { grid-template-columns: 1fr 1fr; } }
+
+    .stance-card {
+      background: var(--surface-muted);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .stance-card:hover { border-color: #D8CEBF; }
+    .stance-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .stance-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .stance-label { font-size: 13px; font-weight: 900; color: var(--ink); }
+    .stance-check { font-size: 11.5px; font-weight: 800; color: var(--accent); }
+    .stance-text { margin: 0; font-size: 12.5px; line-height: 1.75; color: var(--ink-sub); font-weight: 500; }
+
+    .field-label { display: block; font-size: 13px; font-weight: 800; color: var(--ink); margin: 18px 0 8px; }
+    textarea.thought {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.7;
+      padding: 12px;
+      outline: none;
+      resize: vertical;
+    }
+    textarea.thought:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    /* ===== 인쇄 (단어 · 독해 전용) ===== */
+    /* 목표: 1쪽 = 제목 + 1. 핵심 영단어(2열) + 2. 한영 대조 독해 / 2쪽 = 3. 한자풀이(2열) → A4 앞뒤 1장 */
+    #vocab-print-area { color: #24211E; }
+    #vocab-print-area .vp-badge { font-size: 10px; font-weight: 800; color: #D95D39; margin: 0; }
+    #vocab-print-area .vp-title-en { font-size: 18px; font-weight: 800; line-height: 1.25; margin: 2px 0 0; }
+    #vocab-print-area .vp-title-ko { font-size: 12.5px; font-weight: 700; color: #4A453F; line-height: 1.3; margin: 1px 0 0; }
+    #vocab-print-area .vp-meta { font-size: 11px; color: #6E665E; margin: 6px 0 0; }
+    #vocab-print-area .vp-head-rule { border: 0; border-top: 2px solid #24211E; margin: 6px 0 9px; }
+    #vocab-print-area .vp-section { margin: 0 0 8px; }
+    #vocab-print-area .vp-hanja-section { break-before: page; page-break-before: always; margin-bottom: 0; }
+    #vocab-print-area .vp-h2 {
+      font-size: 12.5px; font-weight: 900; line-height: 1.3; margin: 0 0 5px; padding: 3.5px 9px;
+      background: #F2ECE3; border-left: 3px solid #D95D39;
+      break-after: avoid; page-break-after: avoid;
+    }
+    #vocab-print-area .vp-h2 small { font-size: 9.5px; font-weight: 700; color: #6E665E; margin-left: 5px; }
+    #vocab-print-area .vp-legend { font-size: 9.5px; line-height: 1.4; font-weight: 700; color: #6E665E; margin: 0 0 3px; }
+    #vocab-print-area .vp-legend .sv-badge { position: static; top: 0; margin: 0 3px 0 0; vertical-align: 1px; }
+    #vocab-print-area .vp-legend .sep { color: #A39A90; font-weight: 900; margin: 0 4px; }
+    #vocab-print-area .vp-sent-grammar {
+      margin: 3px 0 0; padding: 3px 7px; font-size: 9.5px; line-height: 1.45;
+      color: #5C544B; font-weight: 500;
+      background: #FAF4E9; border-left: 2px solid #E0A94B; border-radius: 0 4px 4px 0;
+    }
+    #vocab-print-area .vp-sent-grammar .gp-title { font-weight: 900; color: #A9761B; margin-right: 4px; }
+    #vocab-print-area .vp-sent-grammar .gp-item { display: block; }
+    #vocab-print-area .vp-sent-grammar .gp-term { font-weight: 900; color: #8A5A12; }
+    #vocab-print-area .vp-sent-grammar .gp-en { font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; color: #3B352F; }
+    #vocab-print-area .vp-slash-key { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #6E665E; }
+
+    /* 1. 핵심 영단어 — 한 줄에 2단어씩 2열 표 (6줄) */
+    #vocab-print-area .vp-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    #vocab-print-area .vp-table th {
+      font-size: 10px; font-weight: 800; color: #3B352F; text-align: left; line-height: 1.3;
+      padding: 2.5px 6px; background: #FAF7F2; border: 1px solid #DCD3C7;
+    }
+    #vocab-print-area .vp-table td { font-size: 11px; line-height: 1.4; padding: 3px 6px; border: 1px solid #DCD3C7; vertical-align: middle; }
+    #vocab-print-area .vp-table tr { break-inside: avoid; page-break-inside: avoid; }
+    #vocab-print-area .vp-table .vp-col-sep { border-left: 2px solid #C7BCAE; }
+    #vocab-print-area .vp-word { font-size: 11.5px; font-weight: 800; }
+    #vocab-print-area .vp-ipa { font-size: 10px; font-weight: 600; color: #B4472A; }
+    #vocab-print-area .vp-meaning { font-weight: 700; color: #3B352F; }
+
+    #vocab-print-area .vp-sent { padding: 4.5px 0; border-bottom: 1px dashed #DCD3C7; break-inside: avoid; page-break-inside: avoid; }
+    #vocab-print-area .vp-sent:last-child { border-bottom: 0; }
+    #vocab-print-area .vp-sent-en { font-size: 12.5px; font-weight: 700; line-height: 1.7; margin: 0; }
+    #vocab-print-area .vp-sent-en .sv-badge { position: static; top: 0; margin: 0 3px 0 0; font-size: 9px; }
+    #vocab-print-area .vp-sent-en .sv-slash { color: #A39A90; }
+    #vocab-print-area .vp-sent-ko { font-size: 10.5px; line-height: 1.5; color: #4A453F; font-weight: 500; margin: 2px 0 0; }
+    #vocab-print-area .vp-num { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; color: #D95D39; margin-right: 4px; }
+
+    /* 3. 한자풀이 — 2쪽에 2열 그리드로 여유 있게 */
+    #vocab-print-area .vp-hanja-section .vp-h2 { font-size: 16px; padding: 5px 11px; margin-bottom: 14px; }
+    #vocab-print-area .vp-hanja-section .vp-h2 small { font-size: 11px; }
+    #vocab-print-area .vp-hanja-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+    #vocab-print-area .vp-hanja { padding: 18px 0; border-bottom: 1px dashed #DCD3C7; break-inside: avoid; page-break-inside: avoid; }
+    #vocab-print-area .vp-hanja-grid > .vp-hanja:nth-last-child(-n+2) { border-bottom: 0; }
+    #vocab-print-area .vp-hanja-top { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; }
+    #vocab-print-area .vp-hanja-word { font-size: 19px; font-weight: 900; }
+    #vocab-print-area .vp-hanja-reading { font-size: 11px; font-weight: 700; color: #B4472A; background: #FCECE7; padding: 1.5px 6px; border-radius: 4px; }
+    #vocab-print-area .vp-hanja-meaning { font-size: 12px; line-height: 1.75; margin: 7px 0 0; font-weight: 500; }
+    #vocab-print-area .vp-hanja-example { font-size: 11px; line-height: 1.7; color: #4A453F; margin: 6px 0 0; }
+    #vocab-print-area .vp-hanja-example b { color: #3A7D5C; font-weight: 800; margin-right: 4px; }
+
+    @media print {
+      html, body { background: #ffffff !important; }
+      body * { visibility: hidden; }
+      #vocab-print-area, #vocab-print-area * { visibility: visible; }
+      /* 화면용 본문은 인쇄에서 자리도 차지하지 않게 해 A4 한 장부터 깔끔하게 */
+      @page { size: A4; margin: 9mm 11mm; }
+      header.app-header, main.wrap, .no-print { display: none !important; }
+      .home-add-btn, #home-add-modal, #home-add-modal * { display: none !important; }
+      #vocab-print-area {
+        display: block !important;
+        position: static !important;
+        width: 100%;
+        padding: 0 !important;
+        background: #ffffff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      #vocab-print-area .sv-badge,
+      #vocab-print-area .sv-chunk,
+      #vocab-print-area .vp-sent-grammar,
+      #vocab-print-area .vp-hanja-reading,
+      #vocab-print-area .vp-h2 {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 상단 헤더 ===== -->
+  <header class="app-header no-print">
+    <div class="head-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-icon">📰</div>
+          <h1>새아’s 영어.문해력 뉴스</h1>
+        </div>
+        <button type="button" id="home-add-btn" class="home-add-btn no-print" onclick="openHomeAdd()" aria-label="홈 화면에 바로가기 추가" title="홈 화면에 바로가기 추가">📲 홈 추가</button>
+      </div>
+
+      <div class="head-tools">
+        <select id="week-selector" onchange="changeWeek(this.value)" class="week-select" aria-label="주제 선택"></select>
+      </div>
+    </div>
+
+    <!-- 6단계 학습 내비게이션 (번호 없이 둥근 알약 버튼) -->
+    <nav class="step-nav">
+      <button onclick="switchStep('read')" id="tab-read" class="step-tab active">뉴스</button>
+      <button onclick="switchStep('recite')" id="tab-recite" class="step-tab">낭독</button>
+      <button onclick="switchStep('vocab')" id="tab-vocab" class="step-tab">단어 · 독해</button>
+      <button onclick="switchStep('summary')" id="tab-summary" class="step-tab">빈칸 요약</button>
+      <button onclick="switchStep('debate')" id="tab-debate" class="step-tab">디베이트</button>
+      <button onclick="switchStep('stamp')" id="tab-stamp" class="step-tab">학습 도장판</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+
+    <!-- ==================== 뉴스 ==================== -->
+    <section id="view-read" class="view">
+      <div class="card">
+        <span id="article-badge" class="badge badge-accent"></span>
+
+        <h2 id="article-title-en" class="article-title-en"></h2>
+        <p id="article-title-ko" class="article-title-ko"></p>
+
+        <!-- 뉴스 주제 그림 -->
+        <figure id="article-figure" class="article-figure hidden">
+          <img id="article-image" src="" alt="" width="1280" height="720" decoding="async" />
+        </figure>
+
+        <!-- 원어민 MP3 오디오 플레이어 -->
+        <div class="audio-card" id="audio-card">
+          <div id="mp3-player-wrapper" class="hidden">
+            <audio id="week-audio-player" controls class="audio-el"></audio>
+          </div>
+        </div>
+
+        <!-- 보기 전환: 한글지문 ↔ 영어지문 (한자풀이는 '단어 · 독해' 탭으로 이동) -->
+        <div class="view-mode-row">
+          <button onclick="setArticleViewMode('ko')" id="btn-view-ko" class="vbtn active">🇰🇷 한글지문</button>
+          <button onclick="setArticleViewMode('en')" id="btn-view-en" class="vbtn">📄 영어지문</button>
+        </div>
+      </div>
+
+      <!-- 선택된 모드 콘텐츠 -->
+      <div id="article-content-area"></div>
+
+      <div class="card finish-bar">
+        <span class="finish-text">뉴스 학습을 완료했나요?</span>
+        <button onclick="completeStep('read')" class="btn btn-primary">🏅 뉴스 도장 받기</button>
+      </div>
+    </section>
+
+    <!-- ==================== 낭독 ==================== -->
+    <section id="view-recite" class="view hidden" aria-label="영어 낭독">
+      <div class="card recite-card">
+        <!-- 👍 이번 주 낭독 도전 (주 5회 · 한 회에 👍👍 → 누르면 엄마에게 자랑(공유)) -->
+        <div id="thumb-card" class="thumb-card">
+          <div class="thumb-head">
+            <span id="thumb-title" class="thumb-title">👍 이번 주 낭독 도전 (0 / 5)</span>
+            <span class="thumb-sub">2회 낭독 후 엄지를 눌러 엄마에게 자랑해 주세요.</span>
+          </div>
+          <div id="thumb-row" class="thumb-row" role="group" aria-label="이번 주 낭독 엄지척">
+            <button type="button" class="thumb-btn" data-round="1" aria-pressed="false" aria-label="1회 (2번 읽기)" onclick="tapThumb(1)">
+              <span class="tb-emoji" aria-hidden="true">👍👍</span><span class="tb-label">1회</span>
+            </button>
+            <button type="button" class="thumb-btn" data-round="2" aria-pressed="false" aria-label="2회 (2번 읽기)" onclick="tapThumb(2)">
+              <span class="tb-emoji" aria-hidden="true">👍👍</span><span class="tb-label">2회</span>
+            </button>
+            <button type="button" class="thumb-btn" data-round="3" aria-pressed="false" aria-label="3회 (2번 읽기)" onclick="tapThumb(3)">
+              <span class="tb-emoji" aria-hidden="true">👍👍</span><span class="tb-label">3회</span>
+            </button>
+            <button type="button" class="thumb-btn" data-round="4" aria-pressed="false" aria-label="4회 (2번 읽기)" onclick="tapThumb(4)">
+              <span class="tb-emoji" aria-hidden="true">👍👍</span><span class="tb-label">4회</span>
+            </button>
+            <button type="button" class="thumb-btn" data-round="5" aria-pressed="false" aria-label="5회 (2번 읽기)" onclick="tapThumb(5)">
+              <span class="tb-emoji" aria-hidden="true">👍👍</span><span class="tb-label">5회</span>
+            </button>
+          </div>
+          <span id="thumb-msg" class="thumb-msg" role="status" aria-live="polite"></span>
+        </div>
+
+        <p class="stamp-hint" style="margin: 14px 0 6px;">문장을 톡 누르면 원어민 발음이 재생돼요. 한 문장씩 눈으로 짚으며 따라 읽어 보세요.</p>
+        <div id="recite-reading-script" class="read-script font-en"></div>
+      </div>
+
+      <div class="card finish-bar">
+        <span class="finish-text">낭독 연습을 완료했나요?</span>
+        <button onclick="completeStep('recite')" class="btn btn-primary">🏅 낭독 도장 받기</button>
+      </div>
+    </section>
+
+    <!-- ==================== 단어 · 통역 ==================== -->
+    <section id="view-vocab" class="view hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🔤 핵심 영단어 &amp; 발음</h2>
+            <p class="card-desc">단어를 누르면 원어민 발음을 들을 수 있습니다.</p>
+          </div>
+          <div class="rec-row" style="margin-top:0;">
+            <button onclick="printVocabSheet()" class="btn btn-quiet btn-sm">🖨️ 단어·독해 인쇄</button>
+            <button onclick="toggleHideMeanings()" id="btn-hide-meaning" class="btn btn-ink btn-sm">🙈 뜻 가리기</button>
+          </div>
+        </div>
+
+        <div id="vocab-grid" class="vocab-grid" style="margin-top:16px;"></div>
+      </div>
+
+      <div class="card chunk-on" id="reading-card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">📖 한영 대조 지문 &amp; 독해 연습</h2>
+            <p class="card-desc">영어 원문과 해석을 함께 보며 문장별 의미를 정확히 익히고 독해해 보세요.</p>
+          </div>
+          <div class="rec-row" style="margin-top:0;">
+            <button onclick="toggleChunking()" id="btn-chunk" class="btn btn-ink btn-sm" aria-pressed="true">✂️ 끊어 읽기 · 문장성분</button>
+            <button onclick="toggleGrammar()" id="btn-grammar" class="btn btn-ink btn-sm" aria-pressed="true">💡 문법 포인트</button>
+            <button onclick="toggleHideTranslations()" id="btn-hide-trans" class="btn btn-quiet btn-sm">🙈 해석 가리기 (독해 테스트)</button>
+          </div>
+        </div>
+
+        <div id="sv-legend" class="sv-legend">
+          <span class="sv-legend-item"><span class="sv-badge s">S</span>주어</span>
+          <span class="sep">·</span>
+          <span class="sv-legend-item"><span class="sv-badge v">V</span>동사</span>
+          <span class="sep">·</span>
+          <span class="sv-legend-item"><span class="sv-badge o">O</span>목적어</span>
+          <span class="sep">·</span>
+          <span class="sv-legend-item"><span class="sv-badge c">C</span>보어</span>
+          <span class="sep">·</span>
+          <span class="sv-legend-item"><span class="sv-badge m">M</span>수식어</span>
+          <span class="sep">·</span>
+          <span class="sv-legend-item"><span class="slash-key">/</span>끊어 읽기</span>
+        </div>
+
+        <div id="bilingual-sentences-list" class="sent-list" style="margin-top:16px;"></div>
+      </div>
+
+      <!-- 한자풀이: 한글 지문 속 핵심 한자어 (구 1단계 '한자풀이' 보기에서 이동) -->
+      <div class="card" id="hanja-card">
+        <div class="article-card-head">
+          <span class="article-card-label">📚 한자풀이 · 한글 지문 속 핵심 한자어</span>
+          <span class="article-card-hint">한자의 뜻을 알면 처음 보는 단어도 뜻을 짐작할 수 있어요</span>
+        </div>
+        <div id="hanja-grid" class="literacy-grid"></div>
+      </div>
+
+      <div class="card finish-bar">
+        <span class="finish-text">단어와 독해 학습을 완료했나요?</span>
+        <button onclick="completeStep('vocab')" class="btn btn-primary">🏅 단어·독해 도장 받기</button>
+      </div>
+    </section>
+
+    <!-- ==================== 빈칸 요약 ==================== -->
+    <section id="view-summary" class="view hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <span class="badge badge-accent">버전 1 · 영어 요약</span>
+            <h2 class="card-title" style="margin-top:8px;">✍️ 영어 핵심 요약문 빈칸 채우기</h2>
+          </div>
+        </div>
+
+        <div id="summary-en-bank" class="bank" style="margin-top:16px;"></div>
+        <div id="summary-en-box" class="summary-box en font-en" style="margin-top:12px;"></div>
+
+        <div class="check-row">
+          <button onclick="checkSummaryEn()" class="btn btn-primary">✅ 영어 요약 정답 확인</button>
+          <span id="summary-en-feedback" class="feedback"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div>
+          <span class="badge badge-done">버전 2 · 한글 문해력 요약</span>
+          <h2 class="card-title" style="margin-top:8px;">🇰🇷 한글 핵심 요약문 빈칸 채우기</h2>
+          <p class="card-desc">핵심 한자어와 개념어를 넣어 한글 요약문을 완성해 보세요.</p>
+        </div>
+
+        <div id="summary-ko-bank" class="bank" style="margin-top:16px;"></div>
+        <div id="summary-ko-box" class="summary-box ko" style="margin-top:12px;"></div>
+
+        <div class="check-row">
+          <button onclick="checkSummaryKo()" class="btn btn-done">✅ 한글 요약 정답 확인</button>
+          <span id="summary-ko-feedback" class="feedback"></span>
+        </div>
+      </div>
+
+      <div class="card finish-bar">
+        <span class="finish-text">영어 · 한글 빈칸 요약을 완료했나요?</span>
+        <button onclick="completeStep('summary')" class="btn btn-primary">🏅 요약 도장 받기</button>
+      </div>
+    </section>
+
+    <!-- ==================== 디베이트 ==================== -->
+    <section id="view-debate" class="view hidden">
+      <div class="card">
+        <span class="badge badge-accent">💬 생각 키우기 디베이트</span>
+        <h2 id="debate-topic" class="card-title" style="margin-top:10px;"></h2>
+
+        <div class="stance-grid">
+          <div onclick="selectStance('agree')" id="card-agree" class="stance-card">
+            <div class="stance-top">
+              <span class="stance-label">👍 찬성 의견</span>
+              <span id="check-agree" class="stance-check hidden">✔ 선택됨</span>
+            </div>
+            <p id="debate-agree-text" class="stance-text"></p>
+          </div>
+
+          <div onclick="selectStance('disagree')" id="card-disagree" class="stance-card">
+            <div class="stance-top">
+              <span class="stance-label">👎 반대 의견</span>
+              <span id="check-disagree" class="stance-check hidden">✔ 선택됨</span>
+            </div>
+            <p id="debate-disagree-text" class="stance-text"></p>
+          </div>
+        </div>
+
+        <label class="field-label" for="debate-my-thought">📝 나의 생각과 그 이유 적기</label>
+        <textarea id="debate-my-thought" rows="3" class="thought" placeholder="찬성 또는 반대를 고른 이유를 적어보세요."></textarea>
+      </div>
+
+      <div class="card finish-bar">
+        <span class="finish-text">디베이트와 글쓰기를 완료했나요?</span>
+        <button onclick="saveDebateAndComplete()" class="btn btn-primary">🏅 저장하고 디베이트 도장 받기</button>
+      </div>
+    </section>
+
+    <!-- ==================== 주간 학습 도장판 ==================== -->
+    <section id="view-stamp" class="view hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">🏅 주간 학습 도장판</h2>
+          <span class="stamp-week-pill">이번 주 <b id="stamp-week-count">0</b> / 35</span>
+        </div>
+        <p class="card-desc">가로는 요일(월~일), 세로는 학습 메뉴로 이번 주 학습을 체크해 보세요.</p>
+
+        <div class="stamp-table-wrap">
+          <table class="stamp-table">
+            <thead id="weekly-stamp-head"></thead>
+            <tbody id="weekly-stamp-tbody"></tbody>
+          </table>
+        </div>
+
+        <p class="stamp-hint">칸을 누르면 도장이 찍히고, 다시 누르면 취소됩니다. 학습 메뉴 이름을 누르면 그 단계로 이동하고, 도장을 받으면 오늘 칸에 자동으로 찍힙니다.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- A4 인쇄 전용 영역: '단어 · 독해' 탭 내용만 (printVocabSheet / renderVocabPrintSheet 가 채움) -->
+  <div id="vocab-print-area" class="hidden"></div>
+
+  <script>
+    // 기본 내장 주제 데이터 (주제 01 무인 계산대 팁 + 한글 지문 + 문해력점프 한자어 + 영/한 2종 요약)
+    //   이전 주제 01 'AI in Space' 는 topic-ai-space-backup.js 에 보관해 두었습니다(12/23 주제 02로 복귀 예정).
+    const defaultArticles = [
+      {
+        id: 'self-checkout',
+        badge: '주제 01 · 경제/문화',
+        titleEn: 'We Tip a Self-Checkout Machine?',
+        titleKo: '무인 계산대에도 팁을 줘야 할까요?',
+        image: 'images/self-checkout.png?v=20261216m',
+        imageAlt: '밝은 가게 안에서 손님을 기다리는 무인 계산대와 탄산수 병, 카드 결제기',
+        audioUrl: './week2.mp3',
+        sentences: [
+          {
+            en: 'At a U.S. airport, a customer tried to buy sparkling water at a self-checkout machine.',
+            ko: '미국 한 공항에서 한 손님이 무인 계산대에서 탄산수를 사려고 했다.',
+            chunks: [
+              { t: 'At a U.S. airport,', r: 'm' },
+              { t: 'a customer', r: 's' },
+              { t: 'tried', r: 'v' },
+              { t: 'to buy sparkling water', r: 'o' },
+              { t: 'at a self-checkout machine.', r: 'm' }
+            ],
+            grammar: [
+              { term: 'try to + 동사원형', en: 'tried to buy', desc: '"~하려고 해 보다(시도하다)"라는 뜻이에요. to 뒤에는 동사원형이 와요.' },
+              { term: '전치사구 꾸밈', en: 'At a U.S. airport', desc: '문장 맨 앞에서 "어디서 일어난 일인지"를 알려주는 꾸밈말(M)이에요.' }
+            ]
+          },
+          {
+            en: 'But the screen prompted the customer to leave a tip!',
+            ko: '그런데 화면이 손님에게 팁을 남기라고 안내한 것이다!',
+            chunks: [
+              { t: 'But', r: 'm', b: false },
+              { t: 'the screen', r: 's' },
+              { t: 'prompted', r: 'v' },
+              { t: 'the customer', r: 'o' },
+              { t: 'to leave a tip!', r: 'c' }
+            ],
+            grammar: [
+              { term: 'prompt A to B', en: 'prompted the customer to leave', desc: '"A에게 B하라고 안내하다(재촉하다)"라는 뜻이에요. the customer가 A, to leave가 B예요.' },
+              { term: '목적격 보어', en: 'the customer + to leave a tip', desc: '목적어 the customer가 무엇을 하게 되었는지 to leave a tip(보어)이 보충해서 설명해 줘요.' }
+            ]
+          },
+          {
+            en: 'Tipping is common in the U.S. where customers often give extra money to workers for good service.',
+            ko: '미국에서는 좋은 서비스를 받으면 직원에게 돈을 더 주는 팁 문화가 흔하다.',
+            chunks: [
+              { t: 'Tipping', r: 's' },
+              { t: 'is', r: 'v' },
+              { t: 'common', r: 'c' },
+              { t: 'in the U.S.', r: 'm' },
+              { t: 'where customers often give extra money to workers for good service.', r: 'm' }
+            ],
+            grammar: [
+              { term: '주격 보어', en: 'is common', desc: 'be동사(is) 뒤의 common(흔한)이 주어 Tipping을 보충해서 "팁은 흔하다"라고 설명해요.' },
+              { term: '관계부사 where', en: 'the U.S. where ~', desc: '"그곳에서 ~하는"이라는 뜻으로 앞의 the U.S.(미국)를 자세히 설명해 줘요.' }
+            ]
+          },
+          {
+            en: 'But now, even stores without employees are asking customers for tips, leaving many frustrated.',
+            ko: '그런데 이제는 직원조차 없는 가게들이 손님에게 팁을 요구해 많은 사람들이 불만스러워하고 있다.',
+            chunks: [
+              { t: 'But now,', r: 'm' },
+              { t: 'even stores without employees', r: 's' },
+              { t: 'are asking', r: 'v' },
+              { t: 'customers', r: 'o' },
+              { t: 'for tips,', r: 'm' },
+              { t: 'leaving many frustrated.', r: 'm' }
+            ],
+            grammar: [
+              { term: '분사구문 (~하면서, 그 결과)', en: 'leaving many frustrated', desc: '"많은 사람들을 당황스럽게 만들면서"처럼 앞의 내용이 낳은 결과를 뒤에 덧붙여 줘요.' },
+              { term: 'ask A for B', en: 'asking customers for tips', desc: '"A에게 B를 요구하다"라는 뜻이에요. customers가 A, tips가 B예요.' }
+            ]
+          },
+          {
+            en: 'Experts say that tipping should be a choice, not an obligation, and that there is little reason to tip a robot or a machine.',
+            ko: '전문가들은 팁은 의무가 아니라 선택이어야 하며, 로봇이나 기계에 팁을 줄 이유는 거의 없다고 말한다.',
+            chunks: [
+              { t: 'Experts', r: 's' },
+              { t: 'say', r: 'v' },
+              { t: 'that tipping should be a choice, not an obligation,', r: 'o' },
+              { t: 'and that there is little reason to tip a robot or a machine.', r: 'o' }
+            ],
+            grammar: [
+              { term: '접속사 that (목적어 절)', en: 'say that ~', desc: 'say 뒤에 "~라는 것"을 이어 주는 that이에요. 문장 하나를 통째로 목적어 자리에 넣어 줘요.' },
+              { term: '조동사 should', en: 'should be a choice', desc: '"~해야 한다"는 뜻으로, 팁은 의무가 아니라 선택이어야 한다고 주장할 때 써요.' }
+            ]
+          }
+        ],
+        // 한글 지문 (문해력 학습용 풍부한 한국어 기사)
+        koreanArticle: [
+          '미국의 한 공항에서 한 손님이 무인 계산대에서 탄산수를 사려다가 뜻밖의 화면을 마주했습니다. 물건값을 계산하는 화면이 손님에게 \'팁을 남기시겠습니까?\'라고 물은 것입니다. 직원이 없는 기계가 팁을 요구한 것이어서 손님은 어리둥절할 수밖에 없었습니다.',
+          '미국에서는 좋은 서비스를 받았을 때 직원에게 돈을 조금 더 주는 팁 문화가 오래전부터 자리 잡고 있습니다. 그러나 최근에는 직원이 없는 가게나 자동 기계까지 손님에게 팁을 요구하는 일이 늘어나면서, 많은 손님이 불편함과 불만을 느끼고 있습니다. 팁을 남기지 않으면 눈치가 보이고, 남기자니 서비스를 받은 일도 없어 억울하다는 것입니다.',
+          '전문가들은 팁은 법으로 정해진 의무가 아니라 손님이 스스로 결정하는 선택이어야 한다고 강조합니다. 또한 상대가 사람이 아닌 로봇이나 기계라면 팁을 줄 근거도 거의 없다고 지적합니다. 기술이 편리함을 가져왔더라도, 팁을 요구하는 방식까지 자동으로 따라오는 것이 옳은지는 사회가 함께 고민해야 할 문제입니다.'
+        ],
+        // 문해력점프: 한글 지문 속 핵심 한자어 단어장
+        hanjaVocab: [
+          {
+            word: '무인',
+            hanja: '無人 (없을 무 · 사람 인)',
+            meaning: '사람이 없이 기계나 시스템이 스스로 일을 처리하는 것',
+            example: '무인 계산대 앞에 계산할 물건을 든 손님들이 줄을 서 있었다.'
+          },
+          {
+            word: '계산',
+            hanja: '計算 (셈할 계 · 셀 산)',
+            meaning: '물건값이나 수를 따져서 모두 얼마인지 알아내는 일',
+            example: '장바구니에 담은 물건값을 계산하고 카드로 결제했다.'
+          },
+          {
+            word: '문화',
+            hanja: '文化 (글월 문 · 될 화)',
+            meaning: '한 사회나 집단이 오랫동안 함께 지켜 온 생활 방식과 생각',
+            example: '우리나라에는 명절에 가족이 모여 음식을 나누는 문화가 있다.'
+          },
+          {
+            word: '의무',
+            hanja: '義務 (옳을 의 · 힘쓸 무)',
+            meaning: '반드시 해야 하는 일이나 책임',
+            example: '학생에게는 매일 준비물을 챙기는 의무가 있다.'
+          },
+          {
+            word: '선택',
+            hanja: '選擇 (가릴 선 · 가릴 택)',
+            meaning: '여러 가지 가운데에서 자기에게 맞는 것을 골라 정함',
+            example: '메뉴가 너무 많아서 무엇을 먹을지 선택하기 어려웠다.'
+          },
+          {
+            word: '요구',
+            hanja: '要求 (구할 요 · 구할 구)',
+            meaning: '상대에게 무엇을 해 달라고 청하거나 내놓으라고 함',
+            example: '손님들은 가게에 더 친절한 서비스를 요구했다.'
+          },
+          {
+            word: '불만',
+            hanja: '不滿 (아니 불 · 찰 만)',
+            meaning: '마음에 들지 않아 만족스럽지 않은 느낌',
+            example: '기다리는 시간이 너무 길어서 승객들의 불만이 커졌다.'
+          },
+          {
+            word: '근거',
+            hanja: '根據 (뿌리 근 · 의거할 거)',
+            meaning: '어떤 판단이나 주장을 뒷받침하는 까닭이나 자료',
+            example: '그 주장에는 믿을 만한 근거가 없어서 받아들이기 어려웠다.'
+          }
+        ],
+        vocab: [
+          { word: 'sparkling water', ipa: '/ˈspɑːrklɪŋ ˈwɔːtər/', meaning: '탄산수' },
+          { word: 'prompt', ipa: '/prɑːmpt/', meaning: '(하도록) 안내하다, 유도하다' },
+          { word: 'leave a tip', ipa: '/liːv ə tɪp/', meaning: '팁을 남기다' },
+          { word: 'tipping', ipa: '/ˈtɪpɪŋ/', meaning: '팁 주기, 팁 문화' },
+          { word: 'common', ipa: '/ˈkɑːmən/', meaning: '흔한, 일반적인' },
+          { word: 'extra', ipa: '/ˈekstrə/', meaning: '추가의, 여분의' },
+          { word: 'service', ipa: '/ˈsɜːrvɪs/', meaning: '서비스, 봉사' },
+          { word: 'employee', ipa: '/ɪmˈplɔɪiː/', meaning: '직원, 종업원' },
+          { word: 'frustrated', ipa: '/ˈfrʌstreɪtɪd/', meaning: '불만스러운, 답답해하는' },
+          { word: 'obligation', ipa: '/ˌɑːblɪˈɡeɪʃn/', meaning: '의무, 반드시 해야 하는 일' },
+          { word: 'machine', ipa: '/məˈʃiːn/', meaning: '기계, 자판기' }
+        ],
+        // 버전 1: 영어 요약
+        summaryEnTemplate: 'At a U.S. airport, a customer tried to buy sparkling water at a self-[checkout] machine. But the screen asked for a [tip], even though there was no [employee] to serve the customer. Experts say tipping should be a [choice], not an [obligation], and there is little reason to tip a [robot] or a machine.',
+        summaryEnAnswers: ['checkout', 'tip', 'employee', 'choice', 'obligation', 'robot'],
+        // 버전 2: 한글 요약
+        summaryKoTemplate: '미국의 한 공항에서 손님이 [무인] 계산대에서 탄산수를 사려다가 화면에서 팁을 남기라는 안내를 받았습니다. 직원이 없는 가게까지 팁을 [요구]하면서 많은 손님이 [불만]을 느끼고 있습니다. 전문가들은 팁이 [의무]가 아니라 선택이어야 하며, 기계에 팁을 줄 [근거]는 거의 없다고 말합니다.',
+        summaryKoAnswers: ['무인', '요구', '불만', '의무', '근거'],
+        debate: {
+          topic: '직원이 없는 무인 계산대나 기계가 손님에게 팁을 요구하는 것에 찬성하나요?',
+          agree: '찬성합니다. 손님이 원한다면 기계에도 팁을 남길 수 있게 선택권을 주는 것은 나쁘지 않습니다. 줄을 오래 서지 않고 빠르게 계산할 수 있었던 것에 대한 고마움을 표현하는 방법이 될 수 있습니다.',
+          disagree: '반대합니다. 기계는 사람처럼 친절하게 도와준 것이 아니므로 팁을 줄 이유가 없습니다. 직원도 없는 가게에서까지 팁을 요구하면 손님은 부담을 느끼고 물건값이 더 비싸진 것처럼 느낄 수 있습니다.'
+        }
+      }
+    ];
+
+    let articles = defaultArticles;
+    let currentWeekIdx = 0;
+
+    /* 첫 화면에 열 주제 (채안즈 뉴스와 같은 방식)
+       주제는 배열 뒤로 갈수록 최신입니다(주제 01 → 02 → 03 …).
+       새 주제가 배포되면 그 최신 주제가 첫 화면으로 열리고, 새 주제가 없으면
+       이 기기에서 마지막으로 보던 주제를 이어서 엽니다.
+       예전 화면이 남겨 둔 localStorage 값이 지금 배열에 없는 주제(지난 주제·없어진 주제)여도
+       오류 없이 최신 주제로 돌아옵니다. */
+    const LS_TOPIC = 'news_lit_topic_v1';
+
+    function latestTopicIndex() { return articles.length - 1; }
+
+    function loadTopicPrefs() {
+      try { return JSON.parse(localStorage.getItem(LS_TOPIC) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function saveTopicPrefs(patch) {
+      const prefs = loadTopicPrefs();
+      Object.keys(patch).forEach((k) => { prefs[k] = patch[k]; });
+      try { localStorage.setItem(LS_TOPIC, JSON.stringify(prefs)); } catch (e) {}
+    }
+    function indexOfTopicId(id) {
+      for (let i = 0; i < articles.length; i++) if (articles[i].id === id) return i;
+      return -1;
+    }
+    function pickInitialTopic() {
+      const latest = latestTopicIndex();
+      if (latest < 0) return 0;
+      const latestId = articles[latest].id;
+      const prefs = loadTopicPrefs();
+      if (prefs.latestId !== latestId) {
+        saveTopicPrefs({ latestId: latestId, lastId: latestId });  /* 새 주제를 처음 만난 기기 */
+        return latest;
+      }
+      const last = indexOfTopicId(prefs.lastId);                   /* 없어진 주제면 -1 */
+      return last >= 0 ? last : latest;
+    }
+    let articleViewMode = 'ko'; // 'ko' | 'en' | 'literacy' — 기본은 한글지문
+    let hideMeanings = false;
+    let hideTranslations = false;
+    let chunkingOn = true; // 끊어 읽기 · 문장성분(S/V/O/C/M) 포인팅 (기본 켜짐)
+    let grammarOn = true;  // 💡 문법 포인트 박스 (기본 켜짐)
+    let stepStamps = JSON.parse(localStorage.getItem('news_lit_stamps_v1')) || {};
+    let weeklyTableStamps = JSON.parse(localStorage.getItem('weekly_table_stamps_v1')) || {};
+    let selectedStance = '';
+
+    let kwBubble = null;
+    let kwAnchor = null;
+
+    function init() {
+      currentWeekIdx = pickInitialTopic();
+      renderWeekSelector();
+      articleViewMode = 'ko';
+      updateViewModeButtons();
+      renderCurrentWeek();
+
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('.kw') && !e.target.closest('.kw-bubble')) closeBubble();
+      });
+      window.addEventListener('scroll', closeBubble, { passive: true });
+      window.addEventListener('resize', closeBubble);
+      // 인쇄 버튼이 아닌 경로(브라우저 인쇄·공유)로 인쇄해도 현재 주제·토글 상태가 반영되도록
+      window.addEventListener('beforeprint', renderVocabPrintSheet);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeRegExp(str) {
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function renderWeekSelector() {
+      const sel = document.getElementById('week-selector');
+      sel.innerHTML = articles.map((a, idx) =>
+        `<option value="${idx}">${escapeHtml(a.badge.split('·')[0].trim())} - ${escapeHtml(a.titleKo)}</option>`
+      ).join('');
+      sel.value = currentWeekIdx;
+    }
+
+    function changeWeek(idx) {
+      stopAllAudio();
+      closeBubble();
+      const next = parseInt(idx, 10);
+      currentWeekIdx = (Number.isInteger(next) && next >= 0 && next < articles.length) ? next : latestTopicIndex();
+      saveTopicPrefs({ latestId: articles[latestTopicIndex()].id, lastId: articles[currentWeekIdx].id });
+      articleViewMode = 'ko';           // 주차를 바꾸면 다시 한글지문부터
+      updateViewModeButtons();
+      renderCurrentWeek();
+    }
+
+    function switchStep(stepKey) {
+      stopAllAudio();
+      closeBubble();
+      ['read', 'recite', 'vocab', 'summary', 'debate', 'stamp'].forEach(k => {
+        document.getElementById('view-' + k).classList.add('hidden');
+        document.getElementById('tab-' + k).classList.remove('active');
+      });
+      document.getElementById('view-' + stepKey).classList.remove('hidden');
+      document.getElementById('tab-' + stepKey).classList.add('active');
+      if (stepKey === 'stamp') renderWeeklyStampTable();
+      window.scrollTo(0, 0);
+    }
+
+    // ==================== 주간 학습 도장판 (요일 × 학습 메뉴) ====================
+    const WEEKLY_STEP_ROWS = [
+      { key: 'read', label: '뉴스' },
+      { key: 'recite', label: '낭독 (👍 5회)' },
+      { key: 'vocab', label: '단어 · 독해' },
+      { key: 'summary', label: '빈칸 요약' },
+      { key: 'debate', label: '디베이트' }
+    ];
+    const WEEK_DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+
+    // 월=0 … 일=6
+    function todayWeekdayIndex() {
+      return (new Date().getDay() + 6) % 7;
+    }
+
+    function getWeeklyCellRow(stepKey) {
+      const art = articles[currentWeekIdx];
+      if (!weeklyTableStamps[art.id]) weeklyTableStamps[art.id] = {};
+      const saved = weeklyTableStamps[art.id][stepKey];
+      const row = Array.isArray(saved) ? saved.slice(0, 7) : [];
+      while (row.length < 7) row.push(false);
+      weeklyTableStamps[art.id][stepKey] = row;
+      return row;
+    }
+
+    function setWeeklyStamp(stepKey, day, value) {
+      const row = getWeeklyCellRow(stepKey);
+      row[day] = value;
+      localStorage.setItem('weekly_table_stamps_v1', JSON.stringify(weeklyTableStamps));
+      renderWeeklyStampTable();
+    }
+
+    function toggleWeeklyStamp(stepKey, day) {
+      const row = getWeeklyCellRow(stepKey);
+      setWeeklyStamp(stepKey, day, !row[day]);
+    }
+
+    function renderWeeklyStampTable() {
+      const head = document.getElementById('weekly-stamp-head');
+      const body = document.getElementById('weekly-stamp-tbody');
+      if (!head || !body) return;
+      const today = todayWeekdayIndex();
+
+      head.innerHTML = '<tr><th scope="col" class="stamp-col-menu">학습 메뉴</th>' +
+        WEEK_DAYS.map((d, i) => `<th scope="col" class="stamp-col-day${i === today ? ' today' : ''}">${d}${i === today ? '<span class="today-tag">오늘</span>' : ''}</th>`).join('') +
+        '</tr>';
+
+      body.innerHTML = WEEKLY_STEP_ROWS.map(step => {
+        const row = getWeeklyCellRow(step.key);
+        const cells = WEEK_DAYS.map((d, i) => {
+          const done = !!row[i];
+          return `<td><button type="button" class="stamp-cell${done ? ' done' : ''}" aria-pressed="${done}" aria-label="${step.label} ${d}요일 도장" onclick="toggleWeeklyStamp('${step.key}', ${i})">${done ? '💮' : ''}</button></td>`;
+        }).join('');
+        return `<tr><th scope="row"><button type="button" class="stamp-row-link" onclick="switchStep('${step.key}')"><span>${step.label}</span><span class="go">›</span></button></th>${cells}</tr>`;
+      }).join('');
+
+      const doneCount = WEEKLY_STEP_ROWS.reduce((sum, step) => sum + getWeeklyCellRow(step.key).filter(Boolean).length, 0);
+      const countEl = document.getElementById('stamp-week-count');
+      if (countEl) countEl.textContent = doneCount;
+    }
+
+    function renderWeeklyStampBar() {
+      const art = articles[currentWeekIdx];
+      const wStamps = stepStamps[art.id] || {};
+      const steps = [
+        { key: 'read', label: '뉴스' },
+        { key: 'recite', label: '낭독' },
+        { key: 'vocab', label: '단어·독해' },
+        { key: 'summary', label: '빈칸요약' },
+        { key: 'debate', label: '디베이트' }
+      ];
+
+      const bar = document.getElementById('weekly-stamp-bar');
+      if (bar) {
+        bar.innerHTML = steps.map(s => {
+          const done = !!wStamps[s.key];
+          return `<span class="week-stamp ${done ? 'done' : ''}">${done ? '🏅' : '○'} ${s.label}</span>`;
+        }).join('');
+      }
+
+      let total = 0;
+      Object.values(stepStamps).forEach(obj => {
+        total += Object.values(obj).filter(Boolean).length;
+      });
+      const totalEl = document.getElementById('stamp-total');
+      if (totalEl) totalEl.textContent = total;
+
+      renderWeeklyStampTable();
+    }
+
+    function completeStep(stepKey) {
+      const art = articles[currentWeekIdx];
+      if (!stepStamps[art.id]) stepStamps[art.id] = {};
+      stepStamps[art.id][stepKey] = true;
+      localStorage.setItem('news_lit_stamps_v1', JSON.stringify(stepStamps));
+      setWeeklyStamp(stepKey, todayWeekdayIndex(), true);   // 오늘 요일 칸에 자동 도장
+      renderWeeklyStampBar();
+      alert('도장을 획득했습니다! 참 잘했어요 👏');
+    }
+
+    function renderCurrentWeek() {
+      const art = articles[currentWeekIdx];
+      document.getElementById('article-badge').textContent = art.badge;
+      document.getElementById('article-title-en').textContent = art.titleEn;
+      document.getElementById('article-title-ko').textContent = art.titleKo;
+
+      // 뉴스 주제 그림 (없는 주제는 그림 영역을 숨김)
+      const fig = document.getElementById('article-figure');
+      const figImg = document.getElementById('article-image');
+      if (fig && figImg) {
+        if (art.image) {
+          figImg.src = art.image;
+          figImg.alt = art.imageAlt || '';
+          fig.classList.remove('hidden');
+        } else {
+          figImg.removeAttribute('src');
+          figImg.alt = '';
+          fig.classList.add('hidden');
+        }
+      }
+
+      const mp3Wrap = document.getElementById('mp3-player-wrapper');
+      const player = document.getElementById('week-audio-player');
+      const audioCard = document.getElementById('audio-card');
+      if (art.audioUrl) {
+        if (audioCard) audioCard.classList.remove('hidden');
+        mp3Wrap.classList.remove('hidden');
+        player.src = art.audioUrl;
+      } else {
+        if (audioCard) audioCard.classList.add('hidden');
+        mp3Wrap.classList.add('hidden');
+        player.src = '';
+      }
+
+      updateViewModeButtons();
+      renderWeeklyStampBar();
+      renderArticleBody();
+      renderThumb();
+      renderVocabAndBilingual();
+      renderSummary();
+      renderDebate();
+      renderVocabPrintSheet();
+    }
+
+    function attachAudioToCurrentWeek(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      articles[currentWeekIdx].audioUrl = url;
+      const mp3Wrap = document.getElementById('mp3-player-wrapper');
+      const player = document.getElementById('week-audio-player');
+      mp3Wrap.classList.remove('hidden');
+      player.src = url;
+      player.play();
+    }
+
+    // ==================== 원문 & 문해력 ====================
+    function updateViewModeButtons() {
+      ['ko', 'en', 'literacy'].forEach(m => {
+        const btn = document.getElementById('btn-view-' + m);
+        if (!btn) return;
+        btn.classList.toggle('active', m === articleViewMode);
+      });
+    }
+
+    function setArticleViewMode(mode) {
+      articleViewMode = mode;
+      closeBubble();
+      updateViewModeButtons();
+      renderArticleBody();
+    }
+
+    function renderArticleBody() {
+      const art = articles[currentWeekIdx];
+      const area = document.getElementById('article-content-area');
+
+      // 1) 한글지문 (기본) — 끊어 읽기 없이 글 덩어리 그대로, 어려운 한자어는 톡 누르기
+      if (articleViewMode === 'ko') {
+        area.innerHTML = buildKoreanArticleHtml(art);
+        return;
+      }
+
+      // 2) 영어원문
+      if (articleViewMode === 'en') {
+        area.innerHTML = `
+          <div class="card">
+            <div class="article-card-head">
+              <span class="article-card-label en">📄 ENGLISH ORIGINAL</span>
+              <span class="article-card-hint">음성을 듣고 눈으로 따라 읽어보세요.</span>
+            </div>
+            <div class="article-body-flow font-en">
+              <p>${escapeHtml(art.sentences.map(s => s.en).join(' '))}</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 3) 문해력점프 (한글 지문 속 한자어 단어장)
+      if (articleViewMode === 'literacy') {
+        const hanjaList = art.hanjaVocab || [];
+        area.innerHTML = `
+          <div class="card">
+            <div class="article-card-head">
+              <span class="article-card-label">📚 한자풀이 · 한자어 어휘장</span>
+              <span class="article-card-hint">한자의 뜻을 알면 처음 보는 단어도 뜻을 짐작할 수 있어요</span>
+            </div>
+            <h3 class="korean-title" style="margin-bottom:12px;">한글 지문 속 핵심 한자어 익히기</h3>
+
+            <div class="literacy-grid">
+              ${hanjaList.map(item => `
+                <div class="hanja-card">
+                  <div class="hanja-card-top">
+                    <span class="hanja-word">${escapeHtml(item.word)}</span>
+                    <span class="hanja-reading">${escapeHtml(item.hanja)}</span>
+                  </div>
+                  <p class="hanja-meaning">${escapeHtml(item.meaning)}</p>
+                  ${item.example ? `<p class="hanja-example"><b>예문</b> ${escapeHtml(item.example)}</p>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function buildKoreanArticleHtml(art) {
+      const paragraphs = (art.koreanArticle && art.koreanArticle.length > 0)
+        ? art.koreanArticle
+        : [art.sentences.map(s => s.ko).join(' ')];
+      const kwList = art.hanjaVocab || [];
+      window.__kwIndex = kwList;
+
+      const words = kwList.map(v => v.word).filter(Boolean).sort((a, b) => b.length - a.length);
+      let bodyHtml = '';
+
+      if (words.length) {
+        const pattern = new RegExp('(' + words.map(escapeRegExp).join('|') + ')', 'g');
+        bodyHtml = paragraphs.map(p => {
+          const safe = escapeHtml(p);
+          const marked = safe.replace(pattern, m => {
+            const i = kwList.findIndex(v => v.word === m);
+            return `<span class="kw" data-kw="${i}" role="button" tabindex="0"
+              onclick="showBubble(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showBubble(this);}">${m}</span>`;
+          });
+          return `<p>${marked}</p>`;
+        }).join('');
+      } else {
+        bodyHtml = paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+      }
+
+      return `
+        <div class="card">
+          <div class="article-card-head">
+            <span class="article-card-label">🇰🇷 한글지문</span>
+            <span class="article-card-hint">점선 밑줄 단어를 톡 누르면 쉬운 뜻이 떠요</span>
+          </div>
+          <h3 class="korean-title" style="margin-bottom:14px;">${escapeHtml(art.titleKo)}</h3>
+          <div class="article-body-ko">${bodyHtml}</div>
+        </div>
+      `;
+    }
+
+    function showBubble(el) {
+      const idx = parseInt(el.dataset.kw, 10);
+      const item = (window.__kwIndex || [])[idx];
+      if (!item) return;
+
+      if (kwBubble && kwAnchor === el) { closeBubble(); return; }
+      closeBubble();
+
+      const host = document.getElementById('article-content-area');
+      const bubble = document.createElement('div');
+      bubble.className = 'kw-bubble';
+      bubble.innerHTML = `
+        <span class="kw-bubble-close" role="button" aria-label="닫기" onclick="closeBubble()">✕</span>
+        <div class="kw-bubble-head">
+          <span class="kw-bubble-word">${escapeHtml(item.word)}</span>
+          <span class="kw-bubble-hanja">${escapeHtml(item.hanja)}</span>
+        </div>
+        <p class="kw-bubble-meaning">${escapeHtml(item.meaning)}</p>
+        ${item.example ? `<p class="kw-bubble-ex"><b>예문</b> ${escapeHtml(item.example)}</p>` : ''}
+      `;
+      host.appendChild(bubble);
+
+      const hostRect = host.getBoundingClientRect();
+      const wordRect = el.getBoundingClientRect();
+      const bw = bubble.offsetWidth;
+      const bh = bubble.offsetHeight;
+
+      let left = wordRect.left - hostRect.left + wordRect.width / 2 - bw / 2;
+      left = Math.max(8, Math.min(left, hostRect.width - bw - 8));
+
+      let top = wordRect.bottom - hostRect.top + 10;
+      const wouldOverflowBottom = wordRect.bottom + bh + 24 > window.innerHeight;
+      const fitsAbove = wordRect.top - bh - 16 > 0;
+      if (wouldOverflowBottom && fitsAbove) {
+        top = wordRect.top - hostRect.top - bh - 10;
+        bubble.classList.add('above');
+      }
+
+      bubble.style.left = left + 'px';
+      bubble.style.top = top + 'px';
+
+      const tail = wordRect.left - hostRect.left + wordRect.width / 2 - left;
+      bubble.style.setProperty('--tail', Math.max(18, Math.min(bw - 18, tail)) + 'px');
+
+      el.classList.add('open');
+      el.setAttribute('aria-expanded', 'true');
+      kwBubble = bubble;
+      kwAnchor = el;
+    }
+
+    function closeBubble() {
+      if (kwBubble && kwBubble.parentNode) kwBubble.parentNode.removeChild(kwBubble);
+      if (kwAnchor) {
+        kwAnchor.classList.remove('open');
+        kwAnchor.removeAttribute('aria-expanded');
+      }
+      kwBubble = null;
+      kwAnchor = null;
+    }
+
+    function speakFallback(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    }
+
+    function stopAllAudio() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const p = document.getElementById('week-audio-player');
+      if (p) p.pause();
+    }
+
+    // ==================== 낭독 (👍 주 5회 엄지척 → 엄마에게 자랑) ====================
+    const LS_THUMB = 'news_lit_thumb_v1';
+    const THUMB_GOAL = 5;
+
+    /* 이번 주(월요일 시작)를 나타내는 열쇠 — 주가 바뀌면 0 / 5부터 다시 시작합니다. */
+    function thumbWeekKey() {
+      const now = new Date();
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      const p = (n) => String(n).padStart(2, '0');
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    }
+
+    function loadThumbStore() {
+      try {
+        const store = JSON.parse(localStorage.getItem(LS_THUMB) || '{}');
+        return (store && typeof store === 'object') ? store : {};
+      } catch (e) { return {}; }
+    }
+    function saveThumbStore(store) {
+      try { localStorage.setItem(LS_THUMB, JSON.stringify(store)); } catch (e) {}
+    }
+
+    /* 주제(기사)마다 따로 저장합니다. 기록 = { 주제 id: { week: '2026-12-14', count: 2 } } */
+    function thumbCount(topicId) {
+      const rec = loadThumbStore()[topicId];
+      if (!rec || rec.week !== thumbWeekKey()) return 0;
+      const n = Number(rec.count) || 0;
+      return Math.max(0, Math.min(THUMB_GOAL, n));
+    }
+    function setThumbCount(topicId, count) {
+      const store = loadThumbStore();
+      store[topicId] = { week: thumbWeekKey(), count: count };
+      saveThumbStore(store);
+    }
+
+    function renderThumb() {
+      const art = articles[currentWeekIdx];
+
+      /* 낭독 대본 — 문장을 톡 누르면 원어민 발음이 재생됩니다. */
+      document.getElementById('recite-reading-script').innerHTML = art.sentences.map(s =>
+        `<p onclick="speakFallback('${s.en.replace(/'/g, "\\'")}')">${escapeHtml(s.en)}</p>`
+      ).join('');
+
+      const count = thumbCount(art.id);
+      document.getElementById('thumb-card').classList.toggle('all-done', count >= THUMB_GOAL);
+      document.getElementById('thumb-title').textContent = '👍 이번 주 낭독 도전 (' + count + ' / ' + THUMB_GOAL + ')';
+      document.querySelectorAll('#thumb-row .thumb-btn').forEach((btn) => {
+        const done = Number(btn.dataset.round) <= count;
+        btn.classList.toggle('done', done);
+        btn.setAttribute('aria-pressed', done ? 'true' : 'false');
+      });
+    }
+
+    function thumbShareText(count) {
+      const art = articles[currentWeekIdx];
+      if (count >= THUMB_GOAL) {
+        return '엄마! 새아가 "' + art.titleEn + '" 이번 주 영어 낭독 ' + THUMB_GOAL + '회 모두 완료했어요 👍👍🎉';
+      }
+      return '엄마! 새아가 오늘 "' + art.titleEn + '" 영어 낭독 ' + count + '/' + THUMB_GOAL + '회(2번 읽기) 완료했어요 👍👍';
+    }
+
+    /* 클릭 이벤트 핸들러 안에서 곧바로 불러야 브라우저가 공유 창(카카오톡 선택)을 열어 줍니다. */
+    function openThumbShare(count) {
+      const text = thumbShareText(count);
+      const msg = document.getElementById('thumb-msg');
+      msg.textContent = '';
+
+      if (navigator.share) {
+        let p = null;
+        try {
+          p = navigator.share({
+            title: "새아's 영어.문해력 뉴스 · 낭독 체크",
+            text: text
+          });
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            msg.textContent = '공유를 그만두었어요. 다시 자랑하려면 👍를 눌러 주세요.';
+            return;
+          }
+          copyThumbText(text);
+          return;
+        }
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            msg.textContent = '공유 창이 열렸어요. 카카오톡을 골라 엄마에게 보내면 돼요.';
+          }).catch((err) => {
+            if (err && err.name === 'AbortError') {
+              msg.textContent = '공유를 그만두었어요. 다시 자랑하려면 👍를 눌러 주세요.';
+              return;
+            }
+            copyThumbText(text);
+          });
+        } else {
+          msg.textContent = '공유 창이 열렸어요. 카카오톡을 골라 엄마에게 보내면 돼요.';
+        }
+        return;
+      }
+
+      copyThumbText(text);
+    }
+
+    function copyThumbText(text) {
+      const done = () => {
+        document.getElementById('thumb-msg').textContent = '공유 창이 안 열려서 문구를 복사했어요. 카카오톡에 붙여 넣어 엄마에게 보내 주세요.';
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          if (fallbackCopy(text)) done(); else document.getElementById('thumb-msg').textContent = text;
+        });
+        return;
+      }
+      if (fallbackCopy(text)) done(); else document.getElementById('thumb-msg').textContent = text;
+    }
+
+    /* 클립보드 API가 막힌 인앱 브라우저를 위한 예전 방식 복사 */
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    }
+
+    function tapThumb(round) {
+      const art = articles[currentWeekIdx];
+      const count = thumbCount(art.id);
+      const msg = document.getElementById('thumb-msg');
+
+      if (round <= count) {
+        /* 이미 찍은 엄지척을 다시 누르면 그 회차부터 취소합니다. (실수 되돌리기) */
+        setThumbCount(art.id, round - 1);
+        renderThumb();
+        msg.textContent = '👍 ' + round + '회 체크를 풀었어요.';
+        return;
+      }
+
+      setThumbCount(art.id, round);
+      renderThumb();
+      /* 클릭 핸들러에서 바로 공유해야 공유 창이 뜨므로 여기서 이어서 부릅니다. */
+      openThumbShare(round);
+    }
+
+    // ==================== 단어 · 독해 ====================
+    function renderVocabAndBilingual() {
+      const art = articles[currentWeekIdx];
+
+      document.getElementById('vocab-grid').innerHTML = art.vocab.map(v => `
+        <div onclick="speakFallback('${v.word.replace(/'/g, "\\'")}')" class="vocab-card">
+          <div>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+              <span class="font-en vocab-word">${escapeHtml(v.word)}</span>
+              <span class="font-en vocab-ipa">${escapeHtml(v.ipa)}</span>
+            </div>
+            <p class="vocab-meaning ${hideMeanings ? 'blur-sm' : ''}">${escapeHtml(v.meaning)}</p>
+          </div>
+          <span class="vocab-sound">🔊</span>
+        </div>
+      `).join('');
+
+      document.getElementById('bilingual-sentences-list').innerHTML = art.sentences.map((s, idx) => `
+        <div class="sent-card">
+          <div class="sent-top">
+            <p class="sent-en font-en">
+              <span class="sent-num">${idx + 1}</span><span class="sent-plain">${escapeHtml(s.en)}</span><span class="sent-annot">${renderChunkedEn(s)}</span>
+            </p>
+            <button onclick="speakFallback('${s.en.replace(/'/g, "\\'")}')" class="sent-sound" aria-label="발음 듣기">🔊</button>
+          </div>
+          <p class="sent-ko bilingual-trans ${hideTranslations ? 'blur-sm' : ''}">${escapeHtml(s.ko)}</p>
+          ${renderGrammarBox(s)}
+        </div>
+      `).join('');
+
+      // 한자풀이 · 한글 지문 속 핵심 한자어 (단어 · 독해 탭 안에 함께 모아 둠)
+      const hanjaList = art.hanjaVocab || [];
+      const hanjaCard = document.getElementById('hanja-card');
+      const hanjaGrid = document.getElementById('hanja-grid');
+      if (hanjaGrid) {
+        hanjaGrid.innerHTML = hanjaList.map(item => `
+          <div class="hanja-card">
+            <div class="hanja-card-top">
+              <span class="hanja-word">${escapeHtml(item.word)}</span>
+              <span class="hanja-reading">${escapeHtml(item.hanja)}</span>
+            </div>
+            <p class="hanja-meaning">${escapeHtml(item.meaning)}</p>
+            ${item.example ? `<p class="hanja-example"><b>예문</b> ${escapeHtml(item.example)}</p>` : ''}
+          </div>
+        `).join('');
+      }
+      if (hanjaCard) hanjaCard.classList.toggle('hidden', hanjaList.length === 0);
+    }
+
+    // 끊어 읽기(/) + 문장성분(S·V·O·C·M) 포인팅 마크업
+    function renderChunkedEn(s) {
+      if (!s.chunks || !s.chunks.length) return escapeHtml(s.en);
+      return s.chunks.map((c, i) => {
+        let inner = escapeHtml(c.t);
+        // 짧은 연결어(But 등, b:false)는 색/배지 없이 글자만 두어 문장이 깔끔하게 읽히도록 함
+        if (c.r && c.b !== false) {
+          const badge = `<b class="sv-badge ${c.r}">${c.r.toUpperCase()}</b>`;
+          inner = `<span class="sv-chunk ${c.r}">${badge}${inner}</span>`;
+        }
+        const slash = i < s.chunks.length - 1 ? '<span class="sv-slash">/</span>' : '';
+        return inner + (slash ? ' ' + slash : '');
+      }).join(' ');
+    }
+
+    // 💡 문법 포인트 — 초5·초3도 바로 알아듣는 말로 문장마다 1~2개
+    function renderGrammarBox(s) {
+      const list = s.grammar || [];
+      if (!list.length) return '';
+      return `<div class="sent-grammar">
+        <div class="gp-head">💡 문법 포인트</div>
+        <ul>${list.map(g => `<li><span class="gp-term">${escapeHtml(g.term)}</span>${g.en ? ` <span class="gp-en">${escapeHtml(g.en)}</span>` : ''} — ${escapeHtml(g.desc)}</li>`).join('')}</ul>
+      </div>`;
+    }
+
+    function toggleGrammar() {
+      grammarOn = !grammarOn;
+      const card = document.getElementById('reading-card');
+      card.classList.toggle('grammar-off', !grammarOn);
+      const btn = document.getElementById('btn-grammar');
+      btn.classList.toggle('btn-ink', grammarOn);
+      btn.classList.toggle('btn-quiet', !grammarOn);
+      btn.setAttribute('aria-pressed', grammarOn ? 'true' : 'false');
+    }
+
+    function toggleChunking() {
+      chunkingOn = !chunkingOn;
+      const card = document.getElementById('reading-card');
+      card.classList.toggle('chunk-on', chunkingOn);
+      card.classList.toggle('chunk-off', !chunkingOn);
+      const btn = document.getElementById('btn-chunk');
+      btn.classList.toggle('btn-ink', chunkingOn);
+      btn.classList.toggle('btn-quiet', !chunkingOn);
+      btn.setAttribute('aria-pressed', chunkingOn ? 'true' : 'false');
+      renderVocabPrintSheet();   // 인쇄본의 S/V·끊어 읽기 표시도 토글 상태를 따라가도록
+    }
+
+    function toggleHideMeanings() {
+      hideMeanings = !hideMeanings;
+      document.getElementById('btn-hide-meaning').textContent = hideMeanings ? '👀 뜻 보이기' : '🙈 뜻 가리기';
+      document.querySelectorAll('.vocab-meaning').forEach(el => {
+        el.classList.toggle('blur-sm', hideMeanings);
+      });
+    }
+
+    function toggleHideTranslations() {
+      hideTranslations = !hideTranslations;
+      document.getElementById('btn-hide-trans').textContent = hideTranslations ? '👀 해석 다시 보이기' : '🙈 해석 가리기 (독해 테스트)';
+      document.querySelectorAll('.bilingual-trans').forEach(el => {
+        el.classList.toggle('blur-sm', hideTranslations);
+      });
+    }
+
+    // ==================== 빈칸 요약 ====================
+    function renderSummary() {
+      const art = articles[currentWeekIdx];
+
+      const shuffledEn = [...art.summaryEnAnswers].sort(() => Math.random() - 0.5);
+      document.getElementById('summary-en-bank').innerHTML =
+        `<span class="bank-label">영어 보기</span>` +
+        shuffledEn.map(w => `<span class="chip font-en">${escapeHtml(w)}</span>`).join('');
+
+      let idxEn = 0;
+      document.getElementById('summary-en-box').innerHTML = art.summaryEnTemplate.replace(/\[([^\]]+)\]/g, () => {
+        const i = idxEn++;
+        return `<input type="text" id="blank-en-${i}" class="blank font-en" placeholder="(${i + 1})" />`;
+      });
+      document.getElementById('summary-en-feedback').textContent = '';
+
+      const koAnswers = art.summaryKoAnswers || [];
+      const koTemplate = art.summaryKoTemplate || '';
+      const shuffledKo = [...koAnswers].sort(() => Math.random() - 0.5);
+      document.getElementById('summary-ko-bank').innerHTML =
+        `<span class="bank-label">한글 보기</span>` +
+        shuffledKo.map(w => `<span class="chip ko">${escapeHtml(w)}</span>`).join('');
+
+      let idxKo = 0;
+      document.getElementById('summary-ko-box').innerHTML = koTemplate.replace(/\[([^\]]+)\]/g, () => {
+        const i = idxKo++;
+        return `<input type="text" id="blank-ko-${i}" class="blank ko" placeholder="(${i + 1})" />`;
+      });
+      document.getElementById('summary-ko-feedback').textContent = '';
+    }
+
+    function checkSummaryEn() {
+      const art = articles[currentWeekIdx];
+      let ok = 0;
+      art.summaryEnAnswers.forEach((ans, i) => {
+        const inp = document.getElementById(`blank-en-${i}`);
+        if (!inp) return;
+        const correct = inp.value.trim().toLowerCase() === ans.toLowerCase();
+        inp.classList.toggle('ok', correct);
+        inp.classList.toggle('bad', !correct);
+        if (correct) ok++;
+      });
+      const fb = document.getElementById('summary-en-feedback');
+      fb.textContent = ok === art.summaryEnAnswers.length ? '🎉 영어 요약 모두 정답입니다!' : `${art.summaryEnAnswers.length}개 중 ${ok}개 맞혔어요.`;
+    }
+
+    function checkSummaryKo() {
+      const art = articles[currentWeekIdx];
+      const answers = art.summaryKoAnswers || [];
+      let ok = 0;
+      answers.forEach((ans, i) => {
+        const inp = document.getElementById(`blank-ko-${i}`);
+        if (!inp) return;
+        const correct = inp.value.trim() === ans.trim();
+        inp.classList.toggle('ok', correct);
+        inp.classList.toggle('bad', !correct);
+        if (correct) ok++;
+      });
+      const fb = document.getElementById('summary-ko-feedback');
+      fb.textContent = ok === answers.length ? '🎉 한글 요약 모두 정답입니다!' : `${answers.length}개 중 ${ok}개 맞혔어요.`;
+    }
+
+    // ==================== 디베이트 ====================
+    function renderDebate() {
+      const art = articles[currentWeekIdx];
+      document.getElementById('debate-topic').textContent = art.debate.topic;
+      document.getElementById('debate-agree-text').textContent = art.debate.agree;
+      document.getElementById('debate-disagree-text').textContent = art.debate.disagree;
+      selectedStance = '';
+      document.getElementById('card-agree').classList.remove('selected');
+      document.getElementById('card-disagree').classList.remove('selected');
+      document.getElementById('check-agree').classList.add('hidden');
+      document.getElementById('check-disagree').classList.add('hidden');
+    }
+
+    function selectStance(s) {
+      selectedStance = s;
+      document.getElementById('card-agree').classList.toggle('selected', s === 'agree');
+      document.getElementById('check-agree').classList.toggle('hidden', s !== 'agree');
+      document.getElementById('card-disagree').classList.toggle('selected', s === 'disagree');
+      document.getElementById('check-disagree').classList.toggle('hidden', s !== 'disagree');
+    }
+
+    function saveDebateAndComplete() {
+      completeStep('debate');
+    }
+
+    // ==================== 인쇄 (단어 · 독해 전용) ====================
+    // 화면의 '뜻 가리기/해석 가리기' 블러·토글 상태와 무관하게,
+    // 주제 제목·핵심 영단어·한영 대조 독해(끊어 읽기·S/V는 현재 토글 상태대로)·한자풀이만 A4로 깔끔히 출력
+    function renderVocabPrintSheet() {
+      const art = articles[currentWeekIdx];
+      const area = document.getElementById('vocab-print-area');
+      if (!area) return;
+
+      // 핵심 영단어는 한 줄에 2단어씩(2열 표) 놓아 세로 길이를 절반으로 줄인다
+      const vocabItems = art.vocab || [];
+      const vocabRows = [];
+      for (let i = 0; i < vocabItems.length; i += 2) {
+        const pair = [vocabItems[i], vocabItems[i + 1]];
+        vocabRows.push(`<tr>${pair.map((v, ci) => (v
+          ? `<td class="vp-word font-en${ci ? ' vp-col-sep' : ''}">${escapeHtml(v.word)}</td><td class="vp-ipa font-en">${escapeHtml(v.ipa || '')}</td><td class="vp-meaning">${escapeHtml(v.meaning || '')}</td>`
+          : `<td class="vp-word${ci ? ' vp-col-sep' : ''}"></td><td class="vp-ipa"></td><td class="vp-meaning"></td>`
+        )).join('')}</tr>`);
+      }
+      const vocabRowsHtml = vocabRows.join('');
+
+      const sentenceBlocks = (art.sentences || []).map((s, idx) => `
+        <div class="vp-sent">
+          <p class="vp-sent-en font-en"><span class="vp-num">${idx + 1}</span>${chunkingOn ? renderChunkedEn(s) : escapeHtml(s.en)}</p>
+          <p class="vp-sent-ko">${escapeHtml(s.ko || '')}</p>
+          ${(s.grammar || []).length ? `<div class="vp-sent-grammar"><span class="gp-title">💡 문법 포인트</span>${s.grammar.map(g => `<span class="gp-item">· <span class="gp-term">${escapeHtml(g.term)}</span>${g.en ? ` (<span class="gp-en">${escapeHtml(g.en)}</span>)` : ''} ${escapeHtml(g.desc)}</span>`).join('')}</div>` : ''}
+        </div>
+      `).join('');
+
+      const hanjaBlocks = (art.hanjaVocab || []).map(item => `
+        <div class="vp-hanja">
+          <p class="vp-hanja-top">
+            <span class="vp-hanja-word">${escapeHtml(item.word)}</span>
+            <span class="vp-hanja-reading">${escapeHtml(item.hanja || '')}</span>
+          </p>
+          <p class="vp-hanja-meaning">${escapeHtml(item.meaning || '')}</p>
+          ${item.example ? `<p class="vp-hanja-example"><b>예문</b>${escapeHtml(item.example)}</p>` : ''}
+        </div>
+      `).join('');
+
+      area.innerHTML = `
+        <p class="vp-badge">${escapeHtml(art.badge || '')}</p>
+        <h1 class="vp-title-en font-en">${escapeHtml(art.titleEn || '')}</h1>
+        <p class="vp-title-ko">${escapeHtml(art.titleKo || '')}</p>
+        <p class="vp-meta">이름: ________________________ &nbsp;&nbsp;&nbsp; 날짜: 2026년 ____월 ____일</p>
+        <hr class="vp-head-rule" />
+
+        <section class="vp-section">
+          <h2 class="vp-h2">1. 핵심 영단어<small>단어 · 발음기호 · 뜻</small></h2>
+          <table class="vp-table">
+            <thead>
+              <tr>
+                <th style="width:15%;">단어</th><th style="width:18%;">발음기호</th><th style="width:17%;">뜻</th>
+                <th style="width:15%;" class="vp-col-sep">단어</th><th style="width:18%;">발음기호</th><th style="width:17%;">뜻</th>
+              </tr>
+            </thead>
+            <tbody>${vocabRowsHtml}</tbody>
+          </table>
+        </section>
+
+        <section class="vp-section">
+          <h2 class="vp-h2">2. 한영 대조 독해 연습<small>${chunkingOn ? '끊어 읽기(/) · S·V·O·C·M 문장성분' : '영어 문장과 한글 해석'} · 💡 문법 포인트</small></h2>
+          ${chunkingOn ? `<p class="vp-legend"><span class="sv-badge s">S</span>주어<span class="sep">·</span><span class="sv-badge v">V</span>동사<span class="sep">·</span><span class="sv-badge o">O</span>목적어<span class="sep">·</span><span class="sv-badge c">C</span>보어<span class="sep">·</span><span class="sv-badge m">M</span>수식어<span class="sep">·</span><span class="vp-slash-key">/</span> 끊어 읽기</p>` : ''}
+          ${sentenceBlocks}
+        </section>
+
+        <section class="vp-section${hanjaBlocks ? ' vp-hanja-section' : ''}">
+          <h2 class="vp-h2">3. 한자풀이<small>한글 지문 속 핵심 한자어</small></h2>
+          ${hanjaBlocks ? `<div class="vp-hanja-grid">${hanjaBlocks}</div>` : `<p class="vp-hanja-meaning">이번 주제에는 한자풀이 단어가 없습니다.</p>`}
+        </section>
+      `;
+    }
+
+    function printVocabSheet() {
+      renderVocabPrintSheet();
+      window.print();
+    }
+
+    /* ===== 📲 홈 화면에 바로가기 추가 ===== */
+    var homeDeferredPrompt = null;
+
+    function isStandaloneMode() {
+      try {
+        return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+               !!(window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) ||
+               window.navigator.standalone === true;
+      } catch (e) { return false; }
+    }
+
+    function syncHomeBtnVisibility() {
+      document.documentElement.classList.toggle('standalone', isStandaloneMode());
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      homeDeferredPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', function () {
+      homeDeferredPrompt = null;
+      syncHomeBtnVisibility();
+      closeHomeAdd();
+    });
+
+    function homeDevice() {
+      var ua = navigator.userAgent || '';
+      var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/.test(ua);
+      var inApp = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|Twitter|everytimeApp/i.test(ua);
+      return { isIOS: isIOS, isAndroid: isAndroid, inApp: inApp };
+    }
+
+    function homeStepsHtml(steps) {
+      return steps.map(function (s, i) {
+        return '<li class="home-step"><span class="home-step-num">' + (i + 1) + '</span><span>' + s + '</span></li>';
+      }).join('');
+    }
+
+    function buildHomeGuide() {
+      var d = homeDevice();
+      var steps = [];
+      var note = '';
+      var showCopy = false;
+      var subEl = document.getElementById('home-modal-sub');
+
+      if (d.inApp) {
+        subEl.textContent = '지금은 앱(카카오톡 등) 안의 브라우저로 열려 있어요.';
+        steps = [
+          '오른쪽 위 <b>⋮</b> 또는 <b>⋯</b> 를 눌러 주세요.',
+          '<b>다른 브라우저로 열기</b>를 골라 주세요. (Safari · Chrome)',
+          '옮겨 열린 브라우저에서 다시 <b>📲 홈 추가</b>를 눌러 주세요.'
+        ];
+        note = d.isAndroid
+          ? '🌐 크롬으로 바로 열기 버튼이 안 되면 주소를 복사해 크롬 주소창에 붙여 넣어 주세요.'
+          : '앱 안에서는 홈 화면 추가가 막혀 있어요. 주소를 복사해 Safari·Chrome에 붙여 넣어도 됩니다.';
+        showCopy = true;
+      } else if (d.isIOS) {
+        subEl.textContent = '아이폰·아이패드는 공유 버튼에서 추가할 수 있어요.';
+        steps = [
+          '화면 아래(구형은 위쪽) <b>공유 버튼 □↑</b> 을 눌러 주세요.',
+          '목록을 조금 내려 <b>홈 화면에 추가</b>를 눌러 주세요.',
+          '오른쪽 위 <b>추가</b>를 누르면 끝이에요.'
+        ];
+        note = 'Safari에서 열었을 때 이 메뉴가 보여요. Chrome 앱에서는 공유 → 홈 화면에 추가를 눌러 주세요.';
+      } else if (d.isAndroid) {
+        subEl.textContent = '안드로이드는 ⋮ 메뉴에서 추가할 수 있어요.';
+        steps = [
+          '오른쪽 위 <b>⋮</b> 메뉴를 눌러 주세요.',
+          '<b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 눌러 주세요.',
+          '<b>추가</b>를 누르면 바탕화면에 아이콘이 생겨요.'
+        ];
+        note = '카카오톡 안에서 열었다면 먼저 다른 브라우저로 열기를 해 주세요.';
+      } else {
+        subEl.textContent = 'PC에서는 설치하거나 북마크로 저장할 수 있어요.';
+        steps = [
+          '주소창 오른쪽 <b>설치 아이콘</b>(모니터 · ⊕ 모양)을 눌러 주세요.',
+          '없으면 <b>⭐ 별표</b>를 눌러 북마크로 저장해 주세요.',
+          '바탕화면·북마크에서 한 번에 열 수 있어요.'
+        ];
+        note = '휴대폰에서는 화면 아래 공유(□↑) 또는 오른쪽 위 ⋮ 메뉴에서 홈 화면에 추가를 눌러 주세요.';
+      }
+
+      document.getElementById('home-modal-steps').innerHTML = homeStepsHtml(steps);
+      var noteEl = document.getElementById('home-modal-note');
+      noteEl.textContent = note;
+      noteEl.classList.toggle('hidden', !note);
+      document.getElementById('home-modal-extra').classList.toggle('hidden', !showCopy);
+      document.getElementById('home-copy-msg').textContent = '';
+      var chromeWrap = document.getElementById('home-chrome-wrap');
+      if (chromeWrap) chromeWrap.classList.toggle('hidden', !(d.inApp && d.isAndroid));
+    }
+
+    /* 안드로이드에서만: 카카오톡 인앱 브라우저에서 크롬을 1탭으로 연다 */
+    function openInChromeApp() {
+      var path = location.host + location.pathname + location.search;
+      var intentUrl = 'intent://' + path + '#Intent;scheme=https;package=com.android.chrome;end';
+      var msg = document.getElementById('home-copy-msg');
+      var btn = document.getElementById('home-chrome-btn');
+      try { location.href = intentUrl; } catch (e) {}
+      setTimeout(function () {
+        if (document.hidden) return;
+        if (btn) btn.textContent = '🌐 크롬으로 다시 열기';
+        if (msg) msg.textContent = '크롬이 안 열리면 주소 복사 → 크롬에 붙여 넣기';
+      }, 1500);
+    }
+
+    async function openHomeAdd() {
+      if (homeDeferredPrompt) {
+        try {
+          var p = homeDeferredPrompt;
+          homeDeferredPrompt = null;
+          p.prompt();
+          var choice = await p.userChoice;
+          if (choice && choice.outcome === 'accepted') return;
+        } catch (e) {
+          homeDeferredPrompt = null;
+        }
+      }
+      buildHomeGuide();
+      var modal = document.getElementById('home-add-modal');
+      if (!modal) return;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('home-modal-open');
+    }
+
+    function closeHomeAdd() {
+      var modal = document.getElementById('home-add-modal');
+      if (!modal) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('home-modal-open');
+    }
+
+    function copyHomeUrl() {
+      var url = location.href.split('#')[0];
+      var msg = document.getElementById('home-copy-msg');
+      var done = function () { msg.textContent = '복사했어요 👍'; };
+      var fail = function () {
+        var ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); }
+        catch (e) { msg.textContent = '주소창을 길게 눌러 복사해 주세요.'; }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(fail);
+      } else {
+        fail();
+      }
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeHomeAdd();
+    });
+
+    syncHomeBtnVisibility();
+    if (window.matchMedia) {
+      var mqStandalone = window.matchMedia('(display-mode: standalone)');
+      if (mqStandalone.addEventListener) mqStandalone.addEventListener('change', syncHomeBtnVisibility);
+    }
+
+    init();
+  </script>
+   <!-- ===== 📲 홈 화면에 바로가기 추가 안내 ===== -->
+  <div id="home-add-modal" class="home-modal no-print" role="dialog" aria-modal="true" aria-labelledby="home-modal-title" aria-hidden="true">
+    <div class="home-modal-backdrop" onclick="closeHomeAdd()"></div>
+    <div class="home-modal-card" role="document">
+      <button type="button" class="home-modal-close" onclick="closeHomeAdd()" aria-label="닫기">✕</button>
+      <div class="home-modal-head">
+        <div class="home-modal-icon">📲</div>
+        <h2 id="home-modal-title" class="home-modal-title">홈 화면에 바로가기 추가</h2>
+        <p id="home-modal-sub" class="home-modal-sub">바탕화면 아이콘처럼 한 번에 열 수 있어요.</p>
+      </div>
+      <div id="home-chrome-wrap" class="home-chrome-wrap hidden">
+        <button type="button" id="home-chrome-btn" class="home-chrome-btn" onclick="openInChromeApp()">🌐 크롬으로 바로 열기</button>
+      </div>
+      <ol id="home-modal-steps" class="home-step-list"></ol>
+      <p id="home-modal-note" class="home-modal-note hidden"></p>
+      <div id="home-modal-extra" class="home-modal-extra hidden">
+        <button type="button" class="home-copy-btn" onclick="copyHomeUrl()">🔗 주소 복사</button>
+        <span id="home-copy-msg" class="home-copy-msg"></span>
+      </div>
+      <button type="button" class="home-modal-ok" onclick="closeHomeAdd()">알겠어요</button>
+    </div>
+  </div>
+
+  <script>
+    /* 서비스 워커 등록 — 안드로이드 크롬 '1탭 앱 설치' 팝업(beforeinstallprompt) 조건입니다. */
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+  </script>
+
+</body>
+</html>
