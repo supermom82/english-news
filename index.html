@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="새아즈 news" />
-  <link rel="manifest" href="manifest.webmanifest?v=20261216h" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216h" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216h" />
+  <link rel="manifest" href="manifest.webmanifest?v=20261216i" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216i" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216i" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Jua&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
@@ -727,28 +727,54 @@
     .card-title { margin: 0; font-size: 18px; font-weight: 900; color: var(--ink); letter-spacing: -0.01em; }
     .card-desc { margin: 5px 0 0; font-size: 12.5px; color: var(--ink-sub); }
 
-    .read-count { text-align: right; }
-    .read-count .num { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; color: var(--accent); }
-    .read-count .den { font-size: 13px; font-weight: 700; color: var(--ink-sub); }
-
-    #read-stamps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 16px; }
-    @media (min-width: 640px) { #read-stamps-grid { grid-template-columns: repeat(10, 1fr); } }
-
-    .read-stamp {
-      height: 46px;
-      border-radius: 10px;
-      border: 1px dashed var(--line);
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ink-faint);
+    /* ===== 👍 이번 주 낭독 도전 (주 3회 엄지척) ===== */
+    /* 낭독 대본 바로 위에 놓여, 낭독을 마칠 때마다 👍를 눌러 엄마에게 자랑하는 카드입니다. */
+    .thumb-card {
+      margin-top: 16px;
+      background: #FFFCF8;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 14px 13px;
     }
-    .read-stamp.done { background: var(--accent); border: 1px solid var(--accent); color: #fff; }
-    .read-stamp .tick { font-size: 13px; line-height: 1.1; }
+    .thumb-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .thumb-title {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .thumb-sub { font-size: 12px; font-weight: 500; color: var(--ink-faint); }
+    .thumb-row { margin-top: 11px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; max-width: 372px; }
+    .thumb-btn {
+      -webkit-appearance: none; appearance: none;
+      display: flex; flex-direction: column; align-items: center; gap: 1px;
+      padding: 9px 4px 7px;
+      border: 1.6px dashed var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink-faint);
+      cursor: pointer;
+      transition: transform .12s ease, background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .thumb-btn .tb-emoji {
+      font-size: 24px;
+      line-height: 1.15;
+      filter: grayscale(1);
+      opacity: .55;
+      transition: filter .15s ease, opacity .15s ease, transform .15s ease;
+    }
+    .thumb-btn .tb-label { font-size: 12px; font-weight: 700; letter-spacing: .01em; }
+    .thumb-btn:active { transform: scale(.96); }
+    .thumb-btn:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+    .thumb-btn.done { background: var(--accent-soft); border: 1.6px solid var(--accent); color: var(--ink); }
+    .thumb-btn.done .tb-emoji { filter: none; opacity: 1; transform: scale(1.08); }
+    .thumb-btn.done .tb-label { color: var(--accent); }
+    /* 3회를 모두 채우면 초록으로 바뀌어 한눈에 축하가 보입니다. */
+    .thumb-card.all-done .thumb-btn.done { background: var(--done-soft); border-color: var(--done); }
+    .thumb-card.all-done .thumb-btn.done .tb-label { color: var(--done); }
+    .thumb-card.all-done .thumb-title { color: var(--done); }
+    .thumb-msg { display: block; margin-top: 10px; font-size: 11.5px; font-weight: 600; line-height: 1.55; color: var(--ink-sub); }
+    .thumb-msg:empty { display: none; }
 
     .read-script {
       background: var(--surface-muted);
@@ -775,13 +801,7 @@
     .read-script p + p { margin-top: 4px; }
     @media (min-width: 640px) { .read-script p { font-size: 16px; } }
 
-    .rec-box { background: var(--surface-muted); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px; }
-    .rec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .rec-title { font-size: 13px; font-weight: 800; color: var(--ink); }
-    .rec-status { font-size: 12px; font-weight: 700; color: var(--ink-sub); }
     .rec-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .rec-result { margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--line); }
-    .rec-result audio { width: 100%; height: 40px; }
 
     /* ===== Vocab ===== */
     .vocab-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
@@ -1133,42 +1153,33 @@
       <div class="card">
         <div class="card-head">
           <div>
-            <h2 class="card-title">🗣️ 10회 반복 읽기 &amp; 녹음 전송</h2>
-            <p class="card-desc">큰 소리로 10번 읽고 도장을 채운 뒤, 낭독을 녹음해 엄마에게 보내세요.</p>
-          </div>
-          <div class="read-count">
-            <span class="num" id="read-count-num">0</span><span class="den"> / 10회</span>
+            <h2 class="card-title">🗣️ 영어 낭독 &amp; 👍 엄지척</h2>
+            <p class="card-desc">문장을 톡 눌러 원어민 발음을 듣고 큰 소리로 따라 읽은 뒤, 👍를 눌러 엄마에게 자랑해 주세요.</p>
           </div>
         </div>
 
-        <div id="read-stamps-grid"></div>
-
-        <div class="rec-row">
-          <button onclick="incrementReadCount()" id="btn-add-read" class="btn btn-primary">📖 1회 읽기 완료 체크</button>
-          <button onclick="resetReadCount()" class="btn btn-quiet btn-sm">↺ 초기화</button>
+        <!-- 👍 이번 주 낭독 도전 (주 3회 엄지척 → 누르면 엄마에게 자랑(공유)) -->
+        <div id="thumb-card" class="thumb-card">
+          <div class="thumb-head">
+            <span id="thumb-title" class="thumb-title">👍 이번 주 낭독 도전 (0 / 3)</span>
+            <span class="thumb-sub">낭독을 마칠 때마다 👍를 눌러 엄마에게 자랑해 주세요.</span>
+          </div>
+          <div id="thumb-row" class="thumb-row" role="group" aria-label="이번 주 낭독 엄지척">
+            <button type="button" class="thumb-btn" data-round="1" aria-pressed="false" onclick="tapThumb(1)">
+              <span class="tb-emoji" aria-hidden="true">👍</span><span class="tb-label">1회</span>
+            </button>
+            <button type="button" class="thumb-btn" data-round="2" aria-pressed="false" onclick="tapThumb(2)">
+              <span class="tb-emoji" aria-hidden="true">👍</span><span class="tb-label">2회</span>
+            </button>
+            <button type="button" class="thumb-btn" data-round="3" aria-pressed="false" onclick="tapThumb(3)">
+              <span class="tb-emoji" aria-hidden="true">👍</span><span class="tb-label">3회</span>
+            </button>
+          </div>
+          <span id="thumb-msg" class="thumb-msg" role="status" aria-live="polite"></span>
         </div>
 
         <p class="stamp-hint" style="margin: 14px 0 6px;">문장을 톡 누르면 원어민 발음이 재생돼요. 한 문장씩 눈으로 짚으며 따라 읽어 보세요.</p>
         <div id="recite-reading-script" class="read-script font-en"></div>
-        <div class="rec-box" style="margin-top:16px;">
-          <div class="rec-head">
-            <span class="rec-title">🎙️ 낭독 인증 녹음기</span>
-            <span id="rec-status" class="rec-status">대기 중</span>
-          </div>
-
-          <div class="rec-row">
-            <button onclick="startRecording()" id="btn-rec-start" class="btn btn-primary">⏺️ 녹음 시작</button>
-            <button onclick="stopRecording()" id="btn-rec-stop" class="btn btn-quiet" disabled>⏹️ 녹음 완료</button>
-          </div>
-
-          <div id="recorded-result-box" class="rec-result hidden">
-            <audio id="recorded-audio-player" controls></audio>
-            <div class="rec-row">
-              <button onclick="sendRecordingToMom()" class="btn btn-done">📤 엄마에게 녹음 전송하기</button>
-              <a id="download-rec-link" download="reading_record.webm" class="btn btn-quiet">💾 파일 저장</a>
-            </div>
-          </div>
-        </div>
       </div>
 
       <div class="card finish-bar">
@@ -1665,12 +1676,7 @@
     let grammarOn = true;  // 💡 문법 포인트 박스 (기본 켜짐)
     let stepStamps = JSON.parse(localStorage.getItem('news_lit_stamps_v1')) || {};
     let weeklyTableStamps = JSON.parse(localStorage.getItem('weekly_table_stamps_v1')) || {};
-    let readCounts = JSON.parse(localStorage.getItem('news_lit_reads_v1')) || {};
     let selectedStance = '';
-
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let recordedBlob = null;
 
     let kwBubble = null;
     let kwAnchor = null;
@@ -1735,7 +1741,7 @@
     // ==================== 주간 학습 도장판 (요일 × 학습 메뉴) ====================
     const WEEKLY_STEP_ROWS = [
       { key: 'read', label: '뉴스' },
-      { key: 'recite', label: '낭독 (10회)' },
+      { key: 'recite', label: '낭독 (👍 3회)' },
       { key: 'vocab', label: '단어 · 독해' },
       { key: 'summary', label: '빈칸 요약' },
       { key: 'debate', label: '디베이트' }
@@ -1854,7 +1860,7 @@
       updateViewModeButtons();
       renderWeeklyStampBar();
       renderArticleBody();
-      renderReadStamps();
+      renderThumb();
       renderVocabAndBilingual();
       renderSummary();
       renderDebate();
@@ -2055,101 +2061,156 @@
       if (p) p.pause();
     }
 
-    // ==================== 낭독 ====================
-    function renderReadStamps() {
+    // ==================== 낭독 (👍 주 3회 엄지척 → 엄마에게 자랑) ====================
+    const LS_THUMB = 'news_lit_thumb_v1';
+    const THUMB_GOAL = 3;
+
+    /* 이번 주(월요일 시작)를 나타내는 열쇠 — 주가 바뀌면 0 / 3부터 다시 시작합니다. */
+    function thumbWeekKey() {
+      const now = new Date();
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      const p = (n) => String(n).padStart(2, '0');
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    }
+
+    function loadThumbStore() {
+      try {
+        const store = JSON.parse(localStorage.getItem(LS_THUMB) || '{}');
+        return (store && typeof store === 'object') ? store : {};
+      } catch (e) { return {}; }
+    }
+    function saveThumbStore(store) {
+      try { localStorage.setItem(LS_THUMB, JSON.stringify(store)); } catch (e) {}
+    }
+
+    /* 주제(기사)마다 따로 저장합니다. 기록 = { 주제 id: { week: '2026-12-14', count: 2 } } */
+    function thumbCount(topicId) {
+      const rec = loadThumbStore()[topicId];
+      if (!rec || rec.week !== thumbWeekKey()) return 0;
+      const n = Number(rec.count) || 0;
+      return Math.max(0, Math.min(THUMB_GOAL, n));
+    }
+    function setThumbCount(topicId, count) {
+      const store = loadThumbStore();
+      store[topicId] = { week: thumbWeekKey(), count: count };
+      saveThumbStore(store);
+    }
+
+    function renderThumb() {
       const art = articles[currentWeekIdx];
-      const count = readCounts[art.id] || 0;
-      document.getElementById('read-count-num').textContent = count;
+
+      /* 낭독 대본 — 문장을 톡 누르면 원어민 발음이 재생됩니다. */
       document.getElementById('recite-reading-script').innerHTML = art.sentences.map(s =>
         `<p onclick="speakFallback('${s.en.replace(/'/g, "\\'")}')">${escapeHtml(s.en)}</p>`
       ).join('');
 
-      let html = '';
-      for (let i = 1; i <= 10; i++) {
-        const done = i <= count;
-        html += `<div class="read-stamp ${done ? 'done' : ''}">
-          <span class="tick">${done ? '⭐' : i}</span>
-          <span style="font-size:10px;">${done ? i + '회' : ''}</span>
-        </div>`;
-      }
-      document.getElementById('read-stamps-grid').innerHTML = html;
+      const count = thumbCount(art.id);
+      document.getElementById('thumb-card').classList.toggle('all-done', count >= THUMB_GOAL);
+      document.getElementById('thumb-title').textContent = '👍 이번 주 낭독 도전 (' + count + ' / ' + THUMB_GOAL + ')';
+      document.querySelectorAll('#thumb-row .thumb-btn').forEach((btn) => {
+        const done = Number(btn.dataset.round) <= count;
+        btn.classList.toggle('done', done);
+        btn.setAttribute('aria-pressed', done ? 'true' : 'false');
+      });
     }
 
-    function incrementReadCount() {
+    function thumbShareText(count) {
       const art = articles[currentWeekIdx];
-      const cur = readCounts[art.id] || 0;
-      if (cur < 10) {
-        readCounts[art.id] = cur + 1;
-        localStorage.setItem('news_lit_reads_v1', JSON.stringify(readCounts));
-        renderReadStamps();
-        if (readCounts[art.id] === 10) {
-          alert('10회 읽기 완료! 이제 아래 녹음 시작 버튼을 눌러 엄마에게 낭독을 보내보세요.');
+      if (count >= THUMB_GOAL) {
+        return '엄마! 새아가 "' + art.titleEn + '" 이번 주 영어 낭독 3번 모두 완료했어요 👍🎉';
+      }
+      return '엄마! 새아가 오늘 "' + art.titleEn + '" 영어 낭독 ' + count + '/3회 완료했어요 👍';
+    }
+
+    /* 클릭 이벤트 핸들러 안에서 곧바로 불러야 브라우저가 공유 창(카카오톡 선택)을 열어 줍니다. */
+    function openThumbShare(count) {
+      const text = thumbShareText(count);
+      const msg = document.getElementById('thumb-msg');
+      msg.textContent = '';
+
+      if (navigator.share) {
+        let p = null;
+        try {
+          p = navigator.share({
+            title: "새아's 영어.문해력 뉴스 · 낭독 체크",
+            text: text
+          });
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            msg.textContent = '공유를 그만두었어요. 다시 자랑하려면 👍를 눌러 주세요.';
+            return;
+          }
+          copyThumbText(text);
+          return;
         }
-      }
-    }
-
-    function resetReadCount() {
-      const art = articles[currentWeekIdx];
-      readCounts[art.id] = 0;
-      localStorage.setItem('news_lit_reads_v1', JSON.stringify(readCounts));
-      renderReadStamps();
-    }
-
-    async function startRecording() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        alert('이 브라우저에서는 마이크 녹음을 지원하지 않습니다.');
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            msg.textContent = '공유 창이 열렸어요. 카카오톡을 골라 엄마에게 보내면 돼요.';
+          }).catch((err) => {
+            if (err && err.name === 'AbortError') {
+              msg.textContent = '공유를 그만두었어요. 다시 자랑하려면 👍를 눌러 주세요.';
+              return;
+            }
+            copyThumbText(text);
+          });
+        } else {
+          msg.textContent = '공유 창이 열렸어요. 카카오톡을 골라 엄마에게 보내면 돼요.';
+        }
         return;
       }
+
+      copyThumbText(text);
+    }
+
+    function copyThumbText(text) {
+      const done = () => {
+        document.getElementById('thumb-msg').textContent = '공유 창이 안 열려서 문구를 복사했어요. 카카오톡에 붙여 넣어 엄마에게 보내 주세요.';
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          if (fallbackCopy(text)) done(); else document.getElementById('thumb-msg').textContent = text;
+        });
+        return;
+      }
+      if (fallbackCopy(text)) done(); else document.getElementById('thumb-msg').textContent = text;
+    }
+
+    /* 클립보드 API가 막힌 인앱 브라우저를 위한 예전 방식 복사 */
+    function fallbackCopy(text) {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
-        mediaRecorder.onstop = () => {
-          const mime = mediaRecorder.mimeType || 'audio/webm';
-          recordedBlob = new Blob(audioChunks, { type: mime });
-          const url = URL.createObjectURL(recordedBlob);
-          document.getElementById('recorded-audio-player').src = url;
-          const dl = document.getElementById('download-rec-link');
-          dl.href = url;
-          dl.download = `${articles[currentWeekIdx].titleEn.replace(/\s+/g, '_')}_낭독.${mime.includes('mp4') ? 'm4a' : 'webm'}`;
-          document.getElementById('recorded-result-box').classList.remove('hidden');
-          document.getElementById('rec-status').textContent = '녹음 완료!';
-          stream.getTracks().forEach(t => t.stop());
-        };
-        mediaRecorder.start();
-        document.getElementById('rec-status').textContent = '🔴 녹음 중...';
-        document.getElementById('btn-rec-start').disabled = true;
-        document.getElementById('btn-rec-stop').disabled = false;
-      } catch (e) {
-        alert('마이크 권한을 허용해 주세요.');
-      }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
     }
 
-    function stopRecording() {
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
-      document.getElementById('btn-rec-start').disabled = false;
-      document.getElementById('btn-rec-stop').disabled = true;
-    }
-
-    async function sendRecordingToMom() {
-      if (!recordedBlob) return;
+    function tapThumb(round) {
       const art = articles[currentWeekIdx];
-      const ext = recordedBlob.type.includes('mp4') ? 'm4a' : 'webm';
-      const file = new File([recordedBlob], `${art.titleEn.replace(/\s+/g, '_')}_낭독.${ext}`, { type: recordedBlob.type || 'audio/webm' });
+      const count = thumbCount(art.id);
+      const msg = document.getElementById('thumb-msg');
 
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            title: `[영어뉴스 낭독] ${art.titleKo}`,
-            text: `엄마! "${art.titleEn}" 10번 읽고 녹음했어요!`,
-            files: [file]
-          });
-        } catch (e) {}
-      } else {
-        document.getElementById('download-rec-link').click();
-        alert('녹음 파일이 저장되었습니다! 저장된 파일을 카카오톡으로 엄마에게 보내주세요.');
+      if (round <= count) {
+        /* 이미 찍은 엄지척을 다시 누르면 그 회차부터 취소합니다. (실수 되돌리기) */
+        setThumbCount(art.id, round - 1);
+        renderThumb();
+        msg.textContent = '👍 ' + round + '회 체크를 풀었어요.';
+        return;
       }
+
+      setThumbCount(art.id, round);
+      renderThumb();
+      /* 클릭 핸들러에서 바로 공유해야 공유 창이 뜨므로 여기서 이어서 부릅니다. */
+      openThumbShare(round);
     }
 
     // ==================== 단어 · 독해 ====================
