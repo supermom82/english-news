@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="새아즈 news" />
-  <link rel="manifest" href="manifest.webmanifest?v=20261216m" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216m" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216m" />
+  <link rel="manifest" href="manifest.webmanifest?v=20261216q" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216q" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216q" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Jua&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
@@ -557,6 +557,23 @@
       margin-bottom: 16px;
     }
     .audio-el { display: block; width: 100%; height: 40px; margin: 0; color-scheme: light; }
+    .speech-player { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+    .speech-btn {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      border-radius: 12px;
+    }
+    .speech-btn.speaking { background: var(--ink); }
+    .speech-btn.speaking:hover { background: #34302c; }
+    .speech-status { font-size: 12px; font-weight: 600; color: var(--ink-sub); text-align: center; }
+    .speech-status:empty { display: none; }
 
     /* ===== View mode pills (한글지문 / 영어지문) ===== */
     .view-mode-row {
@@ -621,7 +638,6 @@
       color: var(--ink);
       letter-spacing: -0.01em;
       word-break: keep-all;
-      text-indent: 1em;         /* 문단이 바뀌면 첫 줄 한 칸 들여쓰기 */
     }
     .article-body-ko p:last-child { margin-bottom: 0; }
     @media (min-width: 640px) { .article-body-ko p { font-size: 18px; } }
@@ -720,6 +736,8 @@
       text-indent: 1em;         /* 문단이 바뀌면 첫 줄 한 칸 들여쓰기 */
     }
     @media (min-width: 640px) { .article-body-flow p { font-size: 20px; } }
+    .article-body-flow p + p { margin-top: 14px; }
+    .article-body-flow p:last-child { margin-bottom: 0; }
 
     /* ===== Literacy (한자어) grid ===== */
     .literacy-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
@@ -1167,6 +1185,11 @@
           <div id="mp3-player-wrapper" class="hidden">
             <audio id="week-audio-player" controls class="audio-el"></audio>
           </div>
+          <!-- 영어 지문 전체 듣기 (Web Speech API · en-US) -->
+          <div id="speech-player-wrapper" class="speech-player hidden">
+            <button type="button" id="btn-speak-article" class="btn btn-primary speech-btn" onclick="toggleArticleSpeech()" aria-pressed="false" aria-label="영어 지문 전체 듣기">🔊 영어 지문 듣기</button>
+            <span id="speech-status" class="speech-status" role="status" aria-live="polite"></span>
+          </div>
         </div>
 
         <!-- 보기 전환: 한글지문 ↔ 영어지문 (한자풀이는 '단어 · 독해' 탭으로 이동) -->
@@ -1393,93 +1416,120 @@
       {
         id: 'self-checkout',
         badge: '주제 01 · 경제/문화',
-        titleEn: 'We Tip a Self-Checkout Machine?',
-        titleKo: '무인 계산대에도 팁을 줘야 할까요?',
-        image: 'images/self-checkout.png?v=20261216m',
-        imageAlt: '밝은 가게 안에서 손님을 기다리는 무인 계산대와 탄산수 병, 카드 결제기',
-        audioUrl: './week2.mp3',
+        titleEn: 'Should We Tip a Machine?',
+        titleKo: '기계에도 팁을 줘야 할까요?',
+        image: 'images/self-checkout.png?v=20261216q',
+        imageAlt: '밝은 가게 안에서 손님을 기다리는 무인 계산대와 코카콜라 병, 카드 결제기',
+        // 뉴스 탭 '영어지문' — 문단 3개 (각 문단 첫 줄 들여쓰기)
+        englishParagraphs: [
+          'A shopper buying a bottle of Coca-Cola at a self-checkout machine in America saw a "Leave a 15% Tip?" screen. No worker helped, so the shopper felt surprised.',
+          'In America, people usually tip helpful workers at restaurants or cafes. However, many shoppers are unhappy because machines without any workers are also asking for tips.',
+          'Experts say a tip is a free choice, not a rule. Machines make shopping fast, so people are talking about whether a machine needs a tip.'
+        ],
+        // 문장별 낭독 대본·끊어 읽기·해석 (문단 1 = 1~2번, 문단 2 = 3~4번, 문단 3 = 5~6번)
         sentences: [
           {
-            en: 'At a U.S. airport, a customer tried to buy sparkling water at a self-checkout machine.',
-            ko: '미국 한 공항에서 한 손님이 무인 계산대에서 탄산수를 사려고 했다.',
+            en: 'A shopper buying a bottle of Coca-Cola at a self-checkout machine in America saw a "Leave a 15% Tip?" screen.',
+            ko: '미국에서 코카콜라 한 병을 사려던 한 손님이 무인 계산대에서 ‘15% 팁 남기기’ 화면을 보았습니다.',
             chunks: [
-              { t: 'At a U.S. airport,', r: 'm' },
-              { t: 'a customer', r: 's' },
-              { t: 'tried', r: 'v' },
-              { t: 'to buy sparkling water', r: 'o' },
-              { t: 'at a self-checkout machine.', r: 'm' }
+              { t: 'A shopper', r: 's' },
+              { t: 'buying a bottle of Coca-Cola', r: 'm' },
+              { t: 'at a self-checkout machine in America', r: 'm' },
+              { t: 'saw', r: 'v' },
+              { t: 'a "Leave a 15% Tip?" screen.', r: 'o' }
             ],
             grammar: [
-              { term: 'try to + 동사원형', en: 'tried to buy', desc: '"~하려고 해 보다(시도하다)"라는 뜻이에요. to 뒤에는 동사원형이 와요.' },
-              { term: '전치사구 꾸밈', en: 'At a U.S. airport', desc: '문장 맨 앞에서 "어디서 일어난 일인지"를 알려주는 꾸밈말(M)이에요.' }
+              { term: '현재분사 buying', en: 'A shopper buying a bottle of Coca-Cola', desc: '"코카콜라 한 병을 사려던 손님"처럼 buying이 앞의 A shopper를 꾸며 주는 꾸밈말이에요.' },
+              { term: 'a bottle of + 명사', en: 'a bottle of Coca-Cola', desc: '"코카콜라 한 병"이라는 뜻이에요. of 뒤에 담긴 내용물을 써요.' }
             ]
           },
           {
-            en: 'But the screen prompted the customer to leave a tip!',
-            ko: '그런데 화면이 손님에게 팁을 남기라고 안내한 것이다!',
+            en: 'No worker helped, so the shopper felt surprised.',
+            ko: '도와준 직원이 아무도 없어서 손님은 깜짝 놀랐습니다.',
             chunks: [
-              { t: 'But', r: 'm', b: false },
-              { t: 'the screen', r: 's' },
-              { t: 'prompted', r: 'v' },
-              { t: 'the customer', r: 'o' },
-              { t: 'to leave a tip!', r: 'c' }
+              { t: 'No worker', r: 's' },
+              { t: 'helped,', r: 'v' },
+              { t: 'so', r: 'm', b: false },
+              { t: 'the shopper', r: 's' },
+              { t: 'felt', r: 'v' },
+              { t: 'surprised.', r: 'c' }
             ],
             grammar: [
-              { term: 'prompt A to B', en: 'prompted the customer to leave', desc: '"A에게 B하라고 안내하다(재촉하다)"라는 뜻이에요. the customer가 A, to leave가 B예요.' },
-              { term: '목적격 보어', en: 'the customer + to leave a tip', desc: '목적어 the customer가 무엇을 하게 되었는지 to leave a tip(보어)이 보충해서 설명해 줘요.' }
+              { term: '접속사 so (그래서)', en: 'No worker helped, so ~', desc: '앞의 내용이 원인이 되어 "그래서 ~했다"라는 결과를 이어 줘요.' },
+              { term: '감각동사 felt + 형용사', en: 'felt surprised', desc: 'felt(느꼈다) 뒤에 형용사 surprised(놀란)가 와서 "놀란 기분이 들었다"라는 뜻이에요.' }
             ]
           },
           {
-            en: 'Tipping is common in the U.S. where customers often give extra money to workers for good service.',
-            ko: '미국에서는 좋은 서비스를 받으면 직원에게 돈을 더 주는 팁 문화가 흔하다.',
+            en: 'In America, people usually tip helpful workers at restaurants or cafes.',
+            ko: '미국에서는 보통 식당이나 카페에서 친절한 직원에게 팁을 줍니다.',
             chunks: [
-              { t: 'Tipping', r: 's' },
-              { t: 'is', r: 'v' },
-              { t: 'common', r: 'c' },
-              { t: 'in the U.S.', r: 'm' },
-              { t: 'where customers often give extra money to workers for good service.', r: 'm' }
+              { t: 'In America,', r: 'm' },
+              { t: 'people', r: 's' },
+              { t: 'usually', r: 'm' },
+              { t: 'tip', r: 'v' },
+              { t: 'helpful workers', r: 'o' },
+              { t: 'at restaurants or cafes.', r: 'm' }
             ],
             grammar: [
-              { term: '주격 보어', en: 'is common', desc: 'be동사(is) 뒤의 common(흔한)이 주어 Tipping을 보충해서 "팁은 흔하다"라고 설명해요.' },
-              { term: '관계부사 where', en: 'the U.S. where ~', desc: '"그곳에서 ~하는"이라는 뜻으로 앞의 the U.S.(미국)를 자세히 설명해 줘요.' }
+              { term: '부사 usually의 자리', en: 'people usually tip', desc: '"보통"이라는 뜻의 usually는 일반동사 tip 앞에 와요.' },
+              { term: 'tip이 동사로 쓰일 때', en: 'tip helpful workers', desc: '"~에게 팁을 주다"라는 뜻이에요. 명사 tip(팁)과 모양은 같지만 여기서는 동사로 쓰였어요.' }
             ]
           },
           {
-            en: 'But now, even stores without employees are asking customers for tips, leaving many frustrated.',
-            ko: '그런데 이제는 직원조차 없는 가게들이 손님에게 팁을 요구해 많은 사람들이 불만스러워하고 있다.',
+            en: 'However, many shoppers are unhappy because machines without any workers are also asking for tips.',
+            ko: '하지만 요즘은 사람 없는 기계까지 팁을 달라고 해 많은 손님들이 불만을 나타내고 있습니다.',
             chunks: [
-              { t: 'But now,', r: 'm' },
-              { t: 'even stores without employees', r: 's' },
-              { t: 'are asking', r: 'v' },
-              { t: 'customers', r: 'o' },
-              { t: 'for tips,', r: 'm' },
-              { t: 'leaving many frustrated.', r: 'm' }
+              { t: 'However,', r: 'm', b: false },
+              { t: 'many shoppers', r: 's' },
+              { t: 'are', r: 'v' },
+              { t: 'unhappy', r: 'c' },
+              { t: 'because', r: 'm', b: false },
+              { t: 'machines without any workers', r: 's' },
+              { t: 'are also asking', r: 'v' },
+              { t: 'for tips.', r: 'm' }
             ],
             grammar: [
-              { term: '분사구문 (~하면서, 그 결과)', en: 'leaving many frustrated', desc: '"많은 사람들을 당황스럽게 만들면서"처럼 앞의 내용이 낳은 결과를 뒤에 덧붙여 줘요.' },
-              { term: 'ask A for B', en: 'asking customers for tips', desc: '"A에게 B를 요구하다"라는 뜻이에요. customers가 A, tips가 B예요.' }
+              { term: '접속사 because (~때문에)', en: 'unhappy because ~', desc: '앞의 "불만스럽다"에 대한 이유를 because 뒤에 이어서 설명해요.' },
+              { term: 'ask for + 명사', en: 'are asking for tips', desc: '"팁을 달라고 요구하고 있다"라는 뜻이에요. 지금 일어나는 일이라 are asking(현재진행형)을 썼어요.' }
             ]
           },
           {
-            en: 'Experts say that tipping should be a choice, not an obligation, and that there is little reason to tip a robot or a machine.',
-            ko: '전문가들은 팁은 의무가 아니라 선택이어야 하며, 로봇이나 기계에 팁을 줄 이유는 거의 없다고 말한다.',
+            en: 'Experts say a tip is a free choice, not a rule.',
+            ko: '전문가들은 팁이 의무가 아니라 스스로 고르는 선택이라고 말합니다.',
             chunks: [
               { t: 'Experts', r: 's' },
               { t: 'say', r: 'v' },
-              { t: 'that tipping should be a choice, not an obligation,', r: 'o' },
-              { t: 'and that there is little reason to tip a robot or a machine.', r: 'o' }
+              { t: 'a tip is a free choice, not a rule.', r: 'o' }
             ],
             grammar: [
-              { term: '접속사 that (목적어 절)', en: 'say that ~', desc: 'say 뒤에 "~라는 것"을 이어 주는 that이에요. 문장 하나를 통째로 목적어 자리에 넣어 줘요.' },
-              { term: '조동사 should', en: 'should be a choice', desc: '"~해야 한다"는 뜻으로, 팁은 의무가 아니라 선택이어야 한다고 주장할 때 써요.' }
+              { term: '접속사 that이 숨은 목적어', en: 'say (that) a tip is ~', desc: 'say 뒤에 "~라는 것"을 이어 주는 that이 숨겨져 있어요. a tip is ~ 이하가 통째로 say의 목적어예요.' },
+              { term: 'not ~ (부정)', en: 'a free choice, not a rule', desc: '"규칙이 아니라 자유로운 선택"이라는 뜻으로, not 뒤에는 부정하는 말이 와요.' }
+            ]
+          },
+          {
+            en: 'Machines make shopping fast, so people are talking about whether a machine needs a tip.',
+            ko: '기계가 쇼핑을 편하게 해 주지만, 사람들은 기계에도 팁을 줘야 할지 이야기를 나누고 있습니다.',
+            chunks: [
+              { t: 'Machines', r: 's' },
+              { t: 'make', r: 'v' },
+              { t: 'shopping', r: 'o' },
+              { t: 'fast,', r: 'c' },
+              { t: 'so', r: 'm', b: false },
+              { t: 'people', r: 's' },
+              { t: 'are talking', r: 'v' },
+              { t: 'about whether a machine needs a tip.', r: 'm' }
+            ],
+            grammar: [
+              { term: 'make + 목적어 + 형용사', en: 'make shopping fast', desc: '"쇼핑을 빠르게 만들어 주다(쇼핑을 편하게 해 주다)"라는 뜻이에요. 목적어 shopping 뒤에 fast가 보충 설명을 해요.' },
+              { term: '접속사 whether (~인지 아닌지)', en: 'whether a machine needs a tip', desc: '"기계에도 팁이 필요한지 아닌지"처럼 두 가지 가능성을 생각하는 말이에요.' }
             ]
           }
         ],
-        // 한글 지문 (문해력 학습용 풍부한 한국어 기사)
+        // 한글 지문 (문해력 학습용 한국어 기사 · 문단 3개)
         koreanArticle: [
-          '미국의 한 공항에서 한 손님이 무인 계산대에서 탄산수를 사려다가 뜻밖의 화면을 마주했습니다. 물건값을 계산하는 화면이 손님에게 \'팁을 남기시겠습니까?\'라고 물은 것입니다. 직원이 없는 기계가 팁을 요구한 것이어서 손님은 어리둥절할 수밖에 없었습니다.',
-          '미국에서는 좋은 서비스를 받았을 때 직원에게 돈을 조금 더 주는 팁 문화가 오래전부터 자리 잡고 있습니다. 그러나 최근에는 직원이 없는 가게나 자동 기계까지 손님에게 팁을 요구하는 일이 늘어나면서, 많은 손님이 불편함과 불만을 느끼고 있습니다. 팁을 남기지 않으면 눈치가 보이고, 남기자니 서비스를 받은 일도 없어 억울하다는 것입니다.',
-          '전문가들은 팁은 법으로 정해진 의무가 아니라 손님이 스스로 결정하는 선택이어야 한다고 강조합니다. 또한 상대가 사람이 아닌 로봇이나 기계라면 팁을 줄 근거도 거의 없다고 지적합니다. 기술이 편리함을 가져왔더라도, 팁을 요구하는 방식까지 자동으로 따라오는 것이 옳은지는 사회가 함께 고민해야 할 문제입니다.'
+          '미국에서 코카콜라를 사려던 한 손님이 무인 계산대 화면에 뜬 ‘15% 팁 남기기’ 버튼을 보고 깜짝 놀랐습니다. 도와준 직원이 아무도 없었기 때문입니다.',
+          '미국에서는 식당이나 카페에서 친절한 직원에게 고마움의 표시로 팁을 줍니다. 하지만 요즘은 사람 없는 기계까지 팁을 달라고 해 많은 손님들이 불만을 나타내고 있습니다.',
+          '전문가들은 팁이 의무가 아니라 스스로 고르는 선택이라고 말합니다. 기계가 쇼핑을 편하게 해 주지만, 기계에도 팁을 줘야 할지는 함께 생각해 볼 문제입니다.'
         ],
         // 문해력점프: 한글 지문 속 핵심 한자어 단어장
         hanjaVocab: [
@@ -1496,10 +1546,22 @@
             example: '장바구니에 담은 물건값을 계산하고 카드로 결제했다.'
           },
           {
-            word: '문화',
-            hanja: '文化 (글월 문 · 될 화)',
-            meaning: '한 사회나 집단이 오랫동안 함께 지켜 온 생활 방식과 생각',
-            example: '우리나라에는 명절에 가족이 모여 음식을 나누는 문화가 있다.'
+            word: '표시',
+            hanja: '表示 (겉 표 · 보일 시)',
+            meaning: '생각이나 느낌을 겉으로 드러내 보임',
+            example: '친구는 고맙다는 표시로 작은 선물을 건넸다.'
+          },
+          {
+            word: '불만',
+            hanja: '不滿 (아니 불 · 찰 만)',
+            meaning: '마음에 들지 않아 만족스럽지 않은 느낌',
+            example: '기다리는 시간이 너무 길어서 승객들의 불만이 커졌다.'
+          },
+          {
+            word: '전문가',
+            hanja: '專門家 (오로지 전 · 문 문 · 집 가)',
+            meaning: '어떤 분야를 깊이 연구하고 잘 아는 사람',
+            example: '전문가는 충분히 쉬어야 건강에 좋다고 말했다.'
           },
           {
             word: '의무',
@@ -1514,45 +1576,34 @@
             example: '메뉴가 너무 많아서 무엇을 먹을지 선택하기 어려웠다.'
           },
           {
-            word: '요구',
-            hanja: '要求 (구할 요 · 구할 구)',
-            meaning: '상대에게 무엇을 해 달라고 청하거나 내놓으라고 함',
-            example: '손님들은 가게에 더 친절한 서비스를 요구했다.'
-          },
-          {
-            word: '불만',
-            hanja: '不滿 (아니 불 · 찰 만)',
-            meaning: '마음에 들지 않아 만족스럽지 않은 느낌',
-            example: '기다리는 시간이 너무 길어서 승객들의 불만이 커졌다.'
-          },
-          {
-            word: '근거',
-            hanja: '根據 (뿌리 근 · 의거할 거)',
-            meaning: '어떤 판단이나 주장을 뒷받침하는 까닭이나 자료',
-            example: '그 주장에는 믿을 만한 근거가 없어서 받아들이기 어려웠다.'
+            word: '문제',
+            hanja: '問題 (물을 문 · 제목 제)',
+            meaning: '어려워서 답이나 해결책을 생각해 봐야 하는 일',
+            example: '우리는 환경을 지키는 문제를 함께 이야기했다.'
           }
         ],
         vocab: [
-          { word: 'sparkling water', ipa: '/ˈspɑːrklɪŋ ˈwɔːtər/', meaning: '탄산수' },
-          { word: 'prompt', ipa: '/prɑːmpt/', meaning: '(하도록) 안내하다, 유도하다' },
+          { word: 'shopper', ipa: '/ˈʃɑːpər/', meaning: '쇼핑하는 사람, 손님' },
+          { word: 'self-checkout machine', ipa: '/ˌself ˈtʃekaʊt məˈʃiːn/', meaning: '무인 계산대' },
+          { word: 'screen', ipa: '/skriːn/', meaning: '화면' },
           { word: 'leave a tip', ipa: '/liːv ə tɪp/', meaning: '팁을 남기다' },
-          { word: 'tipping', ipa: '/ˈtɪpɪŋ/', meaning: '팁 주기, 팁 문화' },
-          { word: 'common', ipa: '/ˈkɑːmən/', meaning: '흔한, 일반적인' },
-          { word: 'extra', ipa: '/ˈekstrə/', meaning: '추가의, 여분의' },
-          { word: 'service', ipa: '/ˈsɜːrvɪs/', meaning: '서비스, 봉사' },
-          { word: 'employee', ipa: '/ɪmˈplɔɪiː/', meaning: '직원, 종업원' },
-          { word: 'frustrated', ipa: '/ˈfrʌstreɪtɪd/', meaning: '불만스러운, 답답해하는' },
-          { word: 'obligation', ipa: '/ˌɑːblɪˈɡeɪʃn/', meaning: '의무, 반드시 해야 하는 일' },
-          { word: 'machine', ipa: '/məˈʃiːn/', meaning: '기계, 자판기' }
+          { word: 'tip', ipa: '/tɪp/', meaning: '팁을 주다, 팁' },
+          { word: 'helpful', ipa: '/ˈhelpfl/', meaning: '친절한, 도움이 되는' },
+          { word: 'unhappy', ipa: '/ʌnˈhæpi/', meaning: '불만스러운, 기뻐하지 않는' },
+          { word: 'machine', ipa: '/məˈʃiːn/', meaning: '기계, 자판기' },
+          { word: 'expert', ipa: '/ˈekspɜːrt/', meaning: '전문가' },
+          { word: 'choice', ipa: '/tʃɔɪs/', meaning: '선택' },
+          { word: 'rule', ipa: '/ruːl/', meaning: '규칙' },
+          { word: 'fast', ipa: '/fæst/', meaning: '빠른, 빠르게' }
         ],
         // 버전 1: 영어 요약
-        summaryEnTemplate: 'At a U.S. airport, a customer tried to buy sparkling water at a self-[checkout] machine. But the screen asked for a [tip], even though there was no [employee] to serve the customer. Experts say tipping should be a [choice], not an [obligation], and there is little reason to tip a [robot] or a machine.',
-        summaryEnAnswers: ['checkout', 'tip', 'employee', 'choice', 'obligation', 'robot'],
+        summaryEnTemplate: 'At a self-checkout machine in America, a [shopper] saw a screen asking for a 15% [tip]. No worker helped, so the shopper felt [surprised]. In America, people usually tip helpful workers, but many shoppers are [unhappy] because machines without workers are asking for tips too. Experts say a tip is a free [choice], not a [rule], and people are talking about whether a machine needs a tip.',
+        summaryEnAnswers: ['shopper', 'tip', 'surprised', 'unhappy', 'choice', 'rule'],
         // 버전 2: 한글 요약
-        summaryKoTemplate: '미국의 한 공항에서 손님이 [무인] 계산대에서 탄산수를 사려다가 화면에서 팁을 남기라는 안내를 받았습니다. 직원이 없는 가게까지 팁을 [요구]하면서 많은 손님이 [불만]을 느끼고 있습니다. 전문가들은 팁이 [의무]가 아니라 선택이어야 하며, 기계에 팁을 줄 [근거]는 거의 없다고 말합니다.',
-        summaryKoAnswers: ['무인', '요구', '불만', '의무', '근거'],
+        summaryKoTemplate: '미국에서 코카콜라를 사려던 한 손님이 [무인] 계산대 화면에 뜬 팁 버튼을 보고 깜짝 놀랐습니다. 도와준 직원이 아무도 없었기 때문입니다. 미국에서는 보통 친절한 직원에게 고마움의 표시로 팁을 주지만, 사람 없는 기계까지 팁을 달라고 해 많은 손님이 [불만]을 나타내고 있습니다. [전문가]들은 팁이 [의무]가 아니라 스스로 고르는 [선택]이라고 말합니다. 기계가 쇼핑을 편하게 해 주지만, 기계에도 팁을 줘야 할지는 함께 생각해 볼 [문제]입니다.',
+        summaryKoAnswers: ['무인', '불만', '전문가', '의무', '선택', '문제'],
         debate: {
-          topic: '직원이 없는 무인 계산대나 기계가 손님에게 팁을 요구하는 것에 찬성하나요?',
+          topic: '직원이 없는 무인 계산대 같은 기계가 손님에게 팁을 요구하는 것에 찬성하나요?',
           agree: '찬성합니다. 손님이 원한다면 기계에도 팁을 남길 수 있게 선택권을 주는 것은 나쁘지 않습니다. 줄을 오래 서지 않고 빠르게 계산할 수 있었던 것에 대한 고마움을 표현하는 방법이 될 수 있습니다.',
           disagree: '반대합니다. 기계는 사람처럼 친절하게 도와준 것이 아니므로 팁을 줄 이유가 없습니다. 직원도 없는 가게에서까지 팁을 요구하면 손님은 부담을 느끼고 물건값이 더 비싸진 것처럼 느낄 수 있습니다.'
         }
@@ -1634,6 +1685,19 @@
 
     function escapeRegExp(str) {
       return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    /* 인라인 onclick="speakFallback('...')" 안에 문장을 넣을 때
+       작은따옴표(JS 문자열)와 큰따옴표(HTML 속성) 모두 안전하게 처리합니다. */
+    function jsSingleQuoteAttr(text) {
+      return escapeHtml(String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
+    }
+
+    /* 뉴스 탭 영어지문 문단 목록 (englishParagraphs가 없으면 문장을 이어 붙여 한 문단으로) */
+    function getEnglishParagraphs(art) {
+      if (art && Array.isArray(art.englishParagraphs) && art.englishParagraphs.length) return art.englishParagraphs;
+      const joined = (art && art.sentences ? art.sentences.map(s => s.en).join(' ') : '');
+      return joined ? [joined] : [];
     }
 
     function renderWeekSelector() {
@@ -1789,17 +1853,29 @@
         }
       }
 
+      // 듣기 영역: 녹음 파일(audioUrl)이 있으면 MP3 플레이어, 없으면 영어 지문 전체 듣기(Web Speech API)
+      stopArticleSpeech();
       const mp3Wrap = document.getElementById('mp3-player-wrapper');
+      const speechWrap = document.getElementById('speech-player-wrapper');
       const player = document.getElementById('week-audio-player');
       const audioCard = document.getElementById('audio-card');
+      const hasSpeechText = getEnglishParagraphs(art).some(p => String(p || '').trim());
       if (art.audioUrl) {
         if (audioCard) audioCard.classList.remove('hidden');
         mp3Wrap.classList.remove('hidden');
+        if (speechWrap) speechWrap.classList.add('hidden');
         player.src = art.audioUrl;
       } else {
-        if (audioCard) audioCard.classList.add('hidden');
         mp3Wrap.classList.add('hidden');
-        player.src = '';
+        try { player.pause(); } catch (e) {}
+        player.removeAttribute('src');
+        if (hasSpeechText) {
+          if (audioCard) audioCard.classList.remove('hidden');
+          if (speechWrap) speechWrap.classList.remove('hidden');
+        } else {
+          if (audioCard) audioCard.classList.add('hidden');
+          if (speechWrap) speechWrap.classList.add('hidden');
+        }
       }
 
       updateViewModeButtons();
@@ -1850,16 +1926,17 @@
         return;
       }
 
-      // 2) 영어원문
+      // 2) 영어원문 — 문단별로 나누어 보여 주기 (문단 첫 줄 들여쓰기)
       if (articleViewMode === 'en') {
+        const enParas = getEnglishParagraphs(art);
         area.innerHTML = `
           <div class="card">
             <div class="article-card-head">
               <span class="article-card-label en">📄 ENGLISH ORIGINAL</span>
-              <span class="article-card-hint">음성을 듣고 눈으로 따라 읽어보세요.</span>
+              <span class="article-card-hint">‘영어 지문 듣기’ 버튼을 누르고 눈으로 따라 읽어보세요.</span>
             </div>
             <div class="article-body-flow font-en">
-              <p>${escapeHtml(art.sentences.map(s => s.en).join(' '))}</p>
+              ${enParas.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
             </div>
           </div>
         `;
@@ -1993,6 +2070,7 @@
 
     function speakFallback(text) {
       if (!('speechSynthesis' in window)) return;
+      stopArticleSpeech();
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-US';
@@ -2000,8 +2078,87 @@
       window.speechSynthesis.speak(u);
     }
 
+    // ==================== 뉴스 탭: 영어 지문 전체 듣기 (Web Speech API · en-US) ====================
+    //   옛 지문 녹음(week2.mp3) 대신, 지금 화면의 3문단 영어 지문을 그대로 읽어 줍니다.
+    //   버튼을 한 번 누르면 문단 1→2→3 순서로 읽고, 읽는 중에 다시 누르면 멈춥니다.
+    let articleSpeechRun = 0;
+    let articleSpeechOn = false;
+
+    function pickEnglishVoice() {
+      try {
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+        const norm = v => String(v.lang || '').replace('_', '-').toLowerCase();
+        const us = voices.filter(v => norm(v) === 'en-us');
+        if (us.length) {
+          return us.find(v => /samantha|google us english|aria|jenny|natural|premium|enhanced/i.test(v.name || '')) || us[0];
+        }
+        return voices.find(v => norm(v).indexOf('en') === 0) || null;
+      } catch (e) { return null; }
+    }
+
+    function setArticleSpeechUi(on) {
+      articleSpeechOn = !!on;
+      const btn = document.getElementById('btn-speak-article');
+      const status = document.getElementById('speech-status');
+      if (btn) {
+        btn.textContent = on ? '⏹ 듣기 정지' : '🔊 영어 지문 듣기';
+        btn.classList.toggle('speaking', !!on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.setAttribute('aria-label', on ? '영어 지문 듣기 정지' : '영어 지문 전체 듣기');
+      }
+      if (status) status.textContent = on ? '영어 지문을 읽어 주고 있어요.' : '';
+    }
+
+    function stopArticleSpeech() {
+      articleSpeechRun++;
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      setArticleSpeechUi(false);
+    }
+
+    function toggleArticleSpeech() {
+      if (articleSpeechOn) { stopArticleSpeech(); return; }
+      const art = articles[currentWeekIdx];
+      const paragraphs = getEnglishParagraphs(art).map(p => String(p || '').trim()).filter(Boolean);
+      if (!paragraphs.length) return;
+      const status = document.getElementById('speech-status');
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        if (status) status.textContent = '이 브라우저에서는 듣기 기능을 쓸 수 없어요.';
+        return;
+      }
+      const synth = window.speechSynthesis;
+      const run = ++articleSpeechRun;
+      try {
+        if (synth.speaking || synth.pending) synth.cancel();
+        const voice = pickEnglishVoice();
+        setArticleSpeechUi(true);
+        if (status) status.textContent = '영어 지문을 읽어 주고 있어요.';
+        paragraphs.forEach((text, i) => {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = 0.9;
+          u.pitch = 1;
+          if (voice) u.voice = voice;
+          if (i === paragraphs.length - 1) {
+            u.onend = function () { if (run === articleSpeechRun) setArticleSpeechUi(false); };
+          }
+          u.onerror = function (e) {
+            if (run !== articleSpeechRun) return;
+            if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
+            setArticleSpeechUi(false);
+            const st = document.getElementById('speech-status');
+            if (st) st.textContent = '듣기를 재생하지 못했어요. 다시 눌러 주세요.';
+          };
+          synth.speak(u);
+        });
+      } catch (e) {
+        setArticleSpeechUi(false);
+        if (status) status.textContent = '듣기를 재생하지 못했어요. 다시 눌러 주세요.';
+      }
+    }
+
     function stopAllAudio() {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      stopArticleSpeech();
       const p = document.getElementById('week-audio-player');
       if (p) p.pause();
     }
@@ -2047,7 +2204,7 @@
 
       /* 낭독 대본 — 문장을 톡 누르면 원어민 발음이 재생됩니다. */
       document.getElementById('recite-reading-script').innerHTML = art.sentences.map(s =>
-        `<p onclick="speakFallback('${s.en.replace(/'/g, "\\'")}')">${escapeHtml(s.en)}</p>`
+        `<p onclick="speakFallback('${jsSingleQuoteAttr(s.en)}')">${escapeHtml(s.en)}</p>`
       ).join('');
 
       const count = thumbCount(art.id);
@@ -2163,7 +2320,7 @@
       const art = articles[currentWeekIdx];
 
       document.getElementById('vocab-grid').innerHTML = art.vocab.map(v => `
-        <div onclick="speakFallback('${v.word.replace(/'/g, "\\'")}')" class="vocab-card">
+        <div onclick="speakFallback('${jsSingleQuoteAttr(v.word)}')" class="vocab-card">
           <div>
             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
               <span class="font-en vocab-word">${escapeHtml(v.word)}</span>
@@ -2181,7 +2338,7 @@
             <p class="sent-en font-en">
               <span class="sent-num">${idx + 1}</span><span class="sent-plain">${escapeHtml(s.en)}</span><span class="sent-annot">${renderChunkedEn(s)}</span>
             </p>
-            <button onclick="speakFallback('${s.en.replace(/'/g, "\\'")}')" class="sent-sound" aria-label="발음 듣기">🔊</button>
+            <button onclick="speakFallback('${jsSingleQuoteAttr(s.en)}')" class="sent-sound" aria-label="발음 듣기">🔊</button>
           </div>
           <p class="sent-ko bilingual-trans ${hideTranslations ? 'blur-sm' : ''}">${escapeHtml(s.ko)}</p>
           ${renderGrammarBox(s)}
