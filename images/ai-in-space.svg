@@ -1,0 +1,309 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="sky" x1="0.1" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#1F2745"/>
+      <stop offset="0.38" stop-color="#333C5E"/>
+      <stop offset="0.66" stop-color="#5C5273"/>
+      <stop offset="0.86" stop-color="#A5726A"/>
+      <stop offset="1" stop-color="#D99A70"/>
+    </linearGradient>
+    <radialGradient id="horizonGlow" cx="0.5" cy="1" r="0.9">
+      <stop offset="0" stop-color="#FFD3A6" stop-opacity="0.5"/>
+      <stop offset="0.5" stop-color="#EBA277" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#EBA277" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ocean" cx="0.4" cy="0.02" r="1.05">
+      <stop offset="0" stop-color="#B7DFEA"/>
+      <stop offset="0.38" stop-color="#83BBD2"/>
+      <stop offset="0.74" stop-color="#5895B7"/>
+      <stop offset="1" stop-color="#3C7395"/>
+    </radialGradient>
+    <linearGradient id="atmo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE8C9" stop-opacity="0.95"/>
+      <stop offset="0.30" stop-color="#FBCB9F" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#FBCB9F" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0.1" y2="1">
+      <stop offset="0" stop-color="#F8C39E"/>
+      <stop offset="1" stop-color="#E68B60"/>
+    </linearGradient>
+    <linearGradient id="beamA" x1="0.2" y1="0" x2="0.45" y2="1">
+      <stop offset="0" stop-color="#FFE6BF" stop-opacity="1"/>
+      <stop offset="0.45" stop-color="#F8B081" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#F8B081" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beamB" x1="0.8" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#FFEFD4" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#F09A6E" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#FFFDF8"/>
+      <stop offset="1" stop-color="#F0E4D2"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="soft4" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="soft2" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <clipPath id="earthClip">
+      <circle cx="640" cy="1720" r="1240"/>
+    </clipPath>
+  </defs>
+
+  <!-- 밤하늘 -->
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <rect width="1280" height="720" fill="url(#horizonGlow)"/>
+
+  <!-- 별 -->
+  <g fill="#FFF6E2">
+    <g opacity="0.92">
+      <circle cx="138" cy="78" r="2.3"/>
+      <circle cx="308" cy="46" r="1.7"/>
+      <circle cx="466" cy="104" r="1.4"/>
+      <circle cx="738" cy="52" r="2"/>
+      <circle cx="900" cy="110" r="1.6"/>
+      <circle cx="1146" cy="188" r="2.2"/>
+      <circle cx="1230" cy="66" r="1.5"/>
+      <circle cx="212" cy="208" r="1.6"/>
+      <circle cx="1014" cy="42" r="1.8"/>
+      <circle cx="598" cy="34" r="1.4"/>
+      <circle cx="1226" cy="316" r="1.6"/>
+      <circle cx="82" cy="318" r="1.5"/>
+    </g>
+    <g opacity="0.42">
+      <circle cx="66" cy="146" r="1.3"/>
+      <circle cx="244" cy="142" r="1.2"/>
+      <circle cx="388" cy="214" r="1.3"/>
+      <circle cx="534" cy="60" r="1.2"/>
+      <circle cx="666" cy="132" r="1.3"/>
+      <circle cx="810" cy="184" r="1.2"/>
+      <circle cx="958" cy="58" r="1.3"/>
+      <circle cx="1082" cy="256" r="1.2"/>
+      <circle cx="1172" cy="112" r="1.3"/>
+      <circle cx="1098" cy="366" r="1.2"/>
+      <circle cx="182" cy="386" r="1.2"/>
+      <circle cx="884" cy="286" r="1.1"/>
+      <circle cx="326" cy="300" r="1.1"/>
+      <circle cx="742" cy="240" r="1.1"/>
+    </g>
+  </g>
+
+  <!-- 반짝이 별 -->
+  <g fill="#FFF1D6">
+    <g opacity="0.95">
+      <path d="M1014 96 l5.4 12.6 L1032 114 l-12.6 5.4 L1014 132 l-5.4 -12.6 L996 114 l12.6 -5.4 z"/>
+      <path d="M190 118 l3.6 8.4 L202 130 l-8.4 3.6 L190 142 l-3.6 -8.4 L178 130 l8.4 -3.6 z"/>
+    </g>
+    <path opacity="0.6" d="M842 84 l2.8 6.6 L852 93 l-6.6 2.8 L842 102 l-2.8 -6.6 L832 93 l6.6 -2.8 z"/>
+    <path opacity="0.5" d="M1120 372 l2.6 6 L1129 380 l-6 2.6 L1120 388 l-2.6 -6 L1111 380 l6 -2.6 z"/>
+  </g>
+
+  <!-- 달 -->
+  <g>
+    <circle cx="1096" cy="184" r="42" fill="#FFF0D2" opacity="0.20" filter="url(#soft)"/>
+    <circle cx="1096" cy="184" r="25" fill="#FDF1D4"/>
+    <circle cx="1086" cy="176" r="4" fill="#EFDCB2" opacity="0.75"/>
+    <circle cx="1104" cy="192" r="2.8" fill="#EFDCB2" opacity="0.65"/>
+    <circle cx="1098" cy="170" r="2" fill="#EFDCB2" opacity="0.55"/>
+  </g>
+
+  <!-- 지구 -->
+  <circle cx="640" cy="1720" r="1240" fill="url(#ocean)"/>
+  <g clip-path="url(#earthClip)">
+    <!-- 얕은 바다 (대륙 주변 옅은 물빛) -->
+    <g fill="none" stroke="#A6D8D0" stroke-opacity="0.45" stroke-linejoin="round">
+      <path d="M214 606 C 226 566, 268 538, 322 528 C 366 520, 404 530, 430 512 C 452 496, 492 496, 512 514 C 534 534, 522 560, 496 574 C 468 590, 470 610, 486 626 C 508 648, 486 672, 446 680 C 402 688, 344 676, 302 656 C 258 636, 200 636, 214 606 Z" stroke-width="16"/>
+      <path d="M690 560 C 704 526, 748 502, 796 498 C 838 494, 872 508, 892 528 C 912 548, 902 570, 872 580 C 838 592, 800 586, 776 596 C 748 608, 706 600, 692 582 C 684 572, 684 568, 690 560 Z" stroke-width="14"/>
+      <path d="M1006 690 C 1020 656, 1064 634, 1112 636 C 1152 638, 1184 656, 1190 678 C 1196 702, 1160 718, 1110 718 C 1062 718, 1008 714, 1006 690 Z" stroke-width="14"/>
+    </g>
+
+    <!-- 대륙 (크림) -->
+    <g fill="#F2E3C0">
+      <path d="M214 606 C 226 566, 268 538, 322 528 C 366 520, 404 530, 430 512 C 452 496, 492 496, 512 514 C 534 534, 522 560, 496 574 C 468 590, 470 610, 486 626 C 508 648, 486 672, 446 680 C 402 688, 344 676, 302 656 C 258 636, 200 636, 214 606 Z"/>
+      <path d="M690 560 C 704 526, 748 502, 796 498 C 838 494, 872 508, 892 528 C 912 548, 902 570, 872 580 C 838 592, 800 586, 776 596 C 748 608, 706 600, 692 582 C 684 572, 684 568, 690 560 Z"/>
+      <path d="M1006 690 C 1020 656, 1064 634, 1112 636 C 1152 638, 1184 656, 1190 678 C 1196 702, 1160 718, 1110 718 C 1062 718, 1008 714, 1006 690 Z"/>
+      <path d="M560 640 C 566 626, 588 620, 604 626 C 618 632, 618 646, 606 654 C 592 664, 566 656, 560 648 C 557 644, 558 643, 560 640 Z"/>
+      <path d="M846 656 C 852 644, 870 640, 882 646 C 892 651, 890 662, 880 668 C 868 674, 850 668, 846 660 C 844 657, 845 658, 846 656 Z"/>
+      <path d="M596 700 C 602 690, 618 686, 628 691 C 636 695, 634 704, 626 709 C 616 714, 600 708, 596 703 C 595 701, 595 701, 596 700 Z"/>
+    </g>
+
+    <!-- 사막 · 건조 지대 -->
+    <g fill="#E3C998" opacity="0.9">
+      <path d="M282 596 C 304 566, 348 548, 386 552 C 414 555, 424 572, 404 586 C 376 606, 322 610, 296 604 C 282 601, 276 601, 282 596 Z"/>
+      <path d="M742 546 C 764 528, 802 520, 830 526 C 852 531, 856 544, 836 554 C 810 566, 768 562, 748 554 C 738 550, 738 549, 742 546 Z"/>
+      <path d="M1046 686 C 1062 666, 1092 658, 1114 662 C 1130 665, 1130 676, 1112 684 C 1090 694, 1056 692, 1046 688 Z"/>
+    </g>
+
+    <!-- 숲 · 들판 -->
+    <g fill="#AFCF90" opacity="0.92">
+      <path d="M330 636 C 352 618, 394 612, 420 620 C 440 626, 442 640, 422 650 C 396 662, 350 658, 332 648 C 322 643, 324 641, 330 636 Z"/>
+      <path d="M780 588 C 800 576, 836 572, 854 579 C 868 585, 866 596, 848 603 C 826 612, 790 606, 780 598 C 775 594, 776 591, 780 588 Z"/>
+      <path d="M1084 700 C 1098 690, 1126 687, 1140 692 C 1150 696, 1148 704, 1132 709 C 1112 715, 1084 708, 1084 702 Z"/>
+      <path d="M600 630 C 610 624, 626 622, 634 627 C 641 631, 638 638, 628 641 C 616 645, 602 640, 600 634 Z"/>
+    </g>
+
+    <!-- 해안선 -->
+    <g fill="none" stroke="#E8D2A4" stroke-width="3.2" stroke-opacity="0.75" stroke-linejoin="round">
+      <path d="M214 606 C 226 566, 268 538, 322 528 C 366 520, 404 530, 430 512 C 452 496, 492 496, 512 514 C 534 534, 522 560, 496 574 C 468 590, 470 610, 486 626 C 508 648, 486 672, 446 680 C 402 688, 344 676, 302 656 C 258 636, 200 636, 214 606 Z"/>
+      <path d="M690 560 C 704 526, 748 502, 796 498 C 838 494, 872 508, 892 528 C 912 548, 902 570, 872 580 C 838 592, 800 586, 776 596 C 748 608, 706 600, 692 582 C 684 572, 684 568, 690 560 Z"/>
+    </g>
+
+    <!-- 구름 -->
+    <g fill="#FFFFFF">
+      <g opacity="0.72">
+        <ellipse cx="356" cy="502" rx="96" ry="12"/>
+        <ellipse cx="392" cy="495" rx="48" ry="9"/>
+        <ellipse cx="316" cy="508" rx="40" ry="8"/>
+      </g>
+      <g opacity="0.62">
+        <ellipse cx="812" cy="468" rx="88" ry="11"/>
+        <ellipse cx="846" cy="461" rx="40" ry="8"/>
+      </g>
+      <g opacity="0.55">
+        <ellipse cx="196" cy="646" rx="112" ry="15"/>
+        <ellipse cx="240" cy="638" rx="56" ry="11"/>
+      </g>
+      <g opacity="0.5">
+        <ellipse cx="1036" cy="706" rx="124" ry="17"/>
+        <ellipse cx="1080" cy="697" rx="58" ry="12"/>
+      </g>
+      <g opacity="0.55">
+        <ellipse cx="648" cy="662" rx="102" ry="13"/>
+        <ellipse cx="682" cy="654" rx="44" ry="10"/>
+      </g>
+    </g>
+
+    <!-- 빛과 그늘 -->
+    <ellipse cx="470" cy="482" rx="380" ry="110" fill="#FFFFFF" opacity="0.16" filter="url(#soft)"/>
+    <ellipse cx="1150" cy="640" rx="260" ry="150" fill="#2E5F7E" opacity="0.16" filter="url(#soft)"/>
+    <ellipse cx="120" cy="700" rx="220" ry="120" fill="#2E5F7E" opacity="0.10" filter="url(#soft)"/>
+  </g>
+
+  <!-- 대기 글로우 -->
+  <g clip-path="url(#earthClip)">
+    <circle cx="640" cy="1720" r="1240" fill="none" stroke="url(#atmo)" stroke-width="52"/>
+  </g>
+  <circle cx="640" cy="1720" r="1264" fill="none" stroke="#FFDCAE" stroke-opacity="0.26" stroke-width="14" filter="url(#soft4)"/>
+
+  <!-- 궤도 -->
+  <g opacity="0.4">
+    <ellipse cx="618" cy="366" rx="560" ry="152" fill="none" stroke="#F8D2AC" stroke-width="2.4" stroke-dasharray="3 14" stroke-linecap="round" transform="rotate(-10 618 366)"/>
+  </g>
+
+  <!-- 데이터 빛줄기 -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M462 352 C 472 414, 492 450, 534 484" stroke="url(#beamA)" stroke-width="22" opacity="0.4" filter="url(#soft4)"/>
+    <path d="M462 352 C 472 414, 492 450, 534 484" stroke="url(#beamA)" stroke-width="9"/>
+    <path d="M462 352 C 472 414, 492 450, 534 484" stroke="#FFF3DC" stroke-width="3" opacity="0.85"/>
+    <path d="M508 346 C 532 408, 572 448, 646 480" stroke="url(#beamB)" stroke-width="18" opacity="0.35" filter="url(#soft4)"/>
+    <path d="M508 346 C 532 408, 572 448, 646 480" stroke="url(#beamB)" stroke-width="6"/>
+    <path d="M508 346 C 532 408, 572 448, 646 480" stroke="#FFF6E4" stroke-width="2" opacity="0.7"/>
+    <path d="M414 332 C 396 392, 400 440, 434 482" stroke="url(#beamA)" stroke-width="3.4" opacity="0.75"/>
+  </g>
+
+  <!-- 흐르는 데이터 입자 -->
+  <g fill="#FFF1D8">
+    <circle cx="484" cy="400" r="5" opacity="0.95"/>
+    <circle cx="502" cy="440" r="3.8" opacity="0.85"/>
+    <circle cx="524" cy="472" r="3" opacity="0.7"/>
+    <circle cx="566" cy="414" r="3.4" opacity="0.8"/>
+    <circle cx="612" cy="456" r="2.8" opacity="0.7"/>
+    <circle cx="424" cy="434" r="2.8" opacity="0.6"/>
+    <circle cx="486" cy="466" r="2.4" opacity="0.55"/>
+  </g>
+  <g fill="#FBD9A9" opacity="0.8">
+    <rect x="570" y="386" width="11" height="11" rx="2.5" transform="rotate(14 575 391)"/>
+    <rect x="442" y="404" width="9" height="9" rx="2" transform="rotate(-12 446 408)"/>
+    <rect x="536" y="498" width="8" height="8" rx="2" transform="rotate(8 540 502)"/>
+    <rect x="620" y="418" width="7" height="7" rx="2" transform="rotate(-8 623 421)"/>
+  </g>
+
+  <!-- 인공위성 -->
+  <g transform="translate(430 268) rotate(-13)">
+    <!-- 안테나 -->
+    <g>
+      <path d="M0 -78 L0 -46" stroke="#E6DFD5" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="0" cy="-84" r="11" fill="#F7BE9A" opacity="0.5" filter="url(#soft2)"/>
+      <circle cx="0" cy="-84" r="5.6" fill="#D95D39"/>
+      <path d="M60 -52 q 28 -4 40 -26" stroke="#E6DFD5" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M98 -72 a 26 26 0 0 1 14 22" stroke="#F2E7D6" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <path d="M100 -62 a 15 15 0 0 1 8 13" stroke="#E0D4C2" stroke-width="4" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- 왼쪽 태양광 패널 -->
+    <g>
+      <rect x="-234" y="-30" width="40" height="60" rx="8" fill="#E6DFD5"/>
+      <rect x="-206" y="-36" width="152" height="72" rx="11" fill="url(#panel)" stroke="#FBE3CE" stroke-width="3"/>
+      <g stroke="#C97A52" stroke-opacity="0.4" stroke-width="2.4">
+        <path d="M-168 -34 L-168 34"/>
+        <path d="M-130 -34 L-130 34"/>
+        <path d="M-206 0 L-54 0"/>
+      </g>
+    </g>
+
+    <!-- 오른쪽 태양광 패널 -->
+    <g>
+      <rect x="54" y="-30" width="40" height="60" rx="8" fill="#E6DFD5"/>
+      <rect x="54" y="-36" width="152" height="72" rx="11" fill="url(#panel)" stroke="#FBE3CE" stroke-width="3"/>
+      <g stroke="#C97A52" stroke-opacity="0.4" stroke-width="2.4">
+        <path d="M92 -34 L92 34"/>
+        <path d="M130 -34 L130 34"/>
+        <path d="M54 0 L206 0"/>
+      </g>
+    </g>
+
+    <!-- 몸통 -->
+    <rect x="-66" y="-60" width="132" height="122" rx="26" fill="url(#body)" stroke="#DFD5C6" stroke-width="3"/>
+    <rect x="-54" y="-72" width="108" height="16" rx="8" fill="#F2E7D6"/>
+
+    <!-- 화면 (얼굴) -->
+    <rect x="-47" y="-47" width="94" height="72" rx="17" fill="#2B2B31"/>
+    <rect x="-39" y="-40" width="78" height="58" rx="12" fill="#FBF3E6"/>
+    <g fill="#2B2B31">
+      <circle cx="-17" cy="-16" r="5.8"/>
+      <circle cx="17" cy="-16" r="5.8"/>
+    </g>
+    <g fill="#FFFFFF" opacity="0.92">
+      <circle cx="-18.8" cy="-18.2" r="1.8"/>
+      <circle cx="15.2" cy="-18.2" r="1.8"/>
+    </g>
+    <g fill="#F2A583" opacity="0.85">
+      <circle cx="-31" cy="-3" r="5.2"/>
+      <circle cx="31" cy="-3" r="5.2"/>
+    </g>
+    <path d="M-10 1 q 10 9 20 0" stroke="#2B2B31" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+
+    <!-- 몸통 아래 칩 -->
+    <g fill="#E9926A">
+      <rect x="-30" y="35" width="16" height="11" rx="3.5"/>
+      <rect x="-8" y="35" width="16" height="11" rx="3.5" opacity="0.72"/>
+      <rect x="14" y="35" width="16" height="11" rx="3.5" opacity="0.5"/>
+    </g>
+    <circle cx="46" cy="41" r="3.8" fill="#D95D39"/>
+    <rect x="-64" y="54" width="20" height="6" rx="3" fill="#E6DFD5"/>
+    <rect x="44" y="54" width="20" height="6" rx="3" fill="#E6DFD5"/>
+  </g>
+
+  <!-- 작은 동행 위성 -->
+  <g transform="translate(958 142) rotate(12)">
+    <rect x="-34" y="-16" width="18" height="32" rx="5" fill="url(#panel)" stroke="#FBE3CE" stroke-width="2"/>
+    <rect x="16" y="-16" width="18" height="32" rx="5" fill="url(#panel)" stroke="#FBE3CE" stroke-width="2"/>
+    <rect x="-18" y="-22" width="36" height="44" rx="12" fill="url(#body)" stroke="#DFD5C6" stroke-width="2.4"/>
+    <rect x="-11" y="-14" width="22" height="18" rx="6" fill="#2B2B31"/>
+    <circle cx="-4.4" cy="-6" r="1.9" fill="#FFF6E2"/>
+    <circle cx="4.4" cy="-6" r="1.9" fill="#FFF6E2"/>
+    <path d="M0 -24 L0 -34" stroke="#E6DFD5" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="0" cy="-37" r="3.4" fill="#D95D39"/>
+  </g>
+
+  <!-- 종이 질감 -->
+  <rect width="1280" height="720" filter="url(#grain)" opacity="0.05" style="mix-blend-mode:multiply"/>
+</svg>

@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="새아즈 news" />
-  <link rel="manifest" href="manifest.webmanifest?v=20261216k" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216k" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216k" />
+  <link rel="manifest" href="manifest.webmanifest?v=20261216l" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216l" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216l" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Jua&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
@@ -85,8 +85,8 @@
       margin: 0;
       font-family: 'Jua', 'Noto Sans KR', sans-serif;
       font-weight: 400;
-      font-size: 21px;
-      letter-spacing: -0.01em;
+      font-size: 18.5px;
+      letter-spacing: -0.02em;
       color: var(--ink);
       line-height: 1.25;
     }
@@ -118,16 +118,16 @@
     .home-add-btn:active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     html.standalone .home-add-btn { display: none !important; }
 
-    /* 좁은 폰(390px 안팎)에서 제목이 두 줄로 깨지지 않게 조금 줄임 */
+    /* 좁은 폰(390px 안팎)에서 제목이 두 줄로 깨지지 않고 📲 홈 추가 버튼과 나란히 앉게 줄임 */
     @media (max-width: 430px) {
-      .brand h1 { font-size: 20px; }
+      .brand h1 { font-size: 17px; }
     }
     @media (max-width: 375px) {
-      .brand h1 { font-size: 18px; }
+      .brand h1 { font-size: 16px; }
     }
     @media (max-width: 344px) {
-      .brand h1 { font-size: 17px; }
-      .brand-icon { width: 34px; height: 34px; font-size: 17px; }
+      .brand h1 { font-size: 15px; }
+      .brand-icon { width: 32px; height: 32px; font-size: 16px; }
     }
 
     /* ===== 홈 화면 추가 안내 모달 ===== */
@@ -530,7 +530,24 @@
       letter-spacing: -0.01em;
     }
     @media (min-width: 640px) { .article-title-en { font-size: 27px; line-height: 1.36; } }
-    .article-title-ko { margin: 6px 0 18px; font-size: 14px; font-weight: 700; color: var(--ink-sub); line-height: 1.5; }
+    .article-title-ko { margin: 6px 0 12px; font-size: 14px; font-weight: 700; color: var(--ink-sub); line-height: 1.5; }
+
+    /* 뉴스 그림 (채안즈 뉴스와 같은 16:9 · 둥근 모서리) */
+    .article-figure {
+      margin: 16px 0 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-muted);
+      line-height: 0;
+    }
+    .article-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
 
     .audio-card {
       background: var(--surface-muted);
@@ -1137,6 +1154,11 @@
         <h2 id="article-title-en" class="article-title-en"></h2>
         <p id="article-title-ko" class="article-title-ko"></p>
 
+        <!-- 뉴스 주제 그림 -->
+        <figure id="article-figure" class="article-figure hidden">
+          <img id="article-image" src="" alt="" width="1280" height="720" decoding="async" />
+        </figure>
+
         <!-- 원어민 MP3 오디오 플레이어 -->
         <div class="audio-card" id="audio-card">
           <div id="mp3-player-wrapper" class="hidden">
@@ -1369,6 +1391,8 @@
         badge: '주제 01 · 우주/기술',
         titleEn: 'AI in Space: A Battle for the Future',
         titleKo: '우주 속의 인공지능: 미래를 향한 경쟁',
+        image: 'images/ai-in-space.svg?v=20261216l',
+        imageAlt: '지구 위 우주 궤도를 도는 인공지능 인공위성과 지구로 흐르는 데이터 빛줄기',
         audioUrl: './week1.mp3',
         sentences: [
           {
@@ -1516,6 +1540,8 @@
         badge: '주제 02 · 경제/문화',
         titleEn: 'We Tip a Self-Checkout Machine?',
         titleKo: '무인 계산대에도 팁을 줘야 할까요?',
+        image: 'images/self-checkout.png?v=20261216l',
+        imageAlt: '밝은 가게 안에서 손님을 기다리는 무인 계산대와 탄산수 병, 카드 결제기',
         audioUrl: './week2.mp3',
         sentences: [
           {
@@ -1854,6 +1880,21 @@
       document.getElementById('article-badge').textContent = art.badge;
       document.getElementById('article-title-en').textContent = art.titleEn;
       document.getElementById('article-title-ko').textContent = art.titleKo;
+
+      // 뉴스 주제 그림 (없는 주제는 그림 영역을 숨김)
+      const fig = document.getElementById('article-figure');
+      const figImg = document.getElementById('article-image');
+      if (fig && figImg) {
+        if (art.image) {
+          figImg.src = art.image;
+          figImg.alt = art.imageAlt || '';
+          fig.classList.remove('hidden');
+        } else {
+          figImg.removeAttribute('src');
+          figImg.alt = '';
+          fig.classList.add('hidden');
+        }
+      }
 
       const mp3Wrap = document.getElementById('mp3-player-wrapper');
       const player = document.getElementById('week-audio-player');
