@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="새아즈 news" />
-  <link rel="manifest" href="manifest.webmanifest?v=20261216t" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216t" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216t" />
+  <link rel="manifest" href="manifest.webmanifest?v=20261216u" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216u" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216u" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Jua&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
@@ -305,39 +305,42 @@
     }
     .stamp-pill span.num { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 13px; }
 
-    /* ===== Step nav (둥근 알약 버튼) ===== */
+    /* ===== Step nav (둥근 알약 버튼) =====
+       메뉴 다섯 개(뉴스·낭독·단어·독해·퀴즈)가 320px 폰에서도 한 줄에 나란히 보이도록
+       같은 너비의 5칸 그리드로 둡니다. 글자는 줄바꿈되지 않습니다. */
     nav.step-nav {
       max-width: 880px;
       margin: 0 auto;
       padding: 2px 16px 12px;
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
     }
-    nav.step-nav::-webkit-scrollbar { display: none; }
 
     .step-tab {
-      flex: 0 0 auto;
+      min-width: 0;
       border: none;
       background: var(--surface-muted);
       color: var(--ink-sub);
       font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 9px 15px;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      padding: 9px 4px;
       border-radius: 999px;
+      text-align: center;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       cursor: pointer;
       transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
     }
     .step-tab:hover { background: #EAE2D6; }
 
-    /* 좁은 화면에서는 다섯 단계가 모두 보이도록 두 줄로 접어 줍니다 */
-    @media (max-width: 430px) {
-      nav.step-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; overflow-x: visible; }
-      .step-tab { font-size: 12.5px; padding: 8px 6px; white-space: nowrap; }
+    /* 아주 좁은 폰(360px 이하)에서는 좌우 여백과 칸 사이를 조금 줄여 한 줄을 지킵니다 */
+    @media (max-width: 380px) {
+      nav.step-nav { padding-left: 12px; padding-right: 12px; gap: 5px; }
+      .step-tab { font-size: 13px; padding: 9px 2px; }
     }
     .step-tab.active {
       background: var(--accent);
@@ -1086,7 +1089,139 @@
     }
     textarea.thought:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
-    /* ===== 인쇄 (단어 · 독해 전용) ===== */
+    /* ===== 뉴스 탭: 토론한판 (구 디베이트 탭) ===== */
+    .debate-topic {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.55;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+    }
+    @media (min-width: 640px) { .debate-topic { font-size: 17.5px; } }
+    .debate-save-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+    .debate-save-row .btn { flex: 1 1 100%; }
+    @media (min-width: 560px) { .debate-save-row .btn { flex: 0 0 auto; } }
+
+    /* ===== 독해 탭: 활동지 인쇄 바 ===== */
+    .ws-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; }
+    .ws-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .ws-title { font-size: 14px; font-weight: 900; color: var(--ink); }
+    .ws-sub { font-size: 11.5px; font-weight: 600; color: var(--ink-sub); }
+    .ws-btn { flex-shrink: 0; }
+
+    /* ===== 퀴즈 탭: 영어단어 – 뜻 잇기 (점과 점을 잇는 선) ===== */
+    .quiz-scores { display: flex; flex-wrap: wrap; gap: 6px; }
+    .score-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--surface-muted); border-radius: 999px;
+      padding: 6px 12px; font-size: 11.5px; font-weight: 800; color: var(--ink-sub);
+      white-space: nowrap;
+    }
+    .score-pill b { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 13.5px; font-weight: 700; }
+    .score-pill b + span { margin-left: -3px; }
+
+    .match-board {
+      position: relative;
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 9px 44px;
+      align-items: start;
+    }
+    @media (max-width: 400px) { .match-board { gap: 8px 38px; } }
+
+    #match-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .match-line { stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; fill: none; opacity: 0; animation: lineIn .3s ease forwards; }
+    #match-svg .match-dot { fill: var(--accent); }
+    @keyframes lineIn { to { opacity: 1; } }
+
+    .match-col { display: flex; flex-direction: column; gap: 9px; }
+
+    .match-item {
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 10px 10px;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.45;
+    }
+    .match-item.left {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans KR', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      justify-content: center;
+      letter-spacing: -0.01em;
+      min-height: 62px;
+      word-break: break-word;
+    }
+    .match-item.right {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.42;
+      color: var(--ink-sub);
+      word-break: keep-all;
+      padding: 8px 10px;
+      min-height: 62px;
+    }
+    .match-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .match-item.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(217, 93, 57, .18);
+    }
+    .match-item.matched {
+      border-color: var(--done);
+      background: var(--done-soft);
+      cursor: default;
+      box-shadow: none;
+    }
+    .match-item.matched.left { color: var(--done); }
+    .match-item.matched.right { color: var(--ink); }
+    .match-item.matched::after {
+      content: '✔';
+      color: var(--done);
+      font-size: 12px;
+      margin-left: auto;
+      font-weight: 900;
+    }
+    .match-item.matched.left::after { margin-left: 4px; }
+    .match-item.wrong {
+      border-color: #B4462A;
+      background: #FBEDE8;
+      animation: matchShake .42s ease;
+    }
+    @keyframes matchShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-5px); }
+      38% { transform: translateX(5px); }
+      58% { transform: translateX(-3px); }
+      78% { transform: translateX(3px); }
+    }
+
+    .match-hint { margin: 15px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink-faint); text-align: center; }
+
+    .match-result {
+      margin-top: 16px;
+      text-align: center;
+      background: var(--done-soft);
+      border: 1.5px dashed var(--done);
+      border-radius: var(--radius-sm);
+      padding: 18px 16px;
+    }
+    .match-result .mr-title { font-family: 'Jua', 'Noto Sans KR', sans-serif; font-size: 21px; color: var(--done); letter-spacing: -0.01em; }
+    .match-result p { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-sub); }
+
+    /* ===== 인쇄 (활동지 전용) ===== */
     /* 목표: 1쪽 = 제목 + 1. 핵심 영단어(2열) + 2. 한영 대조 독해 / 2쪽 = 3. 한자풀이(2열) → A4 앞뒤 1장 */
     #vocab-print-area { color: #24211E; }
     #vocab-print-area .vp-badge { font-size: 10px; font-weight: 800; color: #D95D39; margin: 0; }
@@ -1095,7 +1230,23 @@
     #vocab-print-area .vp-meta { font-size: 11px; color: #6E665E; margin: 6px 0 0; }
     #vocab-print-area .vp-head-rule { border: 0; border-top: 2px solid #24211E; margin: 6px 0 9px; }
     #vocab-print-area .vp-section { margin: 0 0 8px; }
-    #vocab-print-area .vp-hanja-section { break-before: page; page-break-before: always; margin-bottom: 0; }
+    #vocab-print-area .vp-page2 { break-before: page; page-break-before: always; }
+    #vocab-print-area .vp-hanja-section { margin-bottom: 0; }
+    /* 활동지 한자어 — 1쪽에 단어와 함께 들어가도록 촘촘히 */
+    #vocab-print-area .vp-hanja-grid.vp-hanja-compact { grid-template-columns: 1fr 1fr; column-gap: 18px; }
+    #vocab-print-area .vp-hanja-compact .vp-hanja { padding: 10px 0 11px; }
+    #vocab-print-area .vp-hanja-compact .vp-hanja-word { font-size: 17.5px; }
+    #vocab-print-area .vp-hanja-compact .vp-hanja-reading { font-size: 11px; padding: 1.5px 6px; }
+    #vocab-print-area .vp-hanja-compact .vp-hanja-meaning { font-size: 12px; line-height: 1.55; margin: 5px 0 0; }
+    #vocab-print-area .vp-hanja-compact .vp-hanja-example { font-size: 11px; line-height: 1.5; margin: 4px 0 0; }
+    /* 활동지 토론한판 — 질문 + 내 생각 쓰기 칸 */
+    #vocab-print-area .vp-debate-q {
+      margin: 0 0 7px; font-size: 11.5px; font-weight: 800; line-height: 1.5; color: #24211E;
+      padding: 5px 9px; background: #F6EEE1; border-radius: 4px;
+    }
+    #vocab-print-area .vp-debate-label { margin: 0 0 3px; font-size: 10.5px; font-weight: 900; color: #8A5A12; }
+    #vocab-print-area .vp-write-lines { margin-top: 2px; }
+    #vocab-print-area .vp-write-lines span { display: block; height: 9.5mm; border-bottom: 1px dashed #C7BCAE; }
     #vocab-print-area .vp-h2 {
       font-size: 12.5px; font-weight: 900; line-height: 1.3; margin: 0 0 5px; padding: 3.5px 9px;
       background: #F2ECE3; border-left: 3px solid #D95D39;
@@ -1119,15 +1270,16 @@
     /* 1. 핵심 영단어 — 한 줄에 2단어씩 2열 표 (6줄) */
     #vocab-print-area .vp-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
     #vocab-print-area .vp-table th {
-      font-size: 10px; font-weight: 800; color: #3B352F; text-align: left; line-height: 1.3;
-      padding: 2.5px 6px; background: #FAF7F2; border: 1px solid #DCD3C7;
+      font-size: 10.5px; font-weight: 800; color: #3B352F; text-align: left; line-height: 1.3;
+      padding: 3.5px 7px; background: #FAF7F2; border: 1px solid #DCD3C7;
     }
-    #vocab-print-area .vp-table td { font-size: 11px; line-height: 1.4; padding: 3px 6px; border: 1px solid #DCD3C7; vertical-align: middle; }
+    #vocab-print-area .vp-table td { font-size: 12px; line-height: 1.45; padding: 5px 7px; border: 1px solid #DCD3C7; vertical-align: middle; word-break: keep-all; }
+    #vocab-print-area .vp-table th { word-break: keep-all; }
     #vocab-print-area .vp-table tr { break-inside: avoid; page-break-inside: avoid; }
     #vocab-print-area .vp-table .vp-col-sep { border-left: 2px solid #C7BCAE; }
-    #vocab-print-area .vp-word { font-size: 11.5px; font-weight: 800; }
-    #vocab-print-area .vp-ipa { font-size: 10px; font-weight: 600; color: #B4472A; }
-    #vocab-print-area .vp-meaning { font-weight: 700; color: #3B352F; }
+    #vocab-print-area .vp-word { font-size: 12.5px; font-weight: 800; }
+    #vocab-print-area .vp-ipa { font-size: 10.5px; font-weight: 600; color: #B4472A; }
+    #vocab-print-area .vp-meaning { font-weight: 700; color: #3B352F; word-break: keep-all; }
 
     #vocab-print-area .vp-sent { padding: 4.5px 0; border-bottom: 1px dashed #DCD3C7; break-inside: avoid; page-break-inside: avoid; }
     #vocab-print-area .vp-sent:last-child { border-bottom: 0; }
@@ -1138,8 +1290,7 @@
     #vocab-print-area .vp-num { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; color: #D95D39; margin-right: 4px; }
 
     /* 3. 한자풀이 — 2쪽에 2열 그리드로 여유 있게 */
-    #vocab-print-area .vp-hanja-section .vp-h2 { font-size: 16px; padding: 5px 11px; margin-bottom: 14px; }
-    #vocab-print-area .vp-hanja-section .vp-h2 small { font-size: 11px; }
+    #vocab-print-area .vp-hanja-section .vp-h2 { margin-bottom: 8px; }
     #vocab-print-area .vp-hanja-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
     #vocab-print-area .vp-hanja { padding: 18px 0; border-bottom: 1px dashed #DCD3C7; break-inside: avoid; page-break-inside: avoid; }
     #vocab-print-area .vp-hanja-grid > .vp-hanja:nth-last-child(-n+2) { border-bottom: 0; }
@@ -1196,14 +1347,13 @@
       </div>
     </div>
 
-    <!-- 6단계 학습 내비게이션 (번호 없이 둥근 알약 버튼) -->
-    <nav class="step-nav">
+    <!-- 5개 메뉴 내비게이션 (한 줄 · 둥근 알약 버튼) -->
+    <nav class="step-nav" aria-label="학습 메뉴">
       <button onclick="switchStep('read')" id="tab-read" class="step-tab active">뉴스</button>
       <button onclick="switchStep('recite')" id="tab-recite" class="step-tab">낭독</button>
-      <button onclick="switchStep('vocab')" id="tab-vocab" class="step-tab">단어 · 독해</button>
-      <button onclick="switchStep('summary')" id="tab-summary" class="step-tab">빈칸 요약</button>
-      <button onclick="switchStep('debate')" id="tab-debate" class="step-tab">디베이트</button>
-      <button onclick="switchStep('stamp')" id="tab-stamp" class="step-tab">학습 도장판</button>
+      <button onclick="switchStep('vocab')" id="tab-vocab" class="step-tab">단어</button>
+      <button onclick="switchStep('reading')" id="tab-reading" class="step-tab">독해</button>
+      <button onclick="switchStep('quiz')" id="tab-quiz" class="step-tab">퀴즈</button>
     </nav>
   </header>
 
@@ -1246,7 +1396,7 @@
           </div>
         </div>
 
-        <!-- 보기 전환: 한글지문 ↔ 영어지문 (한자풀이는 '단어 · 독해' 탭으로 이동) -->
+        <!-- 보기 전환: 한글지문 ↔ 영어지문 (한자풀이는 '단어' 탭으로 이동) -->
         <div class="view-mode-row">
           <button onclick="setArticleViewMode('ko')" id="btn-view-ko" class="vbtn active">🇰🇷 한글지문</button>
           <button onclick="setArticleViewMode('en')" id="btn-view-en" class="vbtn">📄 영어지문</button>
@@ -1256,8 +1406,44 @@
       <!-- 선택된 모드 콘텐츠 -->
       <div id="article-content-area"></div>
 
+      <!-- ===== 토론한판 (구 디베이트 탭 → 한글지문 아래로 이동) ===== -->
+      <div class="card" id="debate-card">
+        <div class="article-card-head">
+          <span class="article-card-label">💬 토론한판</span>
+          <span class="article-card-hint">찬성 · 반대 의견을 읽고 내 생각을 골라 보세요</span>
+        </div>
+
+        <h3 id="debate-topic" class="debate-topic"></h3>
+
+        <div class="stance-grid">
+          <div onclick="selectStance('agree')" id="card-agree" class="stance-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectStance('agree');}">
+            <div class="stance-top">
+              <span class="stance-label">👍 찬성 의견</span>
+              <span id="check-agree" class="stance-check hidden">✔ 선택됨</span>
+            </div>
+            <p id="debate-agree-text" class="stance-text"></p>
+          </div>
+
+          <div onclick="selectStance('disagree')" id="card-disagree" class="stance-card" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectStance('disagree');}">
+            <div class="stance-top">
+              <span class="stance-label">👎 반대 의견</span>
+              <span id="check-disagree" class="stance-check hidden">✔ 선택됨</span>
+            </div>
+            <p id="debate-disagree-text" class="stance-text"></p>
+          </div>
+        </div>
+
+        <label class="field-label" for="debate-my-thought">📝 나의 생각과 그 이유 적기</label>
+        <textarea id="debate-my-thought" rows="3" class="thought" placeholder="찬성 또는 반대를 고른 이유를 적어보세요."></textarea>
+
+        <div class="debate-save-row">
+          <button onclick="saveDebateAndComplete()" class="btn btn-primary">🏅 저장하고 토론 도장 받기</button>
+          <span id="debate-save-msg" class="feedback" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+
       <div class="card finish-bar">
-        <span class="finish-text">뉴스 학습을 완료했나요?</span>
+        <span class="finish-text">뉴스와 토론한판을 마쳤나요?</span>
         <button onclick="completeStep('read')" class="btn btn-primary">🏅 뉴스 도장 받기</button>
       </div>
     </section>
@@ -1301,8 +1487,8 @@
       </div>
     </section>
 
-    <!-- ==================== 단어 · 통역 ==================== -->
-    <section id="view-vocab" class="view hidden">
+    <!-- ==================== 단어 ==================== -->
+    <section id="view-vocab" class="view hidden" aria-label="핵심 단어">
       <div class="card">
         <div class="card-head">
           <div>
@@ -1310,12 +1496,37 @@
             <p class="card-desc">단어를 누르면 원어민 발음을 들을 수 있습니다.</p>
           </div>
           <div class="rec-row" style="margin-top:0;">
-            <button onclick="printVocabSheet()" class="btn btn-quiet btn-sm">🖨️ 단어·독해 인쇄</button>
             <button onclick="toggleHideMeanings()" id="btn-hide-meaning" class="btn btn-ink btn-sm">🙈 뜻 가리기</button>
           </div>
         </div>
 
         <div id="vocab-grid" class="vocab-grid" style="margin-top:16px;"></div>
+      </div>
+
+      <!-- 한자풀이: 한글 지문 속 핵심 한자어 (구 1단계 '한자풀이' 보기에서 이동) -->
+      <div class="card" id="hanja-card">
+        <div class="article-card-head">
+          <span class="article-card-label">📚 한자풀이 · 한글 지문 속 핵심 한자어</span>
+          <span class="article-card-hint">한자의 뜻을 알면 처음 보는 단어도 뜻을 짐작할 수 있어요</span>
+        </div>
+        <div id="hanja-grid" class="literacy-grid"></div>
+      </div>
+
+      <div class="card finish-bar">
+        <span class="finish-text">단어 학습을 완료했나요?</span>
+        <button onclick="completeStep('vocab')" class="btn btn-primary">🏅 단어 도장 받기</button>
+      </div>
+    </section>
+
+    <!-- ==================== 독해 ==================== -->
+    <section id="view-reading" class="view hidden" aria-label="독해">
+      <!-- 활동지 인쇄 버튼: 독해 탭 맨 위 -->
+      <div class="card ws-card">
+        <div class="ws-info">
+          <span class="ws-title">🖨️ 활동지 인쇄</span>
+          <span class="ws-sub">단어 · 한자어 · 문법 · 토론한판을 A4 2장으로</span>
+        </div>
+        <button type="button" onclick="printWorksheet()" class="btn btn-primary ws-btn">🖨️ 활동지 인쇄</button>
       </div>
 
       <div class="card chunk-on" id="reading-card">
@@ -1348,23 +1559,41 @@
         <div id="bilingual-sentences-list" class="sent-list" style="margin-top:16px;"></div>
       </div>
 
-      <!-- 한자풀이: 한글 지문 속 핵심 한자어 (구 1단계 '한자풀이' 보기에서 이동) -->
-      <div class="card" id="hanja-card">
-        <div class="article-card-head">
-          <span class="article-card-label">📚 한자풀이 · 한글 지문 속 핵심 한자어</span>
-          <span class="article-card-hint">한자의 뜻을 알면 처음 보는 단어도 뜻을 짐작할 수 있어요</span>
-        </div>
-        <div id="hanja-grid" class="literacy-grid"></div>
-      </div>
-
       <div class="card finish-bar">
-        <span class="finish-text">단어와 독해 학습을 완료했나요?</span>
-        <button onclick="completeStep('vocab')" class="btn btn-primary">🏅 단어·독해 도장 받기</button>
+        <span class="finish-text">독해 학습을 완료했나요?</span>
+        <button onclick="completeStep('reading')" class="btn btn-primary">🏅 독해 도장 받기</button>
       </div>
     </section>
 
-    <!-- ==================== 빈칸 요약 ==================== -->
-    <section id="view-summary" class="view hidden">
+    <!-- ==================== 퀴즈 ==================== -->
+    <section id="view-quiz" class="view hidden" aria-label="퀴즈">
+      <!-- 영어단어 – 한국어 뜻 잇기 (채안이 앱과 같은 점과 점 선 잇기) -->
+      <div class="card" id="match-card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🧩 영어단어 – 뜻 잇기</h2>
+            <p class="card-desc">영어 단어를 누르고 알맞은 뜻을 누르면 점과 점이 선으로 이어져요.</p>
+          </div>
+          <div class="quiz-scores">
+            <span class="score-pill">맞춘 개수 <b id="match-score">0</b>/<span id="match-total">0</span></span>
+            <span class="score-pill">틀린 횟수 <b id="match-wrong">0</b></span>
+          </div>
+        </div>
+
+        <div id="match-board" class="match-board">
+          <svg id="match-svg" aria-hidden="true"></svg>
+          <div class="match-col" id="match-left"></div>
+          <div class="match-col" id="match-right"></div>
+        </div>
+
+        <p class="match-hint" id="match-hint">모두 이으면 축하 메시지가 나와요!</p>
+        <div id="match-result" class="match-result hidden" role="status" aria-live="polite"></div>
+
+        <div class="rec-row" style="margin-top:14px;">
+          <button type="button" class="btn btn-quiet btn-sm" onclick="initMatch()">🔄 다시 섞기</button>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-head">
           <div>
@@ -1400,67 +1629,13 @@
 
       <div class="card finish-bar">
         <span class="finish-text">영어 · 한글 빈칸 요약을 완료했나요?</span>
-        <button onclick="completeStep('summary')" class="btn btn-primary">🏅 요약 도장 받기</button>
-      </div>
-    </section>
-
-    <!-- ==================== 디베이트 ==================== -->
-    <section id="view-debate" class="view hidden">
-      <div class="card">
-        <span class="badge badge-accent">💬 생각 키우기 디베이트</span>
-        <h2 id="debate-topic" class="card-title" style="margin-top:10px;"></h2>
-
-        <div class="stance-grid">
-          <div onclick="selectStance('agree')" id="card-agree" class="stance-card">
-            <div class="stance-top">
-              <span class="stance-label">👍 찬성 의견</span>
-              <span id="check-agree" class="stance-check hidden">✔ 선택됨</span>
-            </div>
-            <p id="debate-agree-text" class="stance-text"></p>
-          </div>
-
-          <div onclick="selectStance('disagree')" id="card-disagree" class="stance-card">
-            <div class="stance-top">
-              <span class="stance-label">👎 반대 의견</span>
-              <span id="check-disagree" class="stance-check hidden">✔ 선택됨</span>
-            </div>
-            <p id="debate-disagree-text" class="stance-text"></p>
-          </div>
-        </div>
-
-        <label class="field-label" for="debate-my-thought">📝 나의 생각과 그 이유 적기</label>
-        <textarea id="debate-my-thought" rows="3" class="thought" placeholder="찬성 또는 반대를 고른 이유를 적어보세요."></textarea>
-      </div>
-
-      <div class="card finish-bar">
-        <span class="finish-text">디베이트와 글쓰기를 완료했나요?</span>
-        <button onclick="saveDebateAndComplete()" class="btn btn-primary">🏅 저장하고 디베이트 도장 받기</button>
-      </div>
-    </section>
-
-    <!-- ==================== 주간 학습 도장판 ==================== -->
-    <section id="view-stamp" class="view hidden">
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title">🏅 주간 학습 도장판</h2>
-          <span class="stamp-week-pill">이번 주 <b id="stamp-week-count">0</b> / 35</span>
-        </div>
-        <p class="card-desc">가로는 요일(월~일), 세로는 학습 메뉴로 이번 주 학습을 체크해 보세요.</p>
-
-        <div class="stamp-table-wrap">
-          <table class="stamp-table">
-            <thead id="weekly-stamp-head"></thead>
-            <tbody id="weekly-stamp-tbody"></tbody>
-          </table>
-        </div>
-
-        <p class="stamp-hint">칸을 누르면 도장이 찍히고, 다시 누르면 취소됩니다. 학습 메뉴 이름을 누르면 그 단계로 이동하고, 도장을 받으면 오늘 칸에 자동으로 찍힙니다.</p>
+        <button onclick="completeStep('quiz')" class="btn btn-primary">🏅 퀴즈 도장 받기</button>
       </div>
     </section>
 
   </main>
 
-  <!-- A4 인쇄 전용 영역: '단어 · 독해' 탭 내용만 (printVocabSheet / renderVocabPrintSheet 가 채움) -->
+  <!-- A4 인쇄 전용 영역: 활동지(단어·한자어·문법·토론한판) 전용 (printWorksheet / renderWorksheet 가 채움) -->
   <div id="vocab-print-area" class="hidden"></div>
 
   <script>
@@ -1472,10 +1647,10 @@
         badge: '주제 01 · 경제/문화',
         titleEn: 'Should We Tip a Machine?',
         titleKo: '기계에도 팁을 줘야 할까요?',
-        image: 'images/self-checkout.png?v=20261216q',
+        image: 'images/self-checkout.png?v=20261216u',
         imageAlt: '밝은 가게 안에서 손님을 기다리는 무인 계산대와 코카콜라 병, 카드 결제기',
         // 뉴스 탭 '지문 전체 듣기' — 자연스러운 사람 목소리 녹음 파일(약 32초)로 재생
-        audioUrl: 'checkout-coke.mp3?v=20261216t',
+        audioUrl: 'checkout-coke.mp3?v=20261216u',
         // 뉴스 탭 '영어지문' — 문단 3개 (각 문단 첫 줄 들여쓰기)
         englishParagraphs: [
           'A shopper buying a bottle of Coca-Cola at a self-checkout machine in America saw "Leave a 15% Tip?" on the screen. No worker helped, so the shopper felt surprised.',
@@ -1657,6 +1832,17 @@
         // 버전 1: 영어 요약
         summaryEnTemplate: 'At a self-checkout machine in America, a [shopper] saw a screen asking for a 15% [tip]. No worker helped, so the shopper felt [surprised]. In America, people usually tip helpful workers, but many shoppers are [unhappy] because machines without workers are asking for tips too. Experts say a tip is a free [choice], not a [rule], and people are talking about whether a machine needs a tip.',
         summaryEnAnswers: ['shopper', 'tip', 'surprised', 'unhappy', 'choice', 'rule'],
+        // 퀴즈 탭 '영어단어 – 뜻 잇기' 8쌍 (점과 점을 선으로 잉는 단어매칭)
+        match: [
+          { word: 'shopper', meaning: '쇼핑하는 사람, 손님' },
+          { word: 'screen', meaning: '화면' },
+          { word: 'leave a tip', meaning: '팁을 남기다' },
+          { word: 'helpful', meaning: '친절한, 도움이 되는' },
+          { word: 'unhappy', meaning: '불만스러운' },
+          { word: 'expert', meaning: '전문가' },
+          { word: 'choice', meaning: '선택' },
+          { word: 'rule', meaning: '규칙' }
+        ],
         // 버전 2: 한글 요약
         summaryKoTemplate: '미국에서 코카콜라를 사려던 한 손님이 [무인] 계산대 화면에 뜬 팁 버튼을 보고 깜짝 놀랐습니다. 도와준 직원이 아무도 없었기 때문입니다. 미국에서는 보통 친절한 직원에게 고마움의 표시로 팁을 주지만, 사람 없는 기계까지 팁을 달라고 해 많은 손님이 [불만]을 나타내고 있습니다. [전문가]들은 팁이 [의무]가 아니라 스스로 고르는 [선택]이라고 말합니다. 기계가 쇼핑을 편하게 해 주지만, 기계에도 팁을 줘야 할지는 함께 생각해 볼 [문제]입니다.',
         summaryKoAnswers: ['무인', '불만', '전문가', '의무', '선택', '문제'],
@@ -1711,7 +1897,6 @@
     let chunkingOn = true; // 끊어 읽기 · 문장성분(S/V/O/C/M) 포인팅 (기본 켜짐)
     let grammarOn = true;  // 💡 문법 포인트 박스 (기본 켜짐)
     let stepStamps = JSON.parse(localStorage.getItem('news_lit_stamps_v1')) || {};
-    let weeklyTableStamps = JSON.parse(localStorage.getItem('weekly_table_stamps_v1')) || {};
     let selectedStance = '';
 
     let kwBubble = null;
@@ -1737,7 +1922,7 @@
       window.addEventListener('scroll', closeBubble, { passive: true });
       window.addEventListener('resize', closeBubble);
       // 인쇄 버튼이 아닌 경로(브라우저 인쇄·공유)로 인쇄해도 현재 주제·토글 상태가 반영되도록
-      window.addEventListener('beforeprint', renderVocabPrintSheet);
+      window.addEventListener('beforeprint', renderWorksheet);
     }
 
     function escapeHtml(str) {
@@ -1787,113 +1972,25 @@
     function switchStep(stepKey) {
       stopAllAudio();
       closeBubble();
-      ['read', 'recite', 'vocab', 'summary', 'debate', 'stamp'].forEach(k => {
-        document.getElementById('view-' + k).classList.add('hidden');
-        document.getElementById('tab-' + k).classList.remove('active');
+      ['read', 'recite', 'vocab', 'reading', 'quiz'].forEach(k => {
+        const view = document.getElementById('view-' + k);
+        const tab = document.getElementById('tab-' + k);
+        if (view) view.classList.add('hidden');
+        if (tab) tab.classList.remove('active');
       });
-      document.getElementById('view-' + stepKey).classList.remove('hidden');
-      document.getElementById('tab-' + stepKey).classList.add('active');
-      if (stepKey === 'stamp') renderWeeklyStampTable();
+      const nextView = document.getElementById('view-' + stepKey);
+      const nextTab = document.getElementById('tab-' + stepKey);
+      if (nextView) nextView.classList.remove('hidden');
+      if (nextTab) nextTab.classList.add('active');
+      if (stepKey === 'quiz') requestAnimationFrame(drawMatchLines);   // 숨겨둔 동안엔 크기를 몰라서 보일 때 다시 긋습니다
       window.scrollTo(0, 0);
-    }
-
-    // ==================== 주간 학습 도장판 (요일 × 학습 메뉴) ====================
-    const WEEKLY_STEP_ROWS = [
-      { key: 'read', label: '뉴스' },
-      { key: 'recite', label: '낭독 (👍 5회)' },
-      { key: 'vocab', label: '단어 · 독해' },
-      { key: 'summary', label: '빈칸 요약' },
-      { key: 'debate', label: '디베이트' }
-    ];
-    const WEEK_DAYS = ['월', '화', '수', '목', '금', '토', '일'];
-
-    // 월=0 … 일=6
-    function todayWeekdayIndex() {
-      return (new Date().getDay() + 6) % 7;
-    }
-
-    function getWeeklyCellRow(stepKey) {
-      const art = articles[currentWeekIdx];
-      if (!weeklyTableStamps[art.id]) weeklyTableStamps[art.id] = {};
-      const saved = weeklyTableStamps[art.id][stepKey];
-      const row = Array.isArray(saved) ? saved.slice(0, 7) : [];
-      while (row.length < 7) row.push(false);
-      weeklyTableStamps[art.id][stepKey] = row;
-      return row;
-    }
-
-    function setWeeklyStamp(stepKey, day, value) {
-      const row = getWeeklyCellRow(stepKey);
-      row[day] = value;
-      localStorage.setItem('weekly_table_stamps_v1', JSON.stringify(weeklyTableStamps));
-      renderWeeklyStampTable();
-    }
-
-    function toggleWeeklyStamp(stepKey, day) {
-      const row = getWeeklyCellRow(stepKey);
-      setWeeklyStamp(stepKey, day, !row[day]);
-    }
-
-    function renderWeeklyStampTable() {
-      const head = document.getElementById('weekly-stamp-head');
-      const body = document.getElementById('weekly-stamp-tbody');
-      if (!head || !body) return;
-      const today = todayWeekdayIndex();
-
-      head.innerHTML = '<tr><th scope="col" class="stamp-col-menu">학습 메뉴</th>' +
-        WEEK_DAYS.map((d, i) => `<th scope="col" class="stamp-col-day${i === today ? ' today' : ''}">${d}${i === today ? '<span class="today-tag">오늘</span>' : ''}</th>`).join('') +
-        '</tr>';
-
-      body.innerHTML = WEEKLY_STEP_ROWS.map(step => {
-        const row = getWeeklyCellRow(step.key);
-        const cells = WEEK_DAYS.map((d, i) => {
-          const done = !!row[i];
-          return `<td><button type="button" class="stamp-cell${done ? ' done' : ''}" aria-pressed="${done}" aria-label="${step.label} ${d}요일 도장" onclick="toggleWeeklyStamp('${step.key}', ${i})">${done ? '💮' : ''}</button></td>`;
-        }).join('');
-        return `<tr><th scope="row"><button type="button" class="stamp-row-link" onclick="switchStep('${step.key}')"><span>${step.label}</span><span class="go">›</span></button></th>${cells}</tr>`;
-      }).join('');
-
-      const doneCount = WEEKLY_STEP_ROWS.reduce((sum, step) => sum + getWeeklyCellRow(step.key).filter(Boolean).length, 0);
-      const countEl = document.getElementById('stamp-week-count');
-      if (countEl) countEl.textContent = doneCount;
-    }
-
-    function renderWeeklyStampBar() {
-      const art = articles[currentWeekIdx];
-      const wStamps = stepStamps[art.id] || {};
-      const steps = [
-        { key: 'read', label: '뉴스' },
-        { key: 'recite', label: '낭독' },
-        { key: 'vocab', label: '단어·독해' },
-        { key: 'summary', label: '빈칸요약' },
-        { key: 'debate', label: '디베이트' }
-      ];
-
-      const bar = document.getElementById('weekly-stamp-bar');
-      if (bar) {
-        bar.innerHTML = steps.map(s => {
-          const done = !!wStamps[s.key];
-          return `<span class="week-stamp ${done ? 'done' : ''}">${done ? '🏅' : '○'} ${s.label}</span>`;
-        }).join('');
-      }
-
-      let total = 0;
-      Object.values(stepStamps).forEach(obj => {
-        total += Object.values(obj).filter(Boolean).length;
-      });
-      const totalEl = document.getElementById('stamp-total');
-      if (totalEl) totalEl.textContent = total;
-
-      renderWeeklyStampTable();
     }
 
     function completeStep(stepKey) {
       const art = articles[currentWeekIdx];
       if (!stepStamps[art.id]) stepStamps[art.id] = {};
       stepStamps[art.id][stepKey] = true;
-      localStorage.setItem('news_lit_stamps_v1', JSON.stringify(stepStamps));
-      setWeeklyStamp(stepKey, todayWeekdayIndex(), true);   // 오늘 요일 칸에 자동 도장
-      renderWeeklyStampBar();
+      try { localStorage.setItem('news_lit_stamps_v1', JSON.stringify(stepStamps)); } catch (e) {}
       alert('도장을 획득했습니다! 참 잘했어요 👏');
     }
 
@@ -1947,13 +2044,13 @@
       updateRateButtons();
 
       updateViewModeButtons();
-      renderWeeklyStampBar();
       renderArticleBody();
       renderThumb();
       renderVocabAndBilingual();
       renderSummary();
       renderDebate();
-      renderVocabPrintSheet();
+      initMatch();
+      renderWorksheet();
     }
 
     function attachAudioToCurrentWeek(event) {
@@ -2520,7 +2617,7 @@
       btn.classList.toggle('btn-ink', chunkingOn);
       btn.classList.toggle('btn-quiet', !chunkingOn);
       btn.setAttribute('aria-pressed', chunkingOn ? 'true' : 'false');
-      renderVocabPrintSheet();   // 인쇄본의 S/V·끊어 읽기 표시도 토글 상태를 따라가도록
+      renderWorksheet();   // 인쇄본의 S/V·끊어 읽기 표시도 토글 상태를 따라가도록
     }
 
     function toggleHideMeanings() {
@@ -2601,35 +2698,225 @@
       fb.textContent = ok === answers.length ? '🎉 한글 요약 모두 정답입니다!' : `${answers.length}개 중 ${ok}개 맞혔어요.`;
     }
 
-    // ==================== 디베이트 ====================
+    // ==================== 토론한판 (뉴스 탭 · 구 디베이트) ====================
+    //   고른 입장과 쓴 글은 주제(기사)별로 이 기기에 저장해, peek을 바꾸거나 다시 열어도 남습니다.
+    const LS_DEBATE = 'news_lit_debate_v1';
+
+    function loadDebateStore() {
+      try {
+        const store = JSON.parse(localStorage.getItem(LS_DEBATE) || '{}');
+        return (store && typeof store === 'object') ? store : {};
+      } catch (e) { return {}; }
+    }
+
+    function applyStanceUi() {
+      const agree = document.getElementById('card-agree');
+      const disagree = document.getElementById('card-disagree');
+      const checkA = document.getElementById('check-agree');
+      const checkD = document.getElementById('check-disagree');
+      if (agree) agree.classList.toggle('selected', selectedStance === 'agree');
+      if (disagree) disagree.classList.toggle('selected', selectedStance === 'disagree');
+      if (checkA) checkA.classList.toggle('hidden', selectedStance !== 'agree');
+      if (checkD) checkD.classList.toggle('hidden', selectedStance !== 'disagree');
+    }
+
     function renderDebate() {
       const art = articles[currentWeekIdx];
       document.getElementById('debate-topic').textContent = art.debate.topic;
       document.getElementById('debate-agree-text').textContent = art.debate.agree;
       document.getElementById('debate-disagree-text').textContent = art.debate.disagree;
-      selectedStance = '';
-      document.getElementById('card-agree').classList.remove('selected');
-      document.getElementById('card-disagree').classList.remove('selected');
-      document.getElementById('check-agree').classList.add('hidden');
-      document.getElementById('check-disagree').classList.add('hidden');
+
+      const rec = loadDebateStore()[art.id] || {};
+      selectedStance = (rec.stance === 'agree' || rec.stance === 'disagree') ? rec.stance : '';
+      applyStanceUi();
+
+      const ta = document.getElementById('debate-my-thought');
+      if (ta) ta.value = rec.thought || '';
+      const msg = document.getElementById('debate-save-msg');
+      if (msg) msg.textContent = (rec.stance || (rec.thought || '').trim()) ? '저장된 기록을 불러왔어요.' : '';
     }
 
     function selectStance(s) {
       selectedStance = s;
-      document.getElementById('card-agree').classList.toggle('selected', s === 'agree');
-      document.getElementById('check-agree').classList.toggle('hidden', s !== 'agree');
-      document.getElementById('card-disagree').classList.toggle('selected', s === 'disagree');
-      document.getElementById('check-disagree').classList.toggle('hidden', s !== 'disagree');
+      applyStanceUi();
     }
 
     function saveDebateAndComplete() {
+      const art = articles[currentWeekIdx];
+      const ta = document.getElementById('debate-my-thought');
+      const thought = ta ? ta.value : '';
+      const store = loadDebateStore();
+      store[art.id] = { stance: selectedStance, thought: thought };
+      try { localStorage.setItem(LS_DEBATE, JSON.stringify(store)); } catch (e) {}
+
+      const msg = document.getElementById('debate-save-msg');
+      if (msg) {
+        msg.textContent = (selectedStance || thought.trim())
+          ? '저장했어요 👍'
+          : '찬성·반대를 고르거나 내 생각을 한 줄 적어 보세요.';
+      }
       completeStep('debate');
     }
 
-    // ==================== 인쇄 (단어 · 독해 전용) ====================
+    // ==================== 퀴즈 탭: 영어단어 – 뜻 잇기 (점과 점 선 잉기) ====================
+    //   채안이 앱(work/chaean-news)의 단어매칭과 같은 방식입니다.
+    //   왼쪽 영어단어를 누르고 → 오른쪽 뜻을 누르면 두 점이 곡선으로 이어집니다.
+    const matchState = { picked: null, matched: new Set(), wrong: 0, total: 0, locked: false };
+
+    function shuffleArr(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function matchPairs(art) {
+      if (Array.isArray(art.match) && art.match.length) return art.match.slice(0, 8);
+      return (art.vocab || []).slice(0, 8).map(v => ({ word: v.word, meaning: v.meaning }));
+    }
+
+    function initMatch() {
+      const art = articles[currentWeekIdx];
+      const pairs = matchPairs(art);
+      const left = document.getElementById('match-left');
+      const right = document.getElementById('match-right');
+      if (!left || !right) return;
+
+      matchState.picked = null;
+      matchState.matched = new Set();
+      matchState.wrong = 0;
+      matchState.locked = false;
+      matchState.total = pairs.length;
+
+      left.innerHTML = pairs.map((m, i) =>
+        '<button type="button" class="match-item left font-en" data-key="k' + i + '" data-side="left" onclick="pickMatchLeft(this)">' + escapeHtml(m.word) + '</button>'
+      ).join('');
+
+      const rightList = shuffleArr(pairs.map((m, i) => ({ key: 'k' + i, meaning: m.meaning })));
+      right.innerHTML = rightList.map((r) =>
+        '<button type="button" class="match-item right" data-key="' + r.key + '" data-side="right" onclick="pickMatchRight(this)">' + escapeHtml(r.meaning) + '</button>'
+      ).join('');
+
+      const totalEl = document.getElementById('match-total');
+      const scoreEl = document.getElementById('match-score');
+      const wrongEl = document.getElementById('match-wrong');
+      if (totalEl) totalEl.textContent = String(matchState.total);
+      if (scoreEl) scoreEl.textContent = '0';
+      if (wrongEl) wrongEl.textContent = '0';
+
+      const result = document.getElementById('match-result');
+      if (result) { result.classList.add('hidden'); result.innerHTML = ''; }
+      const hint = document.getElementById('match-hint');
+      if (hint) hint.classList.remove('hidden');
+      const svg = document.getElementById('match-svg');
+      if (svg) svg.innerHTML = '';
+      requestAnimationFrame(drawMatchLines);
+    }
+
+    function pickMatchLeft(el) {
+      if (matchState.locked || el.classList.contains('matched')) return;
+      document.querySelectorAll('#match-left .match-item.selected').forEach((n) => n.classList.remove('selected'));
+      el.classList.add('selected');
+      matchState.picked = { el: el, key: el.dataset.key };
+    }
+
+    function pickMatchRight(el) {
+      if (matchState.locked || el.classList.contains('matched')) return;
+      if (!matchState.picked) {
+        el.classList.add('wrong');
+        setTimeout(() => el.classList.remove('wrong'), 430);
+        return;
+      }
+      const leftEl = matchState.picked.el;
+      if (el.dataset.key === matchState.picked.key) {
+        leftEl.classList.remove('selected');
+        leftEl.classList.add('matched');
+        el.classList.add('matched');
+        matchState.matched.add(el.dataset.key);
+        matchState.picked = null;
+        const scoreEl = document.getElementById('match-score');
+        if (scoreEl) scoreEl.textContent = String(matchState.matched.size);
+        drawMatchLines();
+        if (matchState.matched.size === matchState.total) finishMatch();
+      } else {
+        matchState.wrong += 1;
+        const wrongEl = document.getElementById('match-wrong');
+        if (wrongEl) wrongEl.textContent = String(matchState.wrong);
+        leftEl.classList.remove('selected');
+        [leftEl, el].forEach((n) => {
+          n.classList.add('wrong');
+          setTimeout(() => n.classList.remove('wrong'), 460);
+        });
+        matchState.picked = null;
+      }
+    }
+
+    function finishMatch() {
+      matchState.locked = true;
+      const box = document.getElementById('match-result');
+      if (!box) return;
+      const msg = matchState.wrong === 0
+        ? '한 번도 틀리지 않고 모두 맞혔어요!'
+        : '모두 맞혔어요! 틀린 횟수는 ' + matchState.wrong + '번이에요.';
+      box.innerHTML =
+        '<div class="mr-title">🎉 축하해요, 다 이었어요!</div>' +
+        '<p>' + escapeHtml(msg) + ' 낱말 ' + matchState.total + '개를 모두 알아봤어요.</p>' +
+        '<button type="button" class="btn btn-primary" style="margin-top:13px;" onclick="initMatch()">🔁 다시 하기</button>';
+      box.classList.remove('hidden');
+      const hint = document.getElementById('match-hint');
+      if (hint) hint.classList.add('hidden');
+      drawMatchLines();
+    }
+
+    function drawMatchLines() {
+      const board = document.getElementById('match-board');
+      const svg = document.getElementById('match-svg');
+      if (!board || !svg) return;
+      const br = board.getBoundingClientRect();
+      if (br.width === 0 || br.height === 0) return;
+
+      const wpx = Math.round(br.width);
+      const hpx = Math.round(br.height);
+      svg.setAttribute('width', wpx);
+      svg.setAttribute('height', hpx);
+      svg.setAttribute('viewBox', '0 0 ' + wpx + ' ' + hpx);
+
+      let out = '';
+      matchState.matched.forEach((key) => {
+        const le = board.querySelector('.match-item.left[data-key="' + key + '"]');
+        const re = board.querySelector('.match-item.right[data-key="' + key + '"]');
+        if (!le || !re) return;
+        const a = le.getBoundingClientRect();
+        const b = re.getBoundingClientRect();
+        const x1 = a.right - br.left;
+        const y1 = a.top - br.top + a.height / 2;
+        const x2 = b.left - br.left;
+        const y2 = b.top - br.top + b.height / 2;
+        const dx = Math.max(16, (x2 - x1) * 0.45);
+        out += '<path class="match-line" d="M' + x1 + ',' + y1 + ' C' + (x1 + dx) + ',' + y1 + ' ' + (x2 - dx) + ',' + y2 + ' ' + x2 + ',' + y2 + '" fill="none"/>';
+        out += '<circle class="match-dot" cx="' + x1 + '" cy="' + y1 + '" r="4.5"/>';
+        out += '<circle class="match-dot" cx="' + x2 + '" cy="' + y2 + '" r="4.5"/>';
+      });
+      svg.innerHTML = out;
+    }
+
+    window.addEventListener('resize', function () {
+      const view = document.getElementById('view-quiz');
+      if (view && !view.classList.contains('hidden')) drawMatchLines();
+    });
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+      document.fonts.ready.then(function () {
+        const view = document.getElementById('view-quiz');
+        if (view && !view.classList.contains('hidden')) drawMatchLines();
+      });
+    }
+
+    // ==================== 인쇄 (활동지 전용) ====================
     // 화면의 '뜻 가리기/해석 가리기' 블러·토글 상태와 무관하게,
-    // 주제 제목·핵심 영단어·한영 대조 독해(끊어 읽기·S/V는 현재 토글 상태대로)·한자풀이만 A4로 깔끔히 출력
-    function renderVocabPrintSheet() {
+    // 1쪽 = 제목 + 핵심 영단어 + 한자어 / 2쪽 = 독해·문법 정리 + 토론한판(질문·내 생각 쓰기 칸) → A4 2장
+    function renderWorksheet() {
       const art = articles[currentWeekIdx];
       const area = document.getElementById('vocab-print-area');
       if (!area) return;
@@ -2666,40 +2953,53 @@
       `).join('');
 
       area.innerHTML = `
-        <p class="vp-badge">${escapeHtml(art.badge || '')}</p>
-        <h1 class="vp-title-en font-en">${escapeHtml(art.titleEn || '')}</h1>
-        <p class="vp-title-ko">${escapeHtml(art.titleKo || '')}</p>
-        <p class="vp-meta">이름: ________________________ &nbsp;&nbsp;&nbsp; 날짜: 2026년 ____월 ____일</p>
-        <hr class="vp-head-rule" />
+        <div class="vp-page vp-page1">
+          <p class="vp-badge">${escapeHtml(art.badge || '')}</p>
+          <h1 class="vp-title-en font-en">${escapeHtml(art.titleEn || '')}</h1>
+          <p class="vp-title-ko">${escapeHtml(art.titleKo || '')}</p>
+          <p class="vp-meta">이름: ________________________ &nbsp;&nbsp;&nbsp; 날짜: 2026년 ____월 ____일</p>
+          <hr class="vp-head-rule" />
 
-        <section class="vp-section">
-          <h2 class="vp-h2">1. 핵심 영단어<small>단어 · 발음기호 · 뜻</small></h2>
-          <table class="vp-table">
-            <thead>
-              <tr>
-                <th style="width:15%;">단어</th><th style="width:18%;">발음기호</th><th style="width:17%;">뜻</th>
-                <th style="width:15%;" class="vp-col-sep">단어</th><th style="width:18%;">발음기호</th><th style="width:17%;">뜻</th>
-              </tr>
-            </thead>
-            <tbody>${vocabRowsHtml}</tbody>
-          </table>
-        </section>
+          <section class="vp-section">
+            <h2 class="vp-h2">1. 핵심 영단어<small>단어 · 발음기호 · 뜻</small></h2>
+            <table class="vp-table">
+              <thead>
+                <tr>
+                  <th style="width:16%;">단어</th><th style="width:17%;">발음기호</th><th style="width:17%;">뜻</th>
+                  <th style="width:16%;" class="vp-col-sep">단어</th><th style="width:17%;">발음기호</th><th style="width:17%;">뜻</th>
+                </tr>
+              </thead>
+              <tbody>${vocabRowsHtml}</tbody>
+            </table>
+          </section>
 
-        <section class="vp-section">
-          <h2 class="vp-h2">2. 한영 대조 독해 연습<small>${chunkingOn ? '끊어 읽기(/) · S·V·O·C·M 문장성분' : '영어 문장과 한글 해석'} · 💡 문법 포인트</small></h2>
-          ${chunkingOn ? `<p class="vp-legend"><span class="sv-badge s">S</span>주어<span class="sep">·</span><span class="sv-badge v">V</span>동사<span class="sep">·</span><span class="sv-badge o">O</span>목적어<span class="sep">·</span><span class="sv-badge c">C</span>보어<span class="sep">·</span><span class="sv-badge m">M</span>수식어<span class="sep">·</span><span class="vp-slash-key">/</span> 끊어 읽기</p>` : ''}
-          ${sentenceBlocks}
-        </section>
+          <section class="vp-section${hanjaBlocks ? ' vp-hanja-section' : ''}">
+            <h2 class="vp-h2">2. 한자어<small>한글 지문 속 핵심 한자어</small></h2>
+            ${hanjaBlocks ? `<div class="vp-hanja-grid vp-hanja-compact">${hanjaBlocks}</div>` : `<p class="vp-hanja-meaning">이번 주제에는 한자풀이 단어가 없습니다.</p>`}
+          </section>
+        </div>
 
-        <section class="vp-section${hanjaBlocks ? ' vp-hanja-section' : ''}">
-          <h2 class="vp-h2">3. 한자풀이<small>한글 지문 속 핵심 한자어</small></h2>
-          ${hanjaBlocks ? `<div class="vp-hanja-grid">${hanjaBlocks}</div>` : `<p class="vp-hanja-meaning">이번 주제에는 한자풀이 단어가 없습니다.</p>`}
-        </section>
+        <div class="vp-page vp-page2">
+          <section class="vp-section">
+            <h2 class="vp-h2">3. 독해 · 문법 정리<small>${chunkingOn ? '끊어 읽기(/) · S·V·O·C·M 문장성분' : '영어 문장과 한글 해석'} · 💡 문법 포인트</small></h2>
+            ${chunkingOn ? `<p class="vp-legend"><span class="sv-badge s">S</span>주어<span class="sep">·</span><span class="sv-badge v">V</span>동사<span class="sep">·</span><span class="sv-badge o">O</span>목적어<span class="sep">·</span><span class="sv-badge c">C</span>보어<span class="sep">·</span><span class="sv-badge m">M</span>수식어<span class="sep">·</span><span class="vp-slash-key">/</span> 끊어 읽기</p>` : ''}
+            ${sentenceBlocks}
+          </section>
+
+          <section class="vp-section vp-debate-section">
+            <h2 class="vp-h2">4. 토론한판<small>내 생각 쓰기</small></h2>
+            <p class="vp-debate-q">Q. ${escapeHtml((art.debate && art.debate.topic) || '')}</p>
+            <p class="vp-debate-label">📝 나의 생각과 그 이유를 적어 보세요</p>
+            <div class="vp-write-lines">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </section>
+        </div>
       `;
     }
 
-    function printVocabSheet() {
-      renderVocabPrintSheet();
+    function printWorksheet() {
+      renderWorksheet();
       window.print();
     }
 
