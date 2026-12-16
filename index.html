@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="새아즈 news" />
-  <link rel="manifest" href="manifest.webmanifest?v=20261216j" />
-  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216j" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216j" />
+  <link rel="manifest" href="manifest.webmanifest?v=20261216k" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216k" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216k" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Jua&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
@@ -730,6 +730,11 @@
     /* ===== 👍 이번 주 낭독 도전 (주 5회 · 한 회에 👍👍) ===== */
     /* 낭독 대본 바로 위에 놓여, 두 번 읽고 👍를 눌러 엄마에게 자랑하는 카드입니다.
        5개 버튼은 좁은 폰(390px)에서도 손가락으로 누르기 좋게 윗줄 3개 + 아랫줄 2개(가운데 정렬)로 접힙니다. */
+    /* 낭독 탭은 상단 제목·설명 없이 👍 이번 주 낭독 도전 카드부터 바로 시작합니다.
+       그래서 카드 위 여백을 줄이고, 첫 자식이 된 도전 카드의 윗 여백을 없앱니다. */
+    #view-recite .recite-card { padding-top: 16px; }
+    #view-recite .recite-card > .thumb-card:first-child { margin-top: 0; }
+
     .thumb-card {
       margin-top: 16px;
       background: #FFFCF8;
@@ -1156,15 +1161,8 @@
     </section>
 
     <!-- ==================== 낭독 ==================== -->
-    <section id="view-recite" class="view hidden">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <h2 class="card-title">🗣️ 영어 낭독 &amp; 👍 엄지척</h2>
-            <p class="card-desc">문장을 톡 눌러 원어민 발음을 듣고 큰 소리로 두 번 따라 읽은 뒤, 👍👍를 눌러 엄마에게 자랑해 주세요.</p>
-          </div>
-        </div>
-
+    <section id="view-recite" class="view hidden" aria-label="영어 낭독">
+      <div class="card recite-card">
         <!-- 👍 이번 주 낭독 도전 (주 5회 · 한 회에 👍👍 → 누르면 엄마에게 자랑(공유)) -->
         <div id="thumb-card" class="thumb-card">
           <div class="thumb-head">
