@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="새아즈 news" />
-  <link rel="manifest" href="manifest.webmanifest?v=20261217d" />
+  <link rel="manifest" href="manifest.webmanifest?v=20261217e" />
   <link rel="icon" type="image/png" href="icons/icon-192.png?v=20261216u" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261216u" />
   <style>
@@ -1309,6 +1309,43 @@
     #vocab-print-area .vp-gs-list .gp-term { font-weight: 900; color: #8A5A12; }
     #vocab-print-area .vp-gs-list .gp-en { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: #3B352F; }
 
+    /* 2쪽 문장 성분 주석(범례) + 끊어 읽기(/) — 독해 탭과 같은 표시를 인쇄물만 보고도 읽게 */
+    #vocab-print-area .vp-legend {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px;
+      margin: 0 0 6px; padding: 3.5px 8px;
+      font-size: 9.5px; font-weight: 700; line-height: 1.25; color: #4A453F;
+      background: #F7F3EC; border: 1px solid #E4DBCE; border-radius: 4px;
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    #vocab-print-area .vp-legend-key { display: inline-flex; align-items: center; gap: 3px; }
+    #vocab-print-area .vp-legend-sep { color: #B5AB9D; font-weight: 900; }
+    #vocab-print-area .vp-legend-note { margin-left: auto; font-size: 8.5px; font-weight: 600; color: #7A7268; }
+
+    /* 문장 성분 라벨(S·V·O·C·M) — 흑백 인쇄에서도 글자와 테두리가 또렷하게 */
+    #vocab-print-area .vp-tag {
+      position: relative; top: -0.34em;
+      display: inline-block; font-family: 'JetBrains Mono', monospace;
+      font-size: 7px; font-weight: 800; line-height: 1.15; letter-spacing: 0;
+      padding: 0 2.4px; margin-right: 2.6px; border-radius: 2px;
+      background: #FFFFFF; border: 0.7px solid currentColor;
+    }
+    #vocab-print-area .vp-legend .vp-tag { position: static; top: 0; margin-right: 0; font-size: 7.5px; }
+    #vocab-print-area .vp-tag.s { color: #1B5E78; }
+    #vocab-print-area .vp-tag.v { color: #B2432A; }
+    #vocab-print-area .vp-tag.o { color: #5B2AB5; }
+    #vocab-print-area .vp-tag.c { color: #24634A; }
+    #vocab-print-area .vp-tag.m { color: #55504A; }
+
+    /* 끊어 읽기 덩어리 — 역할별 밑줄(실선/점선)과 옅은 바탕 */
+    #vocab-print-area .vp-chunk { padding: 0 1.5px; border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    #vocab-print-area .vp-chunk.s { background: #EDF6FA; border-bottom: 1.7px solid #1B5E78; }
+    #vocab-print-area .vp-chunk.v { background: #FBEAE3; border-bottom: 1.7px solid #B2432A; }
+    #vocab-print-area .vp-chunk.o { background: #F1E9FC; border-bottom: 1.7px solid #5B2AB5; }
+    #vocab-print-area .vp-chunk.c { background: #E7F2EC; border-bottom: 1.7px solid #24634A; }
+    #vocab-print-area .vp-chunk.m { background: #F4EFE8; border-bottom: 1.5px dashed #6E665E; }
+    #vocab-print-area .vp-slash { color: #8C8378; font-weight: 700; margin: 0 1.5px; }
+    #vocab-print-area .vp-nowrap { white-space: nowrap; }
+
     @media print {
       html, body { background: #ffffff !important; }
       body * { visibility: hidden; }
@@ -1331,6 +1368,9 @@
       #vocab-print-area .vp-stance,
       #vocab-print-area .vp-thought,
       #vocab-print-area .vp-gs-list,
+      #vocab-print-area .vp-legend,
+      #vocab-print-area .vp-tag,
+      #vocab-print-area .vp-chunk,
       #vocab-print-area .vp-h2 {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -1533,7 +1573,7 @@
       <div class="card ws-card">
         <div class="ws-info">
           <span class="ws-title">🖨️ 활동지 인쇄</span>
-          <span class="ws-sub">1쪽 영어지문 · 영단어 · 디베이트 / 2쪽 핵심 문법 정리 — A4 2장</span>
+          <span class="ws-sub">1쪽 영어지문 · 영단어 · 디베이트 / 2쪽 핵심 문법 정리(끊어 읽기 · 문장성분 · 범례) — A4 2장</span>
         </div>
         <button type="button" onclick="printWorksheet()" class="btn btn-primary ws-btn">🖨️ 활동지 인쇄</button>
       </div>
@@ -2628,7 +2668,7 @@
       btn.classList.toggle('btn-ink', chunkingOn);
       btn.classList.toggle('btn-quiet', !chunkingOn);
       btn.setAttribute('aria-pressed', chunkingOn ? 'true' : 'false');
-      renderWorksheet();   // 인쇄본의 S/V·끊어 읽기 표시도 토글 상태를 따라가도록
+      renderWorksheet();   // 인쇄본은 끊어 읽기·문장성분을 항상 함께 인쇄하므로 다시 그려 둠
     }
 
     function toggleHideMeanings() {
@@ -2956,10 +2996,10 @@
       const tick = (on) => on ? '✔' : '';
       const writeLines = (n) => new Array(n).fill('<span></span>').join('');
 
-      /* 4) 핵심 문법 정리 — 문장별 영문·해석 + 💡 문법 포인트 */
+      /* 4) 핵심 문법 정리 — 문장별 영문(끊어 읽기·문장성분) · 해석 + 💡 문법 포인트 */
       const grammarHtml = (art.sentences || []).map((s, idx) => `
         <div class="vp-gs">
-          <p class="vp-gs-en font-en"><span class="vp-num">${idx + 1}</span>${escapeHtml(s.en)}</p>
+          <p class="vp-gs-en font-en"><span class="vp-num">${idx + 1}</span>${renderChunkedEnForPrint(s)}</p>
           ${s.ko ? `<p class="vp-gs-ko">${escapeHtml(s.ko)}</p>` : ''}
           ${(s.grammar || []).length ? `<ul class="vp-gs-list">${s.grammar.map(g => `<li><span class="gp-term">${escapeHtml(g.term)}</span>${g.en ? ` <span class="gp-en">${escapeHtml(g.en)}</span>` : ''} — ${escapeHtml(g.desc)}</li>`).join('')}</ul>` : ''}
         </div>
@@ -3027,11 +3067,47 @@
           </header>
 
           <section class="vp-grammar-section">
-            <h2 class="vp-h2">4) 핵심 문법 정리<small>문장별 영문 · 해석 · 💡 문법 포인트</small></h2>
+            <h2 class="vp-h2">4) 핵심 문법 정리<small>끊어 읽기(/) · 문장성분 · 해석 · 💡 문법 포인트</small></h2>
+            ${renderPrintLegend()}
             ${grammarHtml}
           </section>
         </div>
       `;
+    }
+
+    // 활동지 2쪽용 — 독해 탭과 같은 끊어 읽기(/) · 문장성분(S/V/O/C/M) 표시를 인쇄용 클래스로 그림
+    function renderChunkedEnForPrint(s) {
+      if (!s.chunks || !s.chunks.length) return escapeHtml(s.en);
+      return s.chunks.map((c, i) => {
+        let inner = escapeHtml(c.t);
+        // 짧은 연결어(so, But 등, b:false)는 표시 없이 글자만 두어 문장이 깔끔하게 읽히도록 함
+        if (c.r && c.b !== false) {
+          const tag = `<b class="vp-tag ${c.r}">${c.r.toUpperCase()}</b>`;
+          // 라벨과 첫 단어를 한 덩어리로 묶어, 줄이 바뀔 때 라벨만 따로 남지 않게 함
+          const m = c.t.match(/^(\S+)([\s\S]*)$/);
+          const body = m
+            ? `<span class="vp-nowrap">${tag}${escapeHtml(m[1])}</span>${escapeHtml(m[2])}`
+            : `${tag}${inner}`;
+          inner = `<span class="vp-chunk ${c.r}">${body}</span>`;
+        }
+        const slash = i < s.chunks.length - 1 ? '<span class="vp-slash">/</span>' : '';
+        // '/'는 앞 단어에 줄바꿈 없이 붙여( nbsp ) 줄 끝에만 오게 함 — 줄 머리에 '/'만 떨어지는 것 방지
+        return inner + (slash ? '\u00A0' + slash : '');
+      }).join(' ');
+    }
+
+    // 활동지 2쪽 — 4) 핵심 문법 정리 제목 아래 문장 성분 주석(범례)
+    function renderPrintLegend() {
+      const key = (r, label) => `<span class="vp-legend-key"><b class="vp-tag ${r}">${r.toUpperCase()}</b>${label}</span>`;
+      return `<div class="vp-legend">
+        ${key('s', '주어')}<span class="vp-legend-sep">·</span>
+        ${key('v', '동사')}<span class="vp-legend-sep">·</span>
+        ${key('o', '목적어')}<span class="vp-legend-sep">·</span>
+        ${key('c', '보어')}<span class="vp-legend-sep">·</span>
+        ${key('m', '수식어(꾸밈말)')}<span class="vp-legend-sep">·</span>
+        <span class="vp-legend-key"><span class="vp-slash">/</span>끊어 읽기</span>
+        <span class="vp-legend-note">밑줄 실선 = 주어·동사·목적어·보어 / 점선 = 수식어</span>
+      </div>`;
     }
 
     function printWorksheet() {
