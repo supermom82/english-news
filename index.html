@@ -1222,84 +1222,92 @@
     .match-result p { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-sub); }
 
     /* ===== 인쇄 (활동지 전용) ===== */
-    /* 목표: 1쪽 = 제목 + 1. 핵심 영단어(2열) + 2. 한영 대조 독해 / 2쪽 = 3. 한자풀이(2열) → A4 앞뒤 1장 */
+    /* 1쪽 = 머리말 + [1) 오늘의 영어 지문 | 2) 영단어 정리] + 3) 디베이트(전체 폭)
+       2쪽 = 미니 머리말 + 4) 핵심 문법 정리  → A4 2장 (한자어는 넣지 않음) */
     #vocab-print-area { color: #24211E; }
-    #vocab-print-area .vp-badge { font-size: 10px; font-weight: 800; color: #D95D39; margin: 0; }
-    #vocab-print-area .vp-title-en { font-size: 18px; font-weight: 800; line-height: 1.25; margin: 2px 0 0; }
-    #vocab-print-area .vp-title-ko { font-size: 12.5px; font-weight: 700; color: #4A453F; line-height: 1.3; margin: 1px 0 0; }
-    #vocab-print-area .vp-meta { font-size: 11px; color: #6E665E; margin: 6px 0 0; }
-    #vocab-print-area .vp-head-rule { border: 0; border-top: 2px solid #24211E; margin: 6px 0 9px; }
-    #vocab-print-area .vp-section { margin: 0 0 8px; }
     #vocab-print-area .vp-page2 { break-before: page; page-break-before: always; }
-    #vocab-print-area .vp-hanja-section { margin-bottom: 0; }
-    /* 활동지 한자어 — 1쪽에 단어와 함께 들어가도록 촘촘히 */
-    #vocab-print-area .vp-hanja-grid.vp-hanja-compact { grid-template-columns: 1fr 1fr; column-gap: 18px; }
-    #vocab-print-area .vp-hanja-compact .vp-hanja { padding: 10px 0 11px; }
-    #vocab-print-area .vp-hanja-compact .vp-hanja-word { font-size: 17.5px; }
-    #vocab-print-area .vp-hanja-compact .vp-hanja-reading { font-size: 11px; padding: 1.5px 6px; }
-    #vocab-print-area .vp-hanja-compact .vp-hanja-meaning { font-size: 12px; line-height: 1.55; margin: 5px 0 0; }
-    #vocab-print-area .vp-hanja-compact .vp-hanja-example { font-size: 11px; line-height: 1.5; margin: 4px 0 0; }
-    /* 활동지 토론한판 — 질문 + 내 생각 쓰기 칸 */
-    #vocab-print-area .vp-debate-q {
-      margin: 0 0 7px; font-size: 11.5px; font-weight: 800; line-height: 1.5; color: #24211E;
-      padding: 5px 9px; background: #F6EEE1; border-radius: 4px;
-    }
-    #vocab-print-area .vp-debate-label { margin: 0 0 3px; font-size: 10.5px; font-weight: 900; color: #8A5A12; }
-    #vocab-print-area .vp-write-lines { margin-top: 2px; }
-    #vocab-print-area .vp-write-lines span { display: block; height: 9.5mm; border-bottom: 1px dashed #C7BCAE; }
+
+    /* 머리말 (1쪽) */
+    #vocab-print-area .vp-head { border-bottom: 2.4px solid #24211E; padding-bottom: 6px; margin-bottom: 10px; }
+    #vocab-print-area .vp-head-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    #vocab-print-area .vp-brand { font-size: 11px; font-weight: 900; color: #D95D39; letter-spacing: -0.01em; }
+    #vocab-print-area .vp-badge { font-size: 9.5px; font-weight: 800; color: #6E665E; }
+    #vocab-print-area .vp-title-en { font-size: 21px; font-weight: 800; line-height: 1.2; margin: 5px 0 0; letter-spacing: -0.01em; }
+    #vocab-print-area .vp-title-ko { font-size: 13px; font-weight: 700; color: #4A453F; line-height: 1.3; margin: 2px 0 0; }
+    #vocab-print-area .vp-namebar { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 7px; font-size: 10.5px; font-weight: 700; color: #4A453F; }
+    #vocab-print-area .vp-blank { display: inline-block; width: 40mm; height: 11px; border-bottom: 1px solid #A39A90; vertical-align: -1px; }
+    #vocab-print-area .vp-blank.sm { width: 11mm; }
+
+    /* 섹션 제목 */
     #vocab-print-area .vp-h2 {
-      font-size: 12.5px; font-weight: 900; line-height: 1.3; margin: 0 0 5px; padding: 3.5px 9px;
+      font-size: 13px; font-weight: 900; line-height: 1.25; margin: 0 0 8px; padding: 4px 10px;
       background: #F2ECE3; border-left: 3px solid #D95D39;
       break-after: avoid; page-break-after: avoid;
     }
     #vocab-print-area .vp-h2 small { font-size: 9.5px; font-weight: 700; color: #6E665E; margin-left: 5px; }
-    #vocab-print-area .vp-legend { font-size: 9.5px; line-height: 1.4; font-weight: 700; color: #6E665E; margin: 0 0 3px; }
-    #vocab-print-area .vp-legend .sv-badge { position: static; top: 0; margin: 0 3px 0 0; vertical-align: 1px; }
-    #vocab-print-area .vp-legend .sep { color: #A39A90; font-weight: 900; margin: 0 4px; }
-    #vocab-print-area .vp-sent-grammar {
-      margin: 3px 0 0; padding: 3px 7px; font-size: 9.5px; line-height: 1.45;
-      color: #5C544B; font-weight: 500;
+
+    /* 1쪽 상단 2단 — 좌: 영어지문 / 우: 영단어 */
+    #vocab-print-area .vp-top-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 0 7mm; align-items: stretch; }
+    #vocab-print-area .vp-col-passage { display: flex; flex-direction: column; }
+    #vocab-print-area .vp-passage p { margin: 0 0 9px; font-size: 14.5px; line-height: 1.95; text-indent: 1.1em; word-break: break-word; }
+    #vocab-print-area .vp-passage p:last-child { margin-bottom: 0; }
+    #vocab-print-area .vp-passage-note { margin: auto 0 2px; padding-top: 10px; font-size: 10px; font-weight: 600; color: #8C8378; }
+
+    /* 2) 영단어 정리 — 한 컬럼 리스트 */
+    #vocab-print-area .vp-vocab-list { list-style: none; margin: 0; padding: 0; }
+    #vocab-print-area .vp-vocab-list li { font-size: 13px; line-height: 1.35; padding: 3.5px 0 4px; border-bottom: 1px dashed #DCD3C7; break-inside: avoid; page-break-inside: avoid; }
+    #vocab-print-area .vp-vocab-list li:last-child { border-bottom: 0; }
+    #vocab-print-area .vp-vw { font-size: 13px; font-weight: 800; line-height: 1.3; }
+    #vocab-print-area .vp-vipa { font-size: 9.5px; font-weight: 600; color: #B4472A; margin-left: 5px; }
+    #vocab-print-area .vp-vmean { display: block; font-size: 11px; font-weight: 600; color: #3B352F; line-height: 1.45; }
+
+    /* 3) 디베이트 (토론한판) — 질문 · 찬성/반대 의견 · 내 입장 체크 · 내 생각 쓰기 */
+    #vocab-print-area .vp-debate { margin-top: 5px; }
+    #vocab-print-area .vp-debate-q {
+      margin: 0 0 8px; padding: 6px 10px; font-size: 12px; font-weight: 800; line-height: 1.5;
+      background: #F6EEE1; border-left: 2px solid #E0A94B; border-radius: 4px;
+    }
+    #vocab-print-area .vp-stance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6mm; }
+    #vocab-print-area .vp-stance { border: 1px solid #DCD3C7; border-radius: 5px; padding: 6px 9px 7px; break-inside: avoid; page-break-inside: avoid; }
+    #vocab-print-area .vp-stance.agree { background: #F4F8F5; border-color: #BFD8C8; }
+    #vocab-print-area .vp-stance.disagree { background: #FBF4EE; border-color: #E4CBB6; }
+    #vocab-print-area .vp-stance-head { margin: 0 0 3px; font-size: 10.5px; font-weight: 900; color: #8A5A12; }
+    #vocab-print-area .vp-stance.agree .vp-stance-head { color: #2F6B4E; }
+    #vocab-print-area .vp-stance.disagree .vp-stance-head { color: #A2512F; }
+    #vocab-print-area .vp-stance-text { margin: 0; font-size: 10.5px; font-weight: 500; line-height: 1.55; color: #3B352F; word-break: keep-all; }
+    #vocab-print-area .vp-my-stance { margin: 10px 0 0; font-size: 11px; font-weight: 800; color: #24211E; }
+    #vocab-print-area .vp-box {
+      display: inline-block; width: 10px; height: 10px; line-height: 9px; text-align: center;
+      font-size: 9px; font-weight: 900; color: #D95D39; border: 1.2px solid #24211E; border-radius: 2px;
+      vertical-align: -1px; margin-right: 3px;
+    }
+    #vocab-print-area .vp-my-turn-label { margin: 9px 0 2px; font-size: 10.5px; font-weight: 900; color: #8A5A12; }
+    #vocab-print-area .vp-thought {
+      margin: 3px 0 4px; padding: 5px 9px; font-size: 10.5px; font-weight: 600; line-height: 1.5;
+      color: #3B352F; background: #FAF7F2; border: 1px dashed #C7BCAE; border-radius: 4px;
+    }
+    #vocab-print-area .vp-write-lines { margin-top: 2px; }
+    #vocab-print-area .vp-write-lines span { display: block; height: 8.6mm; border-bottom: 1px dashed #C7BCAE; }
+
+    /* 2쪽 — 미니 머리말 + 4) 핵심 문법 정리 */
+    #vocab-print-area .vp-p2-head {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+      padding-bottom: 4px; border-bottom: 1.6px solid #24211E; margin-bottom: 9px;
+    }
+    #vocab-print-area .vp-p2-topic { font-size: 9.5px; font-weight: 700; color: #6E665E; }
+    #vocab-print-area .vp-gs { padding: 9.5px 0 10.5px; border-bottom: 1px dashed #DCD3C7; break-inside: avoid; page-break-inside: avoid; }
+    #vocab-print-area .vp-gs:last-child { border-bottom: 0; }
+    #vocab-print-area .vp-num { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 700; color: #D95D39; margin-right: 6px; }
+    #vocab-print-area .vp-gs-en { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.55; }
+    #vocab-print-area .vp-gs-ko { margin: 3px 0 0; font-size: 12.5px; font-weight: 500; line-height: 1.6; color: #4A453F; }
+    #vocab-print-area .vp-gs-list {
+      margin: 5px 0 0; padding: 5px 10px; list-style: none;
+      font-size: 11px; font-weight: 500; line-height: 1.6; color: #5C544B;
       background: #FAF4E9; border-left: 2px solid #E0A94B; border-radius: 0 4px 4px 0;
     }
-    #vocab-print-area .vp-sent-grammar .gp-title { font-weight: 900; color: #A9761B; margin-right: 4px; }
-    #vocab-print-area .vp-sent-grammar .gp-item { display: block; }
-    #vocab-print-area .vp-sent-grammar .gp-term { font-weight: 900; color: #8A5A12; }
-    #vocab-print-area .vp-sent-grammar .gp-en { font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; color: #3B352F; }
-    #vocab-print-area .vp-slash-key { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #6E665E; }
-
-    /* 1. 핵심 영단어 — 한 줄에 2단어씩 2열 표 (6줄) */
-    #vocab-print-area .vp-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    #vocab-print-area .vp-table th {
-      font-size: 10.5px; font-weight: 800; color: #3B352F; text-align: left; line-height: 1.3;
-      padding: 3.5px 7px; background: #FAF7F2; border: 1px solid #DCD3C7;
-    }
-    #vocab-print-area .vp-table td { font-size: 12px; line-height: 1.45; padding: 5px 7px; border: 1px solid #DCD3C7; vertical-align: middle; word-break: keep-all; }
-    #vocab-print-area .vp-table th { word-break: keep-all; }
-    #vocab-print-area .vp-table tr { break-inside: avoid; page-break-inside: avoid; }
-    #vocab-print-area .vp-table .vp-col-sep { border-left: 2px solid #C7BCAE; }
-    #vocab-print-area .vp-word { font-size: 12.5px; font-weight: 800; }
-    #vocab-print-area .vp-ipa { font-size: 10.5px; font-weight: 600; color: #B4472A; }
-    #vocab-print-area .vp-meaning { font-weight: 700; color: #3B352F; word-break: keep-all; }
-
-    #vocab-print-area .vp-sent { padding: 4.5px 0; border-bottom: 1px dashed #DCD3C7; break-inside: avoid; page-break-inside: avoid; }
-    #vocab-print-area .vp-sent:last-child { border-bottom: 0; }
-    #vocab-print-area .vp-sent-en { font-size: 12.5px; font-weight: 700; line-height: 1.7; margin: 0; }
-    #vocab-print-area .vp-sent-en .sv-badge { position: static; top: 0; margin: 0 3px 0 0; font-size: 9px; }
-    #vocab-print-area .vp-sent-en .sv-slash { color: #A39A90; }
-    #vocab-print-area .vp-sent-ko { font-size: 10.5px; line-height: 1.5; color: #4A453F; font-weight: 500; margin: 2px 0 0; }
-    #vocab-print-area .vp-num { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; color: #D95D39; margin-right: 4px; }
-
-    /* 3. 한자풀이 — 2쪽에 2열 그리드로 여유 있게 */
-    #vocab-print-area .vp-hanja-section .vp-h2 { margin-bottom: 8px; }
-    #vocab-print-area .vp-hanja-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
-    #vocab-print-area .vp-hanja { padding: 18px 0; border-bottom: 1px dashed #DCD3C7; break-inside: avoid; page-break-inside: avoid; }
-    #vocab-print-area .vp-hanja-grid > .vp-hanja:nth-last-child(-n+2) { border-bottom: 0; }
-    #vocab-print-area .vp-hanja-top { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; }
-    #vocab-print-area .vp-hanja-word { font-size: 19px; font-weight: 900; }
-    #vocab-print-area .vp-hanja-reading { font-size: 11px; font-weight: 700; color: #B4472A; background: #FCECE7; padding: 1.5px 6px; border-radius: 4px; }
-    #vocab-print-area .vp-hanja-meaning { font-size: 12px; line-height: 1.75; margin: 7px 0 0; font-weight: 500; }
-    #vocab-print-area .vp-hanja-example { font-size: 11px; line-height: 1.7; color: #4A453F; margin: 6px 0 0; }
-    #vocab-print-area .vp-hanja-example b { color: #3A7D5C; font-weight: 800; margin-right: 4px; }
+    #vocab-print-area .vp-gs-list li { break-inside: avoid; page-break-inside: avoid; }
+    #vocab-print-area .vp-gs-list .gp-term { font-weight: 900; color: #8A5A12; }
+    #vocab-print-area .vp-gs-list .gp-en { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; color: #3B352F; }
 
     @media print {
       html, body { background: #ffffff !important; }
@@ -1318,10 +1326,11 @@
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      #vocab-print-area .sv-badge,
-      #vocab-print-area .sv-chunk,
-      #vocab-print-area .vp-sent-grammar,
-      #vocab-print-area .vp-hanja-reading,
+      #vocab-print-area .vp-box,
+      #vocab-print-area .vp-debate-q,
+      #vocab-print-area .vp-stance,
+      #vocab-print-area .vp-thought,
+      #vocab-print-area .vp-gs-list,
       #vocab-print-area .vp-h2 {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -1524,7 +1533,7 @@
       <div class="card ws-card">
         <div class="ws-info">
           <span class="ws-title">🖨️ 활동지 인쇄</span>
-          <span class="ws-sub">단어 · 한자어 · 문법 · 토론한판을 A4 2장으로</span>
+          <span class="ws-sub">1쪽 영어지문 · 영단어 · 디베이트 / 2쪽 핵심 문법 정리 — A4 2장</span>
         </div>
         <button type="button" onclick="printWorksheet()" class="btn btn-primary ws-btn">🖨️ 활동지 인쇄</button>
       </div>
@@ -1635,7 +1644,7 @@
 
   </main>
 
-  <!-- A4 인쇄 전용 영역: 활동지(단어·한자어·문법·토론한판) 전용 (printWorksheet / renderWorksheet 가 채움) -->
+  <!-- A4 인쇄 전용 영역: 활동지(1쪽 영어지문·영단어·디베이트 / 2쪽 핵심 문법 정리) 전용 (printWorksheet / renderWorksheet 가 채움) -->
   <div id="vocab-print-area" class="hidden"></div>
 
   <script>
@@ -2915,86 +2924,111 @@
       });
     }
 
-    // ==================== 인쇄 (활동지 전용) ====================
     // 화면의 '뜻 가리기/해석 가리기' 블러·토글 상태와 무관하게,
-    // 1쪽 = 제목 + 핵심 영단어 + 한자어 / 2쪽 = 독해·문법 정리 + 토론한판(질문·내 생각 쓰기 칸) → A4 2장
+    // 1쪽 = 머리말 + 1) 오늘의 영어 지문(좌) · 2) 영단어 정리(우) + 3) 디베이트(전체 폭)
+    // 2쪽 = 미니 머리말 + 4) 핵심 문법 정리  → A4 2장 (한자어는 넣지 않음)
     function renderWorksheet() {
       const art = articles[currentWeekIdx];
       const area = document.getElementById('vocab-print-area');
       if (!area) return;
 
-      // 핵심 영단어는 한 줄에 2단어씩(2열 표) 놓아 세로 길이를 절반으로 줄인다
-      const vocabItems = art.vocab || [];
-      const vocabRows = [];
-      for (let i = 0; i < vocabItems.length; i += 2) {
-        const pair = [vocabItems[i], vocabItems[i + 1]];
-        vocabRows.push(`<tr>${pair.map((v, ci) => (v
-          ? `<td class="vp-word font-en${ci ? ' vp-col-sep' : ''}">${escapeHtml(v.word)}</td><td class="vp-ipa font-en">${escapeHtml(v.ipa || '')}</td><td class="vp-meaning">${escapeHtml(v.meaning || '')}</td>`
-          : `<td class="vp-word${ci ? ' vp-col-sep' : ''}"></td><td class="vp-ipa"></td><td class="vp-meaning"></td>`
-        )).join('')}</tr>`);
-      }
-      const vocabRowsHtml = vocabRows.join('');
+      /* 1) 오늘의 영어 지문 — 문단 그대로 (영어지문 보기와 같은 문단 목록) */
+      const passageHtml = getEnglishParagraphs(art)
+        .filter(p => String(p || '').trim())
+        .map(p => `<p>${escapeHtml(p)}</p>`)
+        .join('');
 
-      const sentenceBlocks = (art.sentences || []).map((s, idx) => `
-        <div class="vp-sent">
-          <p class="vp-sent-en font-en"><span class="vp-num">${idx + 1}</span>${chunkingOn ? renderChunkedEn(s) : escapeHtml(s.en)}</p>
-          <p class="vp-sent-ko">${escapeHtml(s.ko || '')}</p>
-          ${(s.grammar || []).length ? `<div class="vp-sent-grammar"><span class="gp-title">💡 문법 포인트</span>${s.grammar.map(g => `<span class="gp-item">· <span class="gp-term">${escapeHtml(g.term)}</span>${g.en ? ` (<span class="gp-en">${escapeHtml(g.en)}</span>)` : ''} ${escapeHtml(g.desc)}</span>`).join('')}</div>` : ''}
-        </div>
+      /* 2) 영단어 정리 — 단어 · 발음기호 · 뜻 한 컬럼 (한자어 없음) */
+      const vocabHtml = (art.vocab || []).map(v => `
+        <li>
+          <span class="vp-vw font-en">${escapeHtml(v.word)}</span>${v.ipa ? `<span class="vp-vipa font-en">${escapeHtml(v.ipa)}</span>` : ''}
+          <span class="vp-vmean">${escapeHtml(v.meaning || '')}</span>
+        </li>
       `).join('');
 
-      const hanjaBlocks = (art.hanjaVocab || []).map(item => `
-        <div class="vp-hanja">
-          <p class="vp-hanja-top">
-            <span class="vp-hanja-word">${escapeHtml(item.word)}</span>
-            <span class="vp-hanja-reading">${escapeHtml(item.hanja || '')}</span>
-          </p>
-          <p class="vp-hanja-meaning">${escapeHtml(item.meaning || '')}</p>
-          ${item.example ? `<p class="vp-hanja-example"><b>예문</b>${escapeHtml(item.example)}</p>` : ''}
+      /* 3) 디베이트 — 이 기기에 저장한 입장·쓴 글이 있으면 함께 인쇄 */
+      const rec = loadDebateStore()[art.id] || {};
+      const stance = (selectedStance === 'agree' || selectedStance === 'disagree')
+        ? selectedStance
+        : ((rec.stance === 'agree' || rec.stance === 'disagree') ? rec.stance : '');
+      const ta = document.getElementById('debate-my-thought');
+      const thought = String((ta && ta.value) || rec.thought || '').trim();
+      const tick = (on) => on ? '✔' : '';
+      const writeLines = (n) => new Array(n).fill('<span></span>').join('');
+
+      /* 4) 핵심 문법 정리 — 문장별 영문·해석 + 💡 문법 포인트 */
+      const grammarHtml = (art.sentences || []).map((s, idx) => `
+        <div class="vp-gs">
+          <p class="vp-gs-en font-en"><span class="vp-num">${idx + 1}</span>${escapeHtml(s.en)}</p>
+          ${s.ko ? `<p class="vp-gs-ko">${escapeHtml(s.ko)}</p>` : ''}
+          ${(s.grammar || []).length ? `<ul class="vp-gs-list">${s.grammar.map(g => `<li><span class="gp-term">${escapeHtml(g.term)}</span>${g.en ? ` <span class="gp-en">${escapeHtml(g.en)}</span>` : ''} — ${escapeHtml(g.desc)}</li>`).join('')}</ul>` : ''}
         </div>
       `).join('');
 
       area.innerHTML = `
         <div class="vp-page vp-page1">
-          <p class="vp-badge">${escapeHtml(art.badge || '')}</p>
-          <h1 class="vp-title-en font-en">${escapeHtml(art.titleEn || '')}</h1>
-          <p class="vp-title-ko">${escapeHtml(art.titleKo || '')}</p>
-          <p class="vp-meta">이름: ________________________ &nbsp;&nbsp;&nbsp; 날짜: 2026년 ____월 ____일</p>
-          <hr class="vp-head-rule" />
+          <header class="vp-head">
+            <div class="vp-head-top">
+              <span class="vp-brand">새아’s 영어.문해력 뉴스</span>
+              <span class="vp-badge">${escapeHtml(art.badge || '')} · 활동지 1쪽</span>
+            </div>
+            <h1 class="vp-title-en font-en">${escapeHtml(art.titleEn || '')}</h1>
+            <p class="vp-title-ko">${escapeHtml(art.titleKo || '')}</p>
+            <div class="vp-namebar">
+              <span>이름 <i class="vp-blank"></i></span>
+              <span>날짜 2026년 <i class="vp-blank sm"></i>월 <i class="vp-blank sm"></i>일</span>
+            </div>
+          </header>
 
-          <section class="vp-section">
-            <h2 class="vp-h2">1. 핵심 영단어<small>단어 · 발음기호 · 뜻</small></h2>
-            <table class="vp-table">
-              <thead>
-                <tr>
-                  <th style="width:16%;">단어</th><th style="width:17%;">발음기호</th><th style="width:17%;">뜻</th>
-                  <th style="width:16%;" class="vp-col-sep">단어</th><th style="width:17%;">발음기호</th><th style="width:17%;">뜻</th>
-                </tr>
-              </thead>
-              <tbody>${vocabRowsHtml}</tbody>
-            </table>
-          </section>
+          <div class="vp-top-grid">
+            <section class="vp-col-passage">
+              <h2 class="vp-h2">1) 오늘의 영어 지문<small>소리 내어 두 번 읽어 보세요</small></h2>
+              <div class="vp-passage font-en">${passageHtml}</div>
+              <p class="vp-passage-note">※ 뜻이 막히는 단어는 오른쪽 2) 영단어 정리에서 찾아보세요.</p>
+            </section>
 
-          <section class="vp-section${hanjaBlocks ? ' vp-hanja-section' : ''}">
-            <h2 class="vp-h2">2. 한자어<small>한글 지문 속 핵심 한자어</small></h2>
-            ${hanjaBlocks ? `<div class="vp-hanja-grid vp-hanja-compact">${hanjaBlocks}</div>` : `<p class="vp-hanja-meaning">이번 주제에는 한자풀이 단어가 없습니다.</p>`}
+            <section class="vp-col-vocab">
+              <h2 class="vp-h2">2) 영단어 정리<small>단어 · 발음 · 뜻</small></h2>
+              <ul class="vp-vocab-list">${vocabHtml}</ul>
+            </section>
+          </div>
+
+          <section class="vp-debate">
+            <h2 class="vp-h2">3) 디베이트 (토론한판)<small>찬성 · 반대 의견을 읽고 내 생각 쓰기</small></h2>
+            <p class="vp-debate-q">Q. ${escapeHtml((art.debate && art.debate.topic) || '')}</p>
+
+            <div class="vp-stance-grid">
+              <div class="vp-stance agree">
+                <p class="vp-stance-head">👍 찬성 의견</p>
+                <p class="vp-stance-text">${escapeHtml((art.debate && art.debate.agree) || '')}</p>
+              </div>
+              <div class="vp-stance disagree">
+                <p class="vp-stance-head">👎 반대 의견</p>
+                <p class="vp-stance-text">${escapeHtml((art.debate && art.debate.disagree) || '')}</p>
+              </div>
+            </div>
+
+            <p class="vp-my-stance">
+              내 입장 체크 &nbsp;
+              <span class="vp-box">${tick(stance === 'agree')}</span>찬성 &nbsp;&nbsp;
+              <span class="vp-box">${tick(stance === 'disagree')}</span>반대
+            </p>
+
+            <p class="vp-my-turn-label">📝 내 생각과 그 이유 적기</p>
+            ${thought ? `<p class="vp-thought">${escapeHtml(thought)}</p>` : ''}
+            <div class="vp-write-lines">${writeLines(thought ? 4 : 5)}</div>
           </section>
         </div>
 
         <div class="vp-page vp-page2">
-          <section class="vp-section">
-            <h2 class="vp-h2">3. 독해 · 문법 정리<small>${chunkingOn ? '끊어 읽기(/) · S·V·O·C·M 문장성분' : '영어 문장과 한글 해석'} · 💡 문법 포인트</small></h2>
-            ${chunkingOn ? `<p class="vp-legend"><span class="sv-badge s">S</span>주어<span class="sep">·</span><span class="sv-badge v">V</span>동사<span class="sep">·</span><span class="sv-badge o">O</span>목적어<span class="sep">·</span><span class="sv-badge c">C</span>보어<span class="sep">·</span><span class="sv-badge m">M</span>수식어<span class="sep">·</span><span class="vp-slash-key">/</span> 끊어 읽기</p>` : ''}
-            ${sentenceBlocks}
-          </section>
+          <header class="vp-p2-head">
+            <span class="vp-brand">새아’s 영어.문해력 뉴스</span>
+            <span class="vp-p2-topic">${escapeHtml(art.titleEn || '')} · ${escapeHtml(art.titleKo || '')} · 활동지 2쪽</span>
+          </header>
 
-          <section class="vp-section vp-debate-section">
-            <h2 class="vp-h2">4. 토론한판<small>내 생각 쓰기</small></h2>
-            <p class="vp-debate-q">Q. ${escapeHtml((art.debate && art.debate.topic) || '')}</p>
-            <p class="vp-debate-label">📝 나의 생각과 그 이유를 적어 보세요</p>
-            <div class="vp-write-lines">
-              <span></span><span></span><span></span><span></span><span></span><span></span>
-            </div>
+          <section class="vp-grammar-section">
+            <h2 class="vp-h2">4) 핵심 문법 정리<small>문장별 영문 · 해석 · 💡 문법 포인트</small></h2>
+            ${grammarHtml}
           </section>
         </div>
       `;
